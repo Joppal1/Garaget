@@ -71,7 +71,7 @@ button { font: inherit; color: inherit; }
 /* MARK: Toppfält */
 
 .topbar {
-  position: relative; z-index: 2;
+  position: relative; z-index: 5;
   display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
   padding: calc(env(safe-area-inset-top) + 6px) 12px 2px;
   width: 100%; max-width: var(--page-width); margin: 0 auto; flex: none;
@@ -426,3 +426,45 @@ button { font: inherit; color: inherit; }
 #settings-button.sync-error::after { background: var(--coral); animation: none; }
 @keyframes pulse { from { opacity: 0.3; } }
 @media (prefers-reduced-motion: reduce) { .login, #settings-button.syncing::after { animation: none; } }
+
+/* MARK: Konto i toppfältet */
+
+.topbar-side:first-child { align-items: center; gap: 6px; }
+.account { position: relative; }
+.login-pill {
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  min-height: 36px; padding: 0 14px 0 10px; border-radius: 999px; cursor: pointer;
+  font: inherit; font-size: 14px; font-weight: 600; color: var(--sand);
+  background: rgb(var(--o) / 0.08); border: 1px solid rgb(var(--o) / 0.12);
+}
+.login-pill:hover { background: rgb(var(--o) / 0.14); }
+.login-pill svg { width: 18px; height: 18px; }
+/* Smal skärm: bara ikonen, så att rubriken får plats. */
+@media (max-width: 480px) {
+  .login-pill { width: 36px; padding: 0; justify-content: center; }
+  .login-pill span { display: none; }
+}
+.avatar {
+  position: relative; width: 36px; height: 36px; border-radius: 50%; border: 0; cursor: pointer;
+  display: grid; place-items: center; background: var(--sand); color: var(--bg);
+  font-family: var(--serif); font-size: 17px;
+}
+.avatar:hover { filter: brightness(0.92); }
+.status-dot {
+  position: absolute; right: -1px; bottom: -1px; width: 11px; height: 11px; border-radius: 50%;
+  background: var(--sage); box-shadow: 0 0 0 2px var(--bg);
+}
+.avatar[data-sync="syncing"] .status-dot { background: var(--lime); animation: pulse 0.9s ease-in-out infinite alternate; }
+.avatar[data-sync="error"] .status-dot { background: var(--coral); }
+.account-menu {
+  position: absolute; z-index: 20; top: calc(100% + 10px); left: 0; width: 260px;
+  padding: 16px; border-radius: 20px; background: var(--bg);
+  border: 1px solid rgb(var(--o) / 0.10); box-shadow: 0 16px 48px rgb(0 0 0 / 0.35);
+  animation: fade-in 0.2s ease;
+}
+.account-menu .eyebrow { font-size: 11px; }
+.account-email { margin: 4px 0 2px; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account-status { margin: 0 0 14px; font-size: 13px; color: var(--faint); }
+.account-actions { display: flex; gap: 8px; }
+.account-actions .btn { flex: 1; }
+@media (prefers-reduced-motion: reduce) { .avatar[data-sync="syncing"] .status-dot { animation: none; } }

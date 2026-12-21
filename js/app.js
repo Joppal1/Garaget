@@ -42,6 +42,7 @@ const ICON = {
   wrench: svg('<path d="M14.7 6.3a4 4 0 0 0-5.4 5l-6 6a1.4 1.4 0 0 0 2 2l6-6a4 4 0 0 0 5-5.4l-2.4 2.4-2.1-.5-.5-2.1z"/>'),
   back: svg('<path d="M15 6l-6 6 6 6"/>'),
   check: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+  person: svg('<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.6 3.7-5.5 7-5.5s6.2 1.9 7 5.5"/>'),
   close: svg('<path d="M6 6l12 12M18 6 6 18"/>'),
   image: svg('<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-5 4 4 3-3 4 4"/>'),
 };
@@ -77,6 +78,7 @@ function render() {
   $('#add-button').innerHTML = ICON.plus;
   $('#add-button').setAttribute('aria-label', bikes ? 'Ny cykel' : 'Ny sko');
   $('#settings-button').innerHTML = ICON.gear;
+  renderAccount();
 
   if (!list.some(x => x.id === state.selected[state.mode])) state.selected[state.mode] = list[0]?.id ?? null;
 
@@ -741,6 +743,61 @@ function accountGroup() {
     'Logga in för att spara garaget i ett konto. Det som finns här flyttas med första gången.', 'form-actions');
 }
 
+// MARK: - Kontoknappen
+
+/** Visar vem som är inloggad uppe till vänster, med en prick för synkstatus. */
+function renderAccount() {
+  const box = $('#account');
+  box.hidden = !cloudEnabled;
+  if (!cloudEnabled) return;
+  if (!account.user) {
+    box.innerHTML = `<button class="login-pill" data-account-login aria-label="Logga in">${ICON.person}<span>Logga in</span></button>`;
+    $('[data-account-login]', box).addEventListener('click', showLogin);
+    return;
+  }
+  const email = account.user.email ?? '';
+  box.innerHTML = `
+    <button class="avatar" aria-haspopup="true" aria-expanded="false" aria-controls="account-menu">
+      <span aria-hidden="true">${esc((email[0] ?? '?').toUpperCase())}</span><span class="status-dot" aria-hidden="true"></span>
+      <span class="visually-hidden">Konto, inloggad som ${esc(email)}</span>
+    </button>
+    <div class="account-menu" id="account-menu" hidden>
+      <p class="eyebrow">Inloggad som</p>
+      <p class="account-email">${esc(email)}</p>
+      <p class="account-status" role="status"></p>
+      <div class="account-actions">
+        <button class="btn small" data-menu-settings>Inställningar</button>
+        <button class="btn small danger" data-menu-logout>Logga ut</button>
+      </div>
+    </div>`;
+  const button = $('.avatar', box), menu = $('.account-menu', box);
+  const setOpen = open => { menu.hidden = !open; button.setAttribute('aria-expanded', String(open)); };
+  button.addEventListener('click', e => { e.stopPropagation(); setOpen(menu.hidden); });
+  menu.addEventListener('click', e => e.stopPropagation());
+  $('[data-menu-settings]', box).addEventListener('click', () => { setOpen(false); settingsSheet(); });
+  $('[data-menu-logout]', box).addEventListener('click', async () => {
+    setOpen(false);
+    await logOut();
+    applyTheme(); render(); showLogin();
+  });
+  renderAccountStatus();
+}
+
+function renderAccountStatus() {
+  const box = $('#account');
+  const avatar = $('.avatar', box);
+  if (!avatar) return;
+  const state = account.error ? 'error' : account.syncing ? 'syncing' : 'saved';
+  avatar.dataset.sync = state;
+  avatar.title = `${account.user?.email ?? ''} · ${account.error ?? (account.syncing ? 'Sparar …' : 'Allt är sparat')}`;
+  const status = $('.account-status', box);
+  if (status) status.textContent = account.error ?? (account.syncing ? 'Sparar …' : 'Allt är sparat i kontot');
+}
+
+// Stäng kontomenyn vid klick utanför eller Escape.
+document.addEventListener('click', () => { const m = $('#account-menu'); if (m && !m.hidden) { m.hidden = true; $('.avatar')?.setAttribute('aria-expanded', 'false'); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { const m = $('#account-menu'); if (m) m.hidden = true; } });
+
 // MARK: - Inloggning
 
 /** Inloggningen: en länk skickas till mejlen, så inget lösenord behövs. */
@@ -864,12 +921,7 @@ wide.addEventListener('change', () => render());
 // MARK: - Start
 
 // Synkstatus visas som en liten ring runt kugghjulet.
-onSyncChange(() => {
-  const button = $('#settings-button');
-  button.classList.toggle('syncing', account.syncing);
-  button.classList.toggle('sync-error', Boolean(account.error));
-  button.title = account.error ?? '';
-});
+onSyncChange(renderAccountStatus);
 
 // Spara direkt när fliken göms, och hämta ändringar från andra enheter när den visas igen.
 document.addEventListener('visibilitychange', async () => {
