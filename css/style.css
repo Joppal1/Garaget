@@ -266,3 +266,46 @@ button { font: inherit; color: inherit; }
 
 /* Längre etikett ("Komponenter") får lite mer plats. */
 .actions .pill.wide { flex-grow: 1.4; }
+
+/* MARK: Kolumner
+   Mobil: kolumnerna "försvinner" (display: contents) och delarna läggs i appens ordning.
+   Bred skärm: bild och komponenter till vänster, namn, siffror och knappar till höger. */
+
+.col-main, .col-side { display: contents; }
+.comps { display: flex; flex-direction: column; gap: 26px; }
+.hero, .hero-empty, .shoe-hero { order: 1; }
+.header { order: 2; margin-top: -14px; }
+.recovery-card { order: 3; }
+.stats { order: 4; }
+.wear-card { order: 5; }
+.actions { order: 6; }
+.comps { order: 7; }
+.rides { order: 8; }
+
+@media (min-width: 1000px) {
+  :root { --page-width: 1320px; }
+
+  .topbar, .tabs { padding-left: 40px; padding-right: 40px; }
+  .page-content {
+    display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(340px, 1fr);
+    gap: 56px; align-items: start; padding: 8px 40px 60px;
+  }
+  .col-main, .col-side { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+  /* Högerkolumnen står kvar medan komponentlistan scrollar. */
+  .col-side { position: sticky; top: 0; padding-top: 24px; }
+
+  .card, .stats, .actions { margin: 0; padding-left: 0; padding-right: 0; }
+  .card { padding: 22px 24px; }
+  .header { margin-top: 0; padding: 0 4px; }
+  .name { font-size: 64px; }
+  .shoe-hero { height: 420px; margin: 20px 0 0; }
+
+  /* Komponenterna i två spalter under cykeln */
+  .comps .list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
+  .comps .list-row:nth-last-child(2):nth-child(odd) { border-bottom: 0; }
+
+  /* Större, mjukare ljusfläckar på stor skärm */
+  .glow.g1 { width: 760px; height: 760px; margin: -380px; --x0: -380px; --y0: -260px; --x1: -200px; --y1: -360px; }
+  .glow.g2 { width: 640px; height: 640px; margin: -320px; --x0: 360px; --y0: 260px; --x1: 200px; --y1: 140px; }
+  .glow.g3 { width: 520px; height: 520px; margin: -260px; --x0: -100px; --y0: 380px; --x1: 40px; --y1: 440px; }
+}

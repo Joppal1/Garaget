@@ -18,6 +18,8 @@ const toDateInput = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.ge
 const toDateTimeInput = d => `${toDateInput(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const parseNumber = v => { const n = parseFloat(String(v).replace(',', '.').replace(/\s/g, '')); return Number.isFinite(n) ? n : null; };
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+/** Bred layout med två kolumner, samma gräns som i style.css. */
+const wide = matchMedia('(min-width: 1000px)');
 
 const svg = (body, extra = '') =>
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${body}</svg>`;
@@ -146,47 +148,55 @@ function bikePage(bike) {
         return list.length ? `<div class="card"><p class="eyebrow">${title}</p><div class="list">${list.map(c => componentRow(bike, c)).join('')}</div></div>` : '';
       }).join('')
     : `<div class="card"><p class="eyebrow">Mest slitet</p><div class="list">${
-        sortedByWear(bike.components).slice(0, 4).map(c => componentRow(bike, c)).join('')}</div></div>`;
+        sortedByWear(bike.components).slice(0, wide.matches ? 6 : 4).map(c => componentRow(bike, c)).join('')}</div></div>`;
 
   const rides = [...bike.rides].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
-  return `${hero}
-    <div class="header" style="margin-top:-14px">
-      <p class="eyebrow">${esc(join([bike.brand, BIKE_TYPES[bike.type]]))}</p>
-      <h2 class="name">${esc(bike.name)}</h2>
-      <p class="subtitle">${esc(join([bike.model, bike.year]))}</p>
+  // Två kolumner på breda skärmar: bild och komponenter till vänster, namn och siffror till höger.
+  // På mobil ligger allt i en kolumn i samma ordning som i appen (se .page-content i CSS).
+  return `<div class="col-main">
+      ${hero}
+      <div class="comps">${comps}</div>
     </div>
-    <div class="stats">
-      ${stat('gauge', 'Km totalt', kmNumber(s.totalKm))}
-      ${stat('bike', 'Turer', s.rides)}
-      ${stat('alert', 'Att byta', s.due, s.due ? 'var(--coral)' : 'var(--sand)')}
-      ${stat('hourglass', 'Byt snart', s.soon, s.soon ? 'var(--peach)' : 'var(--sand)')}
-    </div>
-    <div class="actions">
-      <button class="pill wide" data-action="toggle-whole" data-id="${bike.id}">${whole ? ICON.back + 'Tillbaka' : ICON.wrench + 'Komponenter'}</button>
-      <button class="pill" data-action="ride" data-id="${bike.id}">${ICON.plus}Logga km</button>
-      <button class="pill" data-action="edit" data-id="${bike.id}">${ICON.list}Detaljer</button>
-    </div>
-    ${comps}
-    ${rides.length ? `<div class="card"><p class="eyebrow">Senaste turer</p><div class="list">${rides.map(r => `
-      <div class="list-row" style="cursor:default"><div class="row-head">
-        <span><span class="row-title">${esc(r.title ?? dateText(r.date))}</span><br>
-        <span class="row-sub">${esc(join([r.title ? dateText(r.date) : null, r.source]))}</span></span>
-        <span style="font-family:var(--serif);font-size:18px">${km1(r.km)}</span></div></div>`).join('')}</div></div>` : ''}`;
+    <div class="col-side">
+      <div class="header">
+        <p class="eyebrow">${esc(join([bike.brand, BIKE_TYPES[bike.type]]))}</p>
+        <h2 class="name">${esc(bike.name)}</h2>
+        <p class="subtitle">${esc(join([bike.model, bike.year]))}</p>
+      </div>
+      <div class="stats">
+        ${stat('gauge', 'Km totalt', kmNumber(s.totalKm))}
+        ${stat('bike', 'Turer', s.rides)}
+        ${stat('alert', 'Att byta', s.due, s.due ? 'var(--coral)' : 'var(--sand)')}
+        ${stat('hourglass', 'Byt snart', s.soon, s.soon ? 'var(--peach)' : 'var(--sand)')}
+      </div>
+      <div class="actions">
+        <button class="pill wide" data-action="toggle-whole" data-id="${bike.id}">${whole ? ICON.back + (wide.matches ? 'Mest slitet' : 'Tillbaka') : ICON.wrench + (wide.matches ? 'Alla komponenter' : 'Komponenter')}</button>
+        <button class="pill" data-action="ride" data-id="${bike.id}">${ICON.plus}Logga km</button>
+        <button class="pill" data-action="edit" data-id="${bike.id}">${ICON.list}Detaljer</button>
+      </div>
+      ${rides.length ? `<div class="card rides"><p class="eyebrow">Senaste turer</p><div class="list">${rides.map(r => `
+        <div class="list-row" style="cursor:default"><div class="row-head">
+          <span><span class="row-title">${esc(r.title ?? dateText(r.date))}</span><br>
+          <span class="row-sub">${esc(join([r.title ? dateText(r.date) : null, r.source]))}</span></span>
+          <span style="font-family:var(--serif);font-size:18px">${km1(r.km)}</span></div></div>`).join('')}</div></div>` : ''}
+    </div>`;
 }
 
-/** Bilden: i startvyn syns främre delen av cykeln, som kommer in från höger. "Komponenter" visar hela. */
+/** Bilden: i startvyn syns främre delen av cykeln, som kommer in från höger. "Komponenter" visar hela.
+ *  På breda skärmar visas alltid hela cykeln, stor, i vänsterkolumnen. */
 function layoutHero(img) {
   const hero = img.parentElement;
   if (!hero || !img.naturalWidth) return;
   const W = hero.clientWidth;
   const ratio = img.naturalHeight / img.naturalWidth;
-  const imgW = W - 48;
+  const inset = wide.matches ? 0 : 24;
+  const imgW = W - inset * 2;
   img.style.opacity = 1;
   const wholeH = imgW * ratio;
   img.style.width = `${imgW}px`;
-  if (hero.classList.contains('whole')) {
+  if (hero.classList.contains('whole') || wide.matches) {
     img.style.transform = 'translateY(10px) scale(1)';
-    img.style.right = '24px';
+    img.style.right = `${inset}px`;
     hero.style.setProperty('--fade-start', '0px');
     hero.style.setProperty('--fade-end', '0px');
     hero.style.height = `${wholeH + 30}px`;
@@ -229,35 +239,39 @@ function shoePage(shoe) {
   const s = shoeStats(shoe);
   const level = wearLevel(s.wear);
   const runs = [...shoe.runs].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
-  return `${shoe.image
-      ? `<div class="shoe-hero"><div class="shadow"></div><img src="${esc(shoe.image)}" alt="${esc(join([shoe.brand, shoe.model], ' '))}" class="${shoe.flipped ? 'flipped' : ''}" draggable="false"></div>`
-      : `<div class="hero-empty">${ICON.shoe}</div>`}
-    <div class="header" style="margin-top:-6px">
-      <p class="eyebrow">${esc(join([shoe.brand, FOAMS[shoe.foam]?.name]))}</p>
-      <h2 class="name">${esc(shoe.name)}</h2>
-      <p class="subtitle">${esc(join([shoe.model, `EU ${String(shoe.sizeEU).replace('.', ',')}`]))}</p>
+  return `<div class="col-main">
+      ${shoe.image
+        ? `<div class="shoe-hero"><div class="shadow"></div><img src="${esc(shoe.image)}" alt="${esc(join([shoe.brand, shoe.model], ' '))}" class="${shoe.flipped ? 'flipped' : ''}" draggable="false"></div>`
+        : `<div class="hero-empty">${ICON.shoe}</div>`}
+      <div class="card recovery-card" data-recovery="${shoe.id}" style="padding:20px">${recoveryHTML(shoe)}</div>
     </div>
-    <div class="card" data-recovery="${shoe.id}" style="padding:20px">${recoveryHTML(shoe)}</div>
-    <div class="stats">
-      ${stat('run', 'Km totalt', kmNumber(s.totalKm))}
-      ${stat('hash', 'Pass', s.runs)}
-      ${stat('hourglass', 'Km kvar', kmNumber(s.kmLeft), level.color)}
-      ${stat('clock', 'Senaste pass', daysAgo(s.last?.date))}
-    </div>
-    <div class="card" style="display:flex;flex-direction:column;gap:10px">
-      <div class="row-head"><p class="eyebrow">Slitage</p><span class="level" style="color:${level.color}">${level.label}</span></div>
-      ${wearBar(s.wear)}
-      <span class="row-sub">${kmNumber(s.totalKm)} av ${km(shoe.lifespanKm)}</span>
-    </div>
-    <div class="actions">
-      <button class="pill" data-action="run" data-id="${shoe.id}">${ICON.plus}Logga pass</button>
-      <button class="pill" data-action="edit" data-id="${shoe.id}">${ICON.list}Detaljer</button>
-    </div>
-    ${runs.length ? `<div class="card"><p class="eyebrow">Senaste pass</p><div class="list">${runs.map(r => `
-      <div class="list-row" style="cursor:default"><div class="row-head">
-        <span><span class="row-title">${esc(r.title ?? dateText(r.date))}</span><br>
-        <span class="row-sub">${esc(join([r.title ? dateText(r.date) : null, r.minutes ? duration(r.minutes * 60000) : null, r.source]))}</span></span>
-        <span style="font-family:var(--serif);font-size:18px">${km1(r.km)}</span></div></div>`).join('')}</div></div>` : ''}`;
+    <div class="col-side">
+      <div class="header">
+        <p class="eyebrow">${esc(join([shoe.brand, FOAMS[shoe.foam]?.name]))}</p>
+        <h2 class="name">${esc(shoe.name)}</h2>
+        <p class="subtitle">${esc(join([shoe.model, `EU ${String(shoe.sizeEU).replace('.', ',')}`]))}</p>
+      </div>
+      <div class="stats">
+        ${stat('run', 'Km totalt', kmNumber(s.totalKm))}
+        ${stat('hash', 'Pass', s.runs)}
+        ${stat('hourglass', 'Km kvar', kmNumber(s.kmLeft), level.color)}
+        ${stat('clock', 'Senaste pass', daysAgo(s.last?.date))}
+      </div>
+      <div class="card wear-card" style="display:flex;flex-direction:column;gap:10px">
+        <div class="row-head"><p class="eyebrow">Slitage</p><span class="level" style="color:${level.color}">${level.label}</span></div>
+        ${wearBar(s.wear)}
+        <span class="row-sub">${kmNumber(s.totalKm)} av ${km(shoe.lifespanKm)}</span>
+      </div>
+      <div class="actions">
+        <button class="pill" data-action="run" data-id="${shoe.id}">${ICON.plus}Logga pass</button>
+        <button class="pill" data-action="edit" data-id="${shoe.id}">${ICON.list}Detaljer</button>
+      </div>
+      ${runs.length ? `<div class="card rides"><p class="eyebrow">Senaste pass</p><div class="list">${runs.map(r => `
+        <div class="list-row" style="cursor:default"><div class="row-head">
+          <span><span class="row-title">${esc(r.title ?? dateText(r.date))}</span><br>
+          <span class="row-sub">${esc(join([r.title ? dateText(r.date) : null, r.minutes ? duration(r.minutes * 60000) : null, r.source]))}</span></span>
+          <span style="font-family:var(--serif);font-size:18px">${km1(r.km)}</span></div></div>`).join('')}</div></div>` : ''}
+    </div>`;
 }
 
 // MARK: - Bakgrund och svep
@@ -704,14 +718,15 @@ function toggleWhole(bike, button) {
   hero?.classList.toggle('partial', !whole);
   const img = hero && $('img', hero);
   if (img) layoutHero(img);
-  // Byt bara innehållet under bilden, så att zoomen får glida klart.
-  const content = $('.page-content', page);
+  // Byt bara komponentlistan och knapparna, så att zoomen får glida klart.
   const temp = document.createElement('div');
   temp.innerHTML = bikePage(bike);
-  [...content.children].slice(1).forEach(el => el.remove());
-  [...temp.children].slice(1).forEach(el => content.append(el));
-  if (whole) $('.page-inner', page).scrollTo({ top: 0, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+  $('.comps', page).replaceWith($('.comps', temp));
+  $('.actions', page).replaceWith($('.actions', temp));
+  if (whole && !wide.matches) $('.page-inner', page).scrollTo({ top: 0, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
 }
+
+wide.addEventListener('change', () => render());
 
 // MARK: - Start
 
