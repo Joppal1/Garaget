@@ -1,5 +1,9 @@
 // Garage på webben: samma vyer som iOS-appen, byggda med vanlig HTML och JavaScript.
-import { state, save, insertSamples, exportJSON, importJSON, resetAll } from './store.js';
+import {
+  state, save, insertSamples, exportJSON, importJSON, resetAll,
+  account, cloudEnabled, skippedLogin, skipLogin, sendLoginLink, currentUser, useAccount, logOut,
+  refreshFromAccount, flush, storeImage, forgetImage, onSyncChange,
+} from './store.js';
 import { CATEGORIES, BIKE_TYPES, FOAMS, BACKGROUNDS, newBike, newShoe, standardComponents, uid } from './data.js';
 import {
   km, kmNumber, km1, duration, dateText, weekdayTime, daysAgo,
@@ -37,6 +41,7 @@ const ICON = {
   list: svg('<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>'),
   wrench: svg('<path d="M14.7 6.3a4 4 0 0 0-5.4 5l-6 6a1.4 1.4 0 0 0 2 2l6-6a4 4 0 0 0 5-5.4l-2.4 2.4-2.1-.5-.5-2.1z"/>'),
   back: svg('<path d="M15 6l-6 6 6 6"/>'),
+  check: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
 };
 
 // MARK: - Utseende
@@ -398,11 +403,13 @@ async function applyImage(form, target) {
   if (!file) return true;
   try {
     const result = await readImage(file);
-    Object.assign(target, { image: result.image, hue: result.hue, sat: result.sat });
+    // Inloggad: bilden laddas upp till kontot. Annars sparas den i webbläsaren.
+    const image = await storeImage(result.image, target.image);
+    Object.assign(target, { image, hue: result.hue, sat: result.sat });
     if (!result.transparent) alert('Bilden har en bakgrund. På webben tas den inte bort automatiskt. Använd gärna en PNG utan bakgrund, till exempel från Photoroom.');
     return true;
   } catch {
-    alert('Bilden kunde inte läsas in.');
+    alert(account.user ? 'Bilden kunde inte laddas upp. Kontrollera nätet och försök igen.' : 'Bilden kunde inte läsas in.');
     return false;
   }
 }
@@ -448,6 +455,7 @@ function bikeSheet(bike) {
     onMount(form) {
       $('[data-delete]', form)?.addEventListener('click', () => {
         if (!confirm(`Ta bort ${b.name}? Cykeln, dess komponenter och turer raderas.`)) return;
+        forgetImage(b.image);
         state.bikes = state.bikes.filter(x => x.id !== b.id);
         save(); sheet.close(); render();
       });
@@ -598,6 +606,7 @@ function shoeSheet(shoe) {
       }));
       $('[data-delete]', form)?.addEventListener('click', () => {
         if (!confirm(`Ta bort ${s.name}? Skon och alla dess pass raderas.`)) return;
+        forgetImage(s.image);
         state.shoes = state.shoes.filter(x => x.id !== s.id);
         save(); sheet.close(); render();
       });
@@ -641,9 +650,15 @@ function settingsSheet() {
         `<div class="field"><label for="import-file" style="color:var(--rose);cursor:pointer;flex:1;padding:12px 0">Importera från fil</label><input id="import-file" type="file" accept="application/json" hidden></div>`,
         `<div class="field"><button type="button" class="danger" data-reset>Radera allt</button></div>`,
       ], 'Allt sparas i den här webbläsaren. Exportera för att flytta datan till en annan dator eller som säkerhetskopia.')
+      + accountGroup()
       + group('Synk', [`<div class="field"><span class="label" style="color:var(--faint)">Strava och Garmin</span><span style="color:var(--faint)">Kommer</span></div>`],
         'Synk från webben kräver en liten server som håller Stravas hemliga nyckel. Se README.'),
     onMount(form) {
+      $('[data-login]', form)?.addEventListener('click', () => { sheet.close(); showLogin(); });
+      $('[data-logout]', form)?.addEventListener('click', async () => {
+        await logOut();
+        sheet.close(); applyTheme(); render(); showLogin();
+      });
       $$('[data-appearance]', form).forEach(btn => btn.addEventListener('click', () => {
         state.settings.appearance = btn.dataset.appearance;
         $$('[data-appearance]', form).forEach(b => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
@@ -677,6 +692,65 @@ function settingsSheet() {
       if (weight && weight >= 30 && weight <= 200) state.settings.weightKg = weight;
     },
   });
+}
+
+function accountGroup() {
+  if (!cloudEnabled) return '';
+  if (account.user) {
+    return group('Konto', [
+      field('Inloggad som', `<span style="color:var(--mist);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(account.user.email)}</span>`),
+      `<div class="field"><button type="button" class="danger" data-logout>Logga ut</button></div>`,
+    ], 'Garaget och bilderna sparas i ditt konto och följer med mellan mobil och dator.');
+  }
+  return group('Konto', [`<div class="field"><button type="button" data-login>Logga in</button></div>`],
+    'Logga in för att spara garaget i ett konto. Det som finns här flyttas med första gången.');
+}
+
+// MARK: - Inloggning
+
+/** Inloggningen: en länk skickas till mejlen, så inget lösenord behövs. */
+function showLogin() {
+  $('#login')?.remove();
+  const view = document.createElement('section');
+  view.id = 'login';
+  view.className = 'login';
+  view.setAttribute('aria-labelledby', 'login-title');
+  view.innerHTML = `<form class="login-card" novalidate>
+      <div class="breathing">${ICON.bike}</div>
+      <p class="eyebrow">Garage</p>
+      <h2 id="login-title">Logga in</h2>
+      <p class="login-text">Skriv din mejladress så skickar vi en inloggningslänk. Ditt garage och dina bilder sparas i kontot och följer med mellan mobil och dator.</p>
+      <label class="login-field"><span>Mejladress</span>
+        <input type="email" name="email" autocomplete="email" inputmode="email" required placeholder="namn@exempel.se"></label>
+      <button class="pill primary login-button" type="submit">Skicka inloggningslänk</button>
+      <p class="login-status" role="status" aria-live="polite"></p>
+      <button class="link-button" type="button" data-skip>Fortsätt utan konto</button>
+    </form>`;
+  document.body.append(view);
+  const form = $('form', view);
+  const status = $('.login-status', view);
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const email = form.elements.email.value.trim();
+    if (!/^\S+@\S+\.\S+$/.test(email)) { status.textContent = 'Skriv en giltig mejladress.'; form.elements.email.focus(); return; }
+    const button = $('.login-button', view);
+    button.disabled = true; button.textContent = 'Skickar …';
+    try {
+      await sendLoginLink(email);
+      form.innerHTML = `<div class="breathing">${ICON.check}</div>
+        <p class="eyebrow">Kolla mejlen</p><h2 id="login-title">Länken är skickad</h2>
+        <p class="login-text">Öppna mejlet till <strong>${esc(email)}</strong> och tryck på länken. Öppna den i samma webbläsare som du använder nu. Du kan stänga den här fliken.</p>
+        <button class="link-button" type="button" data-back>Använd en annan adress</button>`;
+      $('[data-back]', form).addEventListener('click', showLogin);
+    } catch (error) {
+      status.textContent = /rate|seconds/i.test(error.message)
+        ? 'Det har skickats många länkar nyss. Vänta en stund och försök igen.'
+        : `Kunde inte skicka länken: ${error.message}`;
+      button.disabled = false; button.textContent = 'Skicka inloggningslänk';
+    }
+  });
+  $('[data-skip]', view).addEventListener('click', () => { skipLogin(); view.remove(); render(); });
+  form.elements.email.focus();
 }
 
 // MARK: - Knappar
@@ -730,5 +804,37 @@ wide.addEventListener('change', () => render());
 
 // MARK: - Start
 
+// Synkstatus visas som en liten ring runt kugghjulet.
+onSyncChange(() => {
+  const button = $('#settings-button');
+  button.classList.toggle('syncing', account.syncing);
+  button.classList.toggle('sync-error', Boolean(account.error));
+  button.title = account.error ?? '';
+});
+
+// Spara direkt när fliken göms, och hämta ändringar från andra enheter när den visas igen.
+document.addEventListener('visibilitychange', async () => {
+  if (document.visibilityState === 'hidden') return flush();
+  try { if (await refreshFromAccount() && !sheet.open) render(); } catch { /* utan nät: behåll det lokala */ }
+});
+
 applyTheme();
-render();
+if (!cloudEnabled) {
+  render();
+} else {
+  try {
+    const user = await currentUser();
+    if (user) {
+      await useAccount(user);
+      applyTheme();
+      render();
+    } else {
+      render();
+      if (!skippedLogin()) showLogin();
+    }
+  } catch (error) {
+    // Utan nät eller om Supabase inte svarar: visa det som finns sparat i webbläsaren.
+    console.error(error);
+    render();
+  }
+}
