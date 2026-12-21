@@ -91,6 +91,7 @@ export const skippedLogin = () => localStorage.getItem(SKIP_LOGIN_KEY) === '1';
 export const skipLogin = () => localStorage.setItem(SKIP_LOGIN_KEY, '1');
 export const sendLoginLink = email => cloud.sendLoginLink(email);
 export const currentUser = () => cloud.currentUser();
+export const verifyCode = (email, code) => cloud.verifyCode(email, code);
 
 /**
  * Byter till användarens konto. Första gången flyttas garaget som finns i webbläsaren in,

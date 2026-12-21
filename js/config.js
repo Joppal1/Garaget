@@ -7,5 +7,5 @@
 //
 // Lämnas fälten tomma fungerar sidan som förut, med allt sparat i webbläsaren.
 
-export const SUPABASE_URL = 'https://dptsswlvvwazgpyxwxwy.supabase.co';               // t.ex. 'https://abcdefgh.supabase.co'
-export const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_DxGOKT9jQLPDxJA-Ce2QSw_edPhUdno';   // t.ex. 'sb_publishable_...' (eller den äldre anon-nyckeln)
+export const SUPABASE_URL = '';               // t.ex. 'https://abcdefgh.supabase.co'
+export const SUPABASE_PUBLISHABLE_KEY = '';   // t.ex. 'sb_publishable_...' (eller den äldre anon-nyckeln)

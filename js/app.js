@@ -1,7 +1,7 @@
 // Garage på webben: samma vyer som iOS-appen, byggda med vanlig HTML och JavaScript.
 import {
   state, save, insertSamples, exportJSON, importJSON, resetAll,
-  account, cloudEnabled, skippedLogin, skipLogin, sendLoginLink, currentUser, useAccount, logOut,
+  account, cloudEnabled, skippedLogin, skipLogin, sendLoginLink, verifyCode, currentUser, useAccount, logOut,
   refreshFromAccount, flush, storeImage, forgetImage, onSyncChange,
 } from './store.js';
 import { CATEGORIES, BIKE_TYPES, FOAMS, BACKGROUNDS, newBike, newShoe, standardComponents, uid } from './data.js';
@@ -42,6 +42,8 @@ const ICON = {
   wrench: svg('<path d="M14.7 6.3a4 4 0 0 0-5.4 5l-6 6a1.4 1.4 0 0 0 2 2l6-6a4 4 0 0 0 5-5.4l-2.4 2.4-2.1-.5-.5-2.1z"/>'),
   back: svg('<path d="M15 6l-6 6 6 6"/>'),
   check: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+  close: svg('<path d="M6 6l12 12M18 6 6 18"/>'),
+  image: svg('<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-5 4 4 3-3 4 4"/>'),
 };
 
 // MARK: - Utseende
@@ -370,32 +372,63 @@ setInterval(() => {
 const sheet = $('#sheet');
 
 function openSheet({ title, body, saveLabel = 'Spara', onSave, onMount, cancelLabel = 'Avbryt', hideSave = false }) {
-  sheet.innerHTML = `<form class="sheet-inner" method="dialog" novalidate>
-    <div class="sheet-bar">
-      ${cancelLabel ? `<button type="button" class="text-button" data-close>${cancelLabel}</button>` : '<span></span>'}
+  sheet.innerHTML = `<form class="sheet-inner" novalidate tabindex="-1">
+    <header class="sheet-head">
       <h2>${esc(title)}</h2>
-      ${hideSave ? '<span></span>' : `<button type="submit" class="text-button strong right">${saveLabel}</button>`}
-    </div>${body}</form>`;
+      <button type="button" class="icon-button" data-close aria-label="Stäng">${ICON.close}</button>
+    </header>
+    <div class="sheet-body">${body}</div>
+    <footer class="sheet-foot">
+      ${cancelLabel ? `<button type="button" class="btn ghost" data-close>${cancelLabel}</button>` : ''}
+      ${hideSave ? '' : `<button type="submit" class="btn primary">${saveLabel}</button>`}
+    </footer></form>`;
   const form = $('form', sheet);
-  $('[data-close]', sheet)?.addEventListener('click', () => sheet.close());
+  $$('[data-close]', sheet).forEach(b => b.addEventListener('click', () => sheet.close()));
+  // Bildväljaren visar den valda bilden direkt.
+  $$('.file-picker input[type=file]', sheet).forEach(input => input.addEventListener('change', () => {
+    const file = input.files[0];
+    const picker = input.closest('.file-picker');
+    $('.file-name', picker).textContent = file ? file.name : 'Ingen bild vald';
+    if (file) $('.file-thumb', picker).outerHTML = `<img class="file-thumb" src="${URL.createObjectURL(file)}" alt="">`;
+  }));
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (!onSave) return sheet.close();
+    const submit = $('button[type=submit]', form);
+    if (submit) submit.disabled = true;
     const ok = await onSave(form);
+    if (submit) submit.disabled = false;
     if (ok !== false) { save(); sheet.close(); render(); }
   });
   onMount?.(form);
   sheet.showModal();
+  // Med mus hamnar markören i första fältet. På mobil öppnas inte tangentbordet av sig självt.
+  const first = $('.sheet-body input:not([type=file]):not([type=checkbox]), .sheet-body select', sheet);
+  if (first && matchMedia('(pointer: fine)').matches) first.focus(); else form.focus();
 }
 sheet.addEventListener('click', e => { if (e.target === sheet) sheet.close(); });
 
-const field = (label, input) => `<div class="field"><label>${label}</label>${input}</div>`;
+/** Ett fält med etikett ovanför. wide = hela bredden, unit = enhet till höger i rutan. */
+const field = (label, input, { wide = false, unit = '' } = {}) =>
+  `<label class="input${wide ? ' wide' : ''}"><span class="input-label">${label}</span>
+    <span class="input-box">${input}${unit ? `<span class="unit">${unit}</span>` : ''}</span></label>`;
 const textInput = (name, value, placeholder = '') => `<input name="${name}" value="${esc(value)}" placeholder="${esc(placeholder)}" autocomplete="off">`;
-const numberInput = (name, value, placeholder = '0') => `<input name="${name}" value="${value ?? ''}" placeholder="${placeholder}" inputmode="decimal" autocomplete="off">`;
+const numberInput = (name, value, placeholder = '0', cls = '') => `<input name="${name}" value="${value ?? ''}" placeholder="${placeholder}" inputmode="decimal" autocomplete="off" class="${cls}">`;
 const select = (name, options, value) => `<select name="${name}">${Object.entries(options).map(([k, v]) =>
   `<option value="${k}" ${k === value ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>`;
-const group = (title, rows, footer = '') =>
-  `${title ? `<p class="group-title">${title}</p>` : ''}<div class="group">${rows.join('')}</div>${footer ? `<p class="group-footer">${footer}</p>` : ''}`;
+const toggle = (label, name, checked) =>
+  `<label class="toggle wide"><input type="checkbox" role="switch" name="${name}" ${checked ? 'checked' : ''}><span class="switch" aria-hidden="true"></span><span>${label}</span></label>`;
+const button = (label, attrs = '', kind = '') => `<button type="button" class="btn ${kind}" ${attrs}>${label}</button>`;
+const filePicker = current => `<div class="input wide"><span class="input-label">Bild</span>
+    <div class="file-picker">
+      ${current ? `<img class="file-thumb" src="${esc(current)}" alt="">` : `<span class="file-thumb no-image">${ICON.image}</span>`}
+      <label class="btn">Välj bild<input type="file" name="image" accept="image/*" class="visually-hidden"></label>
+      <span class="file-name">${current ? 'Nuvarande bild' : 'Ingen bild vald'}</span>
+    </div></div>`;
+/** En del av formuläret. layout: 'form-grid' (fält i två spalter), 'form-actions' (knappar) eller 'form-list'. */
+const group = (title, rows, footer = '', layout = 'form-grid') =>
+  `<section class="form-section">${title ? `<h3 class="section-title">${title}</h3>` : ''}
+    <div class="${layout}">${rows.join('')}</div>${footer ? `<p class="hint">${footer}</p>` : ''}</section>`;
 const bgOptions = Object.fromEntries(Object.entries(BACKGROUNDS).map(([k, v]) => [k, v.name]));
 
 async function applyImage(form, target) {
@@ -419,9 +452,9 @@ function rideSheet(bike) {
   openSheet({
     title: 'Logga km',
     body: group('', [
-      `<div class="field"><input class="big" name="km" placeholder="Distans (km)" inputmode="decimal" autofocus></div>`,
+      field('Distans', numberInput('km', '', '0', 'big'), { wide: true, unit: 'km' }),
       field('Datum', `<input type="date" name="date" value="${toDateInput(new Date())}" max="${toDateInput(new Date())}">`),
-      field('Namn', textInput('title', '', 'valfritt')),
+      field('Namn', textInput('title', '', 'Valfritt')),
     ], 'Kilometrarna läggs på alla komponenter som satt på cykeln den dagen.'),
     onSave(form) {
       const distance = parseNumber(form.elements.km.value);
@@ -446,12 +479,12 @@ function bikeSheet(bike) {
       field('Årsmodell', numberInput('year', b.year, '')),
       field('Typ', select('type', BIKE_TYPES, b.type)),
       field('Bromsar', select('brakes', { disc: 'Skivbroms', rim: 'Fälgbroms' }, b.brakes)),
-      field('Km innan appen', numberInput('startKm', b.startKm)),
+      field('Km innan appen', numberInput('startKm', b.startKm), { unit: 'km' }),
     ]) + group('Bild', [
-      field('Bild', `<input type="file" name="image" accept="image/*" style="text-align:right">`),
-      field('Bakgrund', select('background', bgOptions, b.background)),
+      filePicker(b.image),
+      field('Bakgrund', select('background', bgOptions, b.background), { wide: true }),
     ], 'En PNG utan bakgrund blir finast. Färgen på sidan hämtas från bilden.')
-      + (isNew ? '' : group('', [`<div class="field"><button type="button" class="danger" data-delete>Ta bort cykel</button></div>`])),
+      + (isNew ? '' : group('', [button('Ta bort cykel', 'data-delete', 'danger')], '', 'form-actions')),
     onMount(form) {
       $('[data-delete]', form)?.addEventListener('click', () => {
         if (!confirm(`Ta bort ${b.name}? Cykeln, dess komponenter och turer raderas.`)) return;
@@ -496,15 +529,15 @@ function componentSheet(bike, c) {
       field('Märke', textInput('brand', c.brand)),
       field('Modell', textInput('model', c.model)),
       field('Monterad', `<input type="date" name="installed" value="${toDateInput(new Date(c.installedAt))}">`),
-      field('Km sedan byte', numberInput('km', Math.round(c.km))),
+      field('Sedan byte', numberInput('km', Math.round(c.km)), { unit: 'km' }),
     ]) + group('Livslängd', [
-      field('Km', numberInput('lifespanKm', c.lifespanKm, '–')),
-      field('Dagar', numberInput('lifespanDays', c.lifespanDays, '–')),
+      field('Distans', numberInput('lifespanKm', c.lifespanKm, '–'), { unit: 'km' }),
+      field('Tid', numberInput('lifespanDays', c.lifespanDays, '–'), { unit: 'dagar' }),
     ], 'Slitaget är det som tar slut först av kilometer och tid. Lämna tomt för att bara räkna det ena.')
       + group('', [
-        `<div class="field"><button type="button" data-replace>Byt komponent idag</button></div>`,
-        `<div class="field"><button type="button" class="danger" data-delete>Ta bort komponent</button></div>`,
-      ], (c.history ?? []).length ? `Bytt ${c.history.length} gång${c.history.length > 1 ? 'er' : ''}, senast ${dateText(c.installedAt)}.` : ''),
+        button('Byt komponent idag', 'data-replace'),
+        button('Ta bort komponent', 'data-delete', 'danger'),
+      ], (c.history ?? []).length ? `Bytt ${c.history.length} gång${c.history.length > 1 ? 'er' : ''}, senast ${dateText(c.installedAt)}.` : '', 'form-actions'),
     onMount(form) {
       $('[data-replace]', form).addEventListener('click', () => {
         replaceComponent(c, { brand: form.elements.brand.value.trim(), model: form.elements.model.value.trim() });
@@ -535,8 +568,8 @@ function runSheet(shoe) {
   openSheet({
     title: 'Logga pass',
     body: group('', [
-      `<div class="field"><input class="big" name="km" placeholder="Distans (km)" inputmode="decimal" autofocus></div>`,
-      field('Tid (minuter)', numberInput('minutes', '', 'valfritt')),
+      field('Distans', numberInput('km', '', '0', 'big'), { wide: true, unit: 'km' }),
+      field('Tid', numberInput('minutes', '', 'Valfritt'), { unit: 'min' }),
       field('Avslutat', `<input type="datetime-local" name="end" value="${toDateTimeInput(now)}" max="${toDateTimeInput(now)}">`),
     ], '<span data-preview>Skummet börjar återhämta sig när passet är slut.</span>'),
     onMount(form) {
@@ -580,19 +613,19 @@ function shoeSheet(shoe) {
       field('Storlek (EU)', numberInput('size', String(s.sizeEU).replace('.', ','), '42')),
     ]) + group('Skum och återhämtning', [
       field('Skum', select('foam', Object.fromEntries(Object.entries(FOAMS).map(([k, v]) => [k, v.name])), s.foam)),
-      field('Återhämtning (h)', numberInput('hours', s.recoveryHours)),
-      field('Livslängd (km)', numberInput('lifespan', s.lifespanKm)),
-      field('Km innan appen', numberInput('startKm', s.startKm)),
+      field('Återhämtning', numberInput('hours', s.recoveryHours), { unit: 'h' }),
+      field('Livslängd', numberInput('lifespan', s.lifespanKm), { unit: 'km' }),
+      field('Km innan appen', numberInput('startKm', s.startKm), { unit: 'km' }),
     ], 'Tiden det tar för skummet att återhämta sig efter ett pass på 10 km för en löpare på 70 kg i storlek 42. Byte av skum fyller i nya förslag.')
       + group('Bild', [
-        field('Bild', `<input type="file" name="image" accept="image/*" style="text-align:right">`),
-        field('Bakgrund', select('background', bgOptions, s.background)),
-        field('Spegelvänd', `<input type="checkbox" name="flipped" ${s.flipped ? 'checked' : ''} style="flex:none">`),
-        isNew ? '' : field('Pensionerad', `<input type="checkbox" name="retired" ${s.retired ? 'checked' : ''} style="flex:none">`),
+        filePicker(s.image),
+        field('Bakgrund', select('background', bgOptions, s.background), { wide: true }),
+        toggle('Spegelvänd bild', 'flipped', s.flipped),
+        isNew ? '' : toggle('Pensionerad', 'retired', s.retired),
       ])
-      + (runs.length ? group('Pass', runs.map(r => `<div class="field"><span class="label">${esc(dateText(r.date))} · ${km1(r.km)}</span>
-          <button type="button" class="danger" style="flex:none" data-delete-run="${r.id}">Ta bort</button></div>`)) : '')
-      + (isNew ? '' : group('', [`<div class="field"><button type="button" class="danger" data-delete>Ta bort sko</button></div>`])),
+      + (runs.length ? group('Pass', runs.map(r => `<div class="list-item"><span>${esc(dateText(r.date))} · ${km1(r.km)}</span>
+          ${button('Ta bort', `data-delete-run="${r.id}"`, 'small danger')}</div>`), '', 'form-list') : '')
+      + (isNew ? '' : group('', [button('Ta bort sko', 'data-delete', 'danger')], '', 'form-actions')),
     onMount(form) {
       form.elements.foam.addEventListener('change', () => {
         const foam = FOAMS[form.elements.foam.value];
@@ -601,7 +634,7 @@ function shoeSheet(shoe) {
       });
       $$('[data-delete-run]', form).forEach(btn => btn.addEventListener('click', () => {
         s.runs = s.runs.filter(r => r.id !== btn.dataset.deleteRun);
-        btn.closest('.field').remove();
+        btn.closest('.list-item').remove();
         save(); render();
       }));
       $('[data-delete]', form)?.addEventListener('click', () => {
@@ -637,21 +670,23 @@ function settingsSheet() {
     title: 'Inställningar',
     cancelLabel: '',
     saveLabel: 'Klar',
-    body: group('Utseende', [`<div class="field" style="padding:0"><div class="segmented">
+    body: group('Utseende', [`<div class="chips wide" role="group" aria-label="Utseende">
         ${[['system', 'Automatiskt'], ['light', 'Ljust'], ['dark', 'Mörkt']].map(([k, v]) =>
-          `<button type="button" data-appearance="${k}" aria-pressed="${k === a}">${v}</button>`).join('')}</div></div>`],
+          `<button type="button" class="chip" data-appearance="${k}" aria-pressed="${k === a}">${v}</button>`).join('')}</div>`],
       'Automatiskt följer enhetens ljusa eller mörka läge.')
-      + group('Löpning', [field('Din vikt (kg)', numberInput('weight', state.settings.weightKg))],
+      + group('Löpning', [field('Din vikt', numberInput('weight', state.settings.weightKg), { unit: 'kg' })],
         'Vikten används för att räkna ut hur hårt skummet trycks ihop under ett pass.')
       + group('Data', [
-        `<div class="field"><button type="button" data-samples="bikes">Lägg in exempelcyklarna</button></div>`,
-        `<div class="field"><button type="button" data-samples="shoes">Lägg in exempelskorna</button></div>`,
-        `<div class="field"><button type="button" data-export>Exportera till fil</button></div>`,
-        `<div class="field"><label for="import-file" style="color:var(--rose);cursor:pointer;flex:1;padding:12px 0">Importera från fil</label><input id="import-file" type="file" accept="application/json" hidden></div>`,
-        `<div class="field"><button type="button" class="danger" data-reset>Radera allt</button></div>`,
-      ], 'Allt sparas i den här webbläsaren. Exportera för att flytta datan till en annan dator eller som säkerhetskopia.')
+        button('Lägg in exempelcyklarna', 'data-samples="bikes"'),
+        button('Lägg in exempelskorna', 'data-samples="shoes"'),
+        button('Exportera till fil', 'data-export'),
+        `<label class="btn">Importera från fil<input id="import-file" type="file" accept="application/json" class="visually-hidden"></label>`,
+        button('Radera allt', 'data-reset', 'danger'),
+      ], account.user
+        ? 'Garaget sparas i ditt konto. Exportera om du vill ha en egen säkerhetskopia.'
+        : 'Allt sparas i den här webbläsaren. Exportera för att flytta datan till en annan dator eller som säkerhetskopia.', 'form-actions')
       + accountGroup()
-      + group('Synk', [`<div class="field"><span class="label" style="color:var(--faint)">Strava och Garmin</span><span style="color:var(--faint)">Kommer</span></div>`],
+      + group('Synk', [`<div class="readonly wide"><span>Strava och Garmin</span><span class="badge">Kommer</span></div>`],
         'Synk från webben kräver en liten server som håller Stravas hemliga nyckel. Se README.'),
     onMount(form) {
       $('[data-login]', form)?.addEventListener('click', () => { sheet.close(); showLogin(); });
@@ -698,12 +733,12 @@ function accountGroup() {
   if (!cloudEnabled) return '';
   if (account.user) {
     return group('Konto', [
-      field('Inloggad som', `<span style="color:var(--mist);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(account.user.email)}</span>`),
-      `<div class="field"><button type="button" class="danger" data-logout>Logga ut</button></div>`,
-    ], 'Garaget och bilderna sparas i ditt konto och följer med mellan mobil och dator.');
+      `<div class="readonly wide"><span class="input-label">Inloggad som</span><span class="email">${esc(account.user.email)}</span></div>`,
+      button('Logga ut', 'data-logout', 'danger'),
+    ], 'Garaget och bilderna sparas i ditt konto och följer med mellan mobil och dator.', 'form-actions');
   }
-  return group('Konto', [`<div class="field"><button type="button" data-login>Logga in</button></div>`],
-    'Logga in för att spara garaget i ett konto. Det som finns här flyttas med första gången.');
+  return group('Konto', [button('Logga in', 'data-login')],
+    'Logga in för att spara garaget i ett konto. Det som finns här flyttas med första gången.', 'form-actions');
 }
 
 // MARK: - Inloggning
@@ -731,6 +766,7 @@ function showLogin() {
   const status = $('.login-status', view);
   form.addEventListener('submit', async e => {
     e.preventDefault();
+    if (!form.elements.email) return; // steg två (koden) hanteras av form.onsubmit
     const email = form.elements.email.value.trim();
     if (!/^\S+@\S+\.\S+$/.test(email)) { status.textContent = 'Skriv en giltig mejladress.'; form.elements.email.focus(); return; }
     const button = $('.login-button', view);
@@ -738,10 +774,33 @@ function showLogin() {
     try {
       await sendLoginLink(email);
       form.innerHTML = `<div class="breathing">${ICON.check}</div>
-        <p class="eyebrow">Kolla mejlen</p><h2 id="login-title">Länken är skickad</h2>
-        <p class="login-text">Öppna mejlet till <strong>${esc(email)}</strong> och tryck på länken. Öppna den i samma webbläsare som du använder nu. Du kan stänga den här fliken.</p>
+        <p class="eyebrow">Kolla mejlen</p><h2 id="login-title">Skriv in koden</h2>
+        <p class="login-text">Vi har skickat ett mejl till <strong>${esc(email)}</strong>. Skriv in koden från mejlet, eller tryck på länken i samma webbläsare.</p>
+        <label class="login-field"><span>Kod</span>
+          <input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456"></label>
+        <button class="pill primary login-button" type="submit">Logga in</button>
+        <p class="login-status" role="status" aria-live="polite"></p>
         <button class="link-button" type="button" data-back>Använd en annan adress</button>`;
       $('[data-back]', form).addEventListener('click', showLogin);
+      form.elements.code.focus();
+      form.onsubmit = async ev => {
+        ev.preventDefault();
+        const code = form.elements.code.value.replace(/\s/g, '');
+        const out = $('.login-status', form);
+        if (!/^\d{6,10}$/.test(code)) { out.textContent = 'Skriv siffrorna från mejlet.'; return; }
+        const submit = $('.login-button', form);
+        submit.disabled = true; submit.textContent = 'Loggar in …';
+        try {
+          const user = await verifyCode(email, code);
+          await useAccount(user);
+          view.remove(); applyTheme(); render();
+        } catch (error) {
+          out.textContent = /expired|invalid/i.test(error.message)
+            ? 'Koden stämmer inte eller har gått ut. Be om en ny med "Använd en annan adress".'
+            : `Kunde inte logga in: ${error.message}`;
+          submit.disabled = false; submit.textContent = 'Logga in';
+        }
+      };
     } catch (error) {
       status.textContent = /rate|seconds/i.test(error.message)
         ? 'Det har skickats många länkar nyss. Vänta en stund och försök igen.'
@@ -769,7 +828,7 @@ $('#settings-button').addEventListener('click', settingsSheet);
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-action]');
   if (!el || sheet.contains(el)) return;
-  const item = find(el.dataset.id ?? el.dataset.bike);
+  const item = find(el.dataset.bike ?? el.dataset.id);
   switch (el.dataset.action) {
     case 'tab': goTo(Number(el.dataset.index)); break;
     case 'add': state.mode === 'bikes' ? bikeSheet() : shoeSheet(); break;

@@ -33,6 +33,13 @@ export async function sendLoginLink(email) {
   if (error) throw error;
 }
 
+/** Loggar in med koden från mejlet. Fungerar även om mejlprogrammet redan har "öppnat" länken. */
+export async function verifyCode(email, code) {
+  const { data, error } = await (await supabase()).auth.verifyOtp({ email, token: code, type: 'email' });
+  if (error) throw error;
+  return data.user;
+}
+
 export async function signOut() {
   await (await supabase()).auth.signOut();
 }
