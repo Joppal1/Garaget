@@ -1,0 +1,719 @@
+// Garage på webben: samma vyer som iOS-appen, byggda med vanlig HTML och JavaScript.
+import { state, save, insertSamples, exportJSON, importJSON, resetAll } from './store.js';
+import { CATEGORIES, BIKE_TYPES, FOAMS, BACKGROUNDS, newBike, newShoe, standardComponents, uid } from './data.js';
+import {
+  km, kmNumber, km1, duration, dateText, weekdayTime, daysAgo,
+  wear, wearLevel, componentUsage, sortedByWear, bikeStats, logRide, replaceComponent,
+  compression, timeUntilReady, load, shoeStats, palette, readImage,
+} from './model.js';
+
+// MARK: - Hjälpare
+
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const join = (parts, sep = ' · ') => parts.filter(p => p !== null && p !== undefined && p !== '').join(sep);
+const pad = n => String(n).padStart(2, '0');
+const toDateInput = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const toDateTimeInput = d => `${toDateInput(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const parseNumber = v => { const n = parseFloat(String(v).replace(',', '.').replace(/\s/g, '')); return Number.isFinite(n) ? n : null; };
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+const svg = (body, extra = '') =>
+  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${body}</svg>`;
+const ICON = {
+  gear: svg('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
+  plus: svg('<path d="M12 5v14M5 12h14"/>'),
+  bike: svg('<circle cx="5.5" cy="16" r="3.5"/><circle cx="18.5" cy="16" r="3.5"/><path d="M5.5 16 9 9h7l2.5 7M12 16 9 9M16 9l-1.5-3H13"/>'),
+  shoe: svg('<path d="M3 16.5V10c0-1 .8-1.6 1.7-1.3l3 1c1.3.4 2.5-.3 3-1.5l.6-1.4 2 1.2c.5.3.8.8 1 1.3l.4 1.2c.3.8 1 1.4 1.8 1.6l2.4.6c1.2.3 2.1 1.4 2.1 2.6v1.2H3z"/><path d="M3 18.5h18"/>'),
+  gauge: svg('<path d="M4.5 17a8.5 8.5 0 1 1 15 0"/><path d="m12 13 3.5-4"/><circle cx="12" cy="13" r="1"/>'),
+  alert: svg('<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/>'),
+  hourglass: svg('<path d="M6.5 3h11M6.5 21h11M7.5 3c0 4.5 4.5 5.5 4.5 9s-4.5 4.5-4.5 9M16.5 3c0 4.5-4.5 5.5-4.5 9s4.5 4.5 4.5 9"/>'),
+  clock: svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+  run: svg('<circle cx="14.5" cy="4.5" r="1.8"/><path d="m8 21 3-6 3 2v4M6 11l3-3h4l2 3 3 1M10.5 8 9 14l-4 1"/>'),
+  hash: svg('<path d="M5 9h15M4 15h15M10 3 8 21M16 3l-2 18"/>'),
+  list: svg('<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>'),
+  wrench: svg('<path d="M14.7 6.3a4 4 0 0 0-5.4 5l-6 6a1.4 1.4 0 0 0 2 2l6-6a4 4 0 0 0 5-5.4l-2.4 2.4-2.1-.5-.5-2.1z"/>'),
+  back: svg('<path d="M15 6l-6 6 6 6"/>'),
+};
+
+// MARK: - Utseende
+
+const darkQuery = matchMedia('(prefers-color-scheme: dark)');
+const isDark = () => state.settings.appearance === 'dark' || (state.settings.appearance === 'system' && darkQuery.matches);
+function applyTheme() {
+  document.documentElement.dataset.theme = isDark() ? 'dark' : 'light';
+  $('meta[name="theme-color"]').content = isDark() ? '#161212' : '#f3eee3';
+}
+darkQuery.addEventListener('change', () => { applyTheme(); renderBackground(); });
+
+// MARK: - Läge och urval
+
+const ui = { whole: new Set(), progress: 0 };
+
+const items = () => state.mode === 'bikes'
+  ? state.bikes
+  : [...state.shoes.filter(s => !s.retired), ...state.shoes.filter(s => s.retired)];
+const selectedIndex = () => Math.max(0, items().findIndex(x => x.id === state.selected[state.mode]));
+const find = id => state.bikes.find(b => b.id === id) ?? state.shoes.find(s => s.id === id);
+
+// MARK: - Rendering
+
+function render() {
+  const list = items();
+  const bikes = state.mode === 'bikes';
+  $('#title').textContent = bikes ? 'GARAGE' : 'SKOR';
+  $('#mode-button').innerHTML = bikes ? ICON.shoe : ICON.bike;
+  $('#mode-button').setAttribute('aria-label', bikes ? 'Visa löparskor' : 'Visa cyklar');
+  $('#add-button').innerHTML = ICON.plus;
+  $('#add-button').setAttribute('aria-label', bikes ? 'Ny cykel' : 'Ny sko');
+  $('#settings-button').innerHTML = ICON.gear;
+
+  if (!list.some(x => x.id === state.selected[state.mode])) state.selected[state.mode] = list[0]?.id ?? null;
+
+  // Flikar
+  $('#tabs').innerHTML = list.length
+    ? `<span class="tab-indicator"></span>` + list.map((x, i) =>
+        `<button class="tab" role="tab" data-action="tab" data-index="${i}">${esc(x.name)}</button>`).join('')
+    : '';
+
+  // Sidor (sidornas egen scroll bevaras)
+  const pager = $('#pager');
+  const scrolls = Object.fromEntries($$('.page', pager).map(p => [p.dataset.id, $('.page-inner', p).scrollTop]));
+  pager.innerHTML = list.length
+    ? list.map(x => `<section class="page" data-id="${x.id}"><div class="page-inner"><div class="page-content">${
+        bikes ? bikePage(x) : shoePage(x)}</div></div></section>`).join('')
+    : `<section class="page"><div class="page-inner">${emptyState()}</div></section>`;
+  $$('.page', pager).forEach(p => { const top = scrolls[p.dataset.id]; if (top) $('.page-inner', p).scrollTop = top; });
+
+  pager.scrollLeft = selectedIndex() * pager.clientWidth;
+  ui.progress = selectedIndex();
+  $$('.hero img', pager).forEach(img => img.complete ? layoutHero(img) : img.addEventListener('load', () => layoutHero(img), { once: true }));
+  renderBackground();
+  update();
+}
+
+function emptyState() {
+  const bikes = state.mode === 'bikes';
+  return `<div class="empty">
+    <div class="breathing">${bikes ? ICON.bike : ICON.shoe}</div>
+    <p class="eyebrow">${bikes ? 'Välkommen' : 'Löparskor'}</p>
+    <h2>${bikes ? 'Ett tomt garage' : 'Inga skor än'}</h2>
+    <p>${bikes
+      ? 'Lägg till dina cyklar och hjul. Sedan håller appen koll på slitaget, så att du kan fokusera på cyklingen.'
+      : 'Lägg till dina skor. Appen räknar kilometrarna och visar när skummet har återhämtat sig efter ett pass.'}</p>
+    <button class="pill primary" style="flex:none;padding:14px 28px" data-action="add">${bikes ? 'Lägg till cykel' : 'Lägg till sko'}</button>
+    <button class="link-button" data-action="samples">${bikes ? 'Lägg in exempelcyklarna' : 'Lägg in exempelskorna'}</button>
+  </div>`;
+}
+
+function stat(icon, label, value, color = 'var(--sand)') {
+  return `<div class="stat"><div class="stat-icon" style="color:${color}">${ICON[icon]}</div>
+    <div style="min-width:0"><div class="stat-value">${esc(value)}</div><div class="stat-label">${esc(label)}</div></div></div>`;
+}
+
+function wearBar(w) {
+  const level = wearLevel(w);
+  const pct = w == null ? 0 : Math.min(Math.max(w, 0), 1) * 100;
+  return `<div class="wear-bar"><div style="width:${pct}%;background:${level.color};opacity:${w == null ? 0 : 1}"></div></div>`;
+}
+
+function componentRow(bike, c) {
+  const w = wear(c);
+  const level = wearLevel(w);
+  const sub = join([c.brand, c.model], ' ');
+  return `<button class="list-row" data-action="component" data-bike="${bike.id}" data-id="${c.id}">
+    <div class="row-head"><span class="row-title">${esc(c.name)}${sub ? ` <span style="color:var(--faint)">${esc(sub)}</span>` : ''}</span>
+      <span class="level" style="color:${level.color}">${level.label}</span></div>
+    ${wearBar(w)}
+    <span class="row-sub">${esc(componentUsage(c))}</span>
+  </button>`;
+}
+
+// MARK: Cykelsida
+
+function bikePage(bike) {
+  const s = bikeStats(bike);
+  const whole = ui.whole.has(bike.id);
+  const hero = bike.image
+    ? `<div class="hero ${whole ? 'whole' : 'partial'}" style="height:${whole ? 220 : 320}px">
+         <img src="${esc(bike.image)}" alt="${esc(join([bike.brand, bike.model], ' '))}" draggable="false"></div>`
+    : `<div class="hero-empty">${ICON.bike}</div>`;
+
+  const comps = whole
+    ? [['frame', 'Ram & drivlina'], ['wheels', 'Hjul']].map(([place, title]) => {
+        const list = sortedByWear(bike.components.filter(c => (CATEGORIES[c.category]?.place ?? 'frame') === place));
+        return list.length ? `<div class="card"><p class="eyebrow">${title}</p><div class="list">${list.map(c => componentRow(bike, c)).join('')}</div></div>` : '';
+      }).join('')
+    : `<div class="card"><p class="eyebrow">Mest slitet</p><div class="list">${
+        sortedByWear(bike.components).slice(0, 4).map(c => componentRow(bike, c)).join('')}</div></div>`;
+
+  const rides = [...bike.rides].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
+  return `${hero}
+    <div class="header" style="margin-top:-14px">
+      <p class="eyebrow">${esc(join([bike.brand, BIKE_TYPES[bike.type]]))}</p>
+      <h2 class="name">${esc(bike.name)}</h2>
+      <p class="subtitle">${esc(join([bike.model, bike.year]))}</p>
+    </div>
+    <div class="stats">
+      ${stat('gauge', 'Km totalt', kmNumber(s.totalKm))}
+      ${stat('bike', 'Turer', s.rides)}
+      ${stat('alert', 'Att byta', s.due, s.due ? 'var(--coral)' : 'var(--sand)')}
+      ${stat('hourglass', 'Byt snart', s.soon, s.soon ? 'var(--peach)' : 'var(--sand)')}
+    </div>
+    <div class="actions">
+      <button class="pill wide" data-action="toggle-whole" data-id="${bike.id}">${whole ? ICON.back + 'Tillbaka' : ICON.wrench + 'Komponenter'}</button>
+      <button class="pill" data-action="ride" data-id="${bike.id}">${ICON.plus}Logga km</button>
+      <button class="pill" data-action="edit" data-id="${bike.id}">${ICON.list}Detaljer</button>
+    </div>
+    ${comps}
+    ${rides.length ? `<div class="card"><p class="eyebrow">Senaste turer</p><div class="list">${rides.map(r => `
+      <div class="list-row" style="cursor:default"><div class="row-head">
+        <span><span class="row-title">${esc(r.title ?? dateText(r.date))}</span><br>
+        <span class="row-sub">${esc(join([r.title ? dateText(r.date) : null, r.source]))}</span></span>
+        <span style="font-family:var(--serif);font-size:18px">${km1(r.km)}</span></div></div>`).join('')}</div></div>` : ''}`;
+}
+
+/** Bilden: i startvyn syns främre delen av cykeln, som kommer in från höger. "Komponenter" visar hela. */
+function layoutHero(img) {
+  const hero = img.parentElement;
+  if (!hero || !img.naturalWidth) return;
+  const W = hero.clientWidth;
+  const ratio = img.naturalHeight / img.naturalWidth;
+  const imgW = W - 48;
+  img.style.opacity = 1;
+  const wholeH = imgW * ratio;
+  img.style.width = `${imgW}px`;
+  if (hero.classList.contains('whole')) {
+    img.style.transform = 'translateY(10px) scale(1)';
+    img.style.right = '24px';
+    hero.style.setProperty('--fade-start', '0px');
+    hero.style.setProperty('--fade-end', '0px');
+    hero.style.height = `${wholeH + 30}px`;
+  } else {
+    const visibleFromX = 0.45, trailingInset = 12, maxHeight = 560;
+    const scale = (W - trailingInset) / (imgW * (1 - visibleFromX));
+    img.style.right = `${trailingInset}px`;
+    img.style.transform = `scale(${scale})`;
+    // Mjuk kant där bilden möter vänsterkanten, 70 punkter bred på skärmen.
+    const edge = imgW * visibleFromX;
+    hero.style.setProperty('--fade-start', `${edge}px`);
+    hero.style.setProperty('--fade-end', `${edge + 70 / scale}px`);
+    hero.style.height = `${Math.min(wholeH * scale, maxHeight)}px`;
+  }
+}
+
+// MARK: Skosida
+
+function recoveryHTML(shoe, now = new Date()) {
+  const c = compression(shoe, state.settings.weightKg, now);
+  const left = timeUntilReady(c, shoe.recoveryHours);
+  const recovered = Math.max(0, 1 - Math.min(c, 1));
+  const ready = left <= 0;
+  const color = ready ? 'var(--sage)' : recovered >= 0.6 ? 'var(--lime)' : recovered >= 0.3 ? 'var(--peach)' : 'var(--coral)';
+  const circumference = 2 * Math.PI * 28;
+  return `<div class="recovery">
+      <div class="ring"><svg viewBox="0 0 64 64" aria-hidden="true">
+        <circle class="track" cx="32" cy="32" r="28"/>
+        <circle class="value" cx="32" cy="32" r="28" stroke="${color}" stroke-dasharray="${circumference}" stroke-dashoffset="${circumference * (1 - recovered)}"/>
+      </svg><span>${Math.round(recovered * 100)}</span></div>
+      <div><p class="eyebrow">Återhämtning</p>
+        <div class="recovery-title">${ready ? 'Redo att springa' : `Redo om ${duration(left)}`}</div>
+        ${ready ? '' : `<div class="row-sub" style="font-size:13px">Ungefär ${esc(weekdayTime(new Date(now.getTime() + left)))}</div>`}
+      </div>
+    </div>
+    <p class="small" style="margin-top:14px">Skummet är ${Math.round(Math.min(c, 1.5) * 100)} % hoptryckt jämfört med direkt efter ett 10 km-pass. Uppskattningen bygger på din vikt (${Math.round(state.settings.weightKg)} kg), skostorleken och skummets återhämtningstid (${Math.round(shoe.recoveryHours)} h).</p>`;
+}
+
+function shoePage(shoe) {
+  const s = shoeStats(shoe);
+  const level = wearLevel(s.wear);
+  const runs = [...shoe.runs].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
+  return `${shoe.image
+      ? `<div class="shoe-hero"><div class="shadow"></div><img src="${esc(shoe.image)}" alt="${esc(join([shoe.brand, shoe.model], ' '))}" class="${shoe.flipped ? 'flipped' : ''}" draggable="false"></div>`
+      : `<div class="hero-empty">${ICON.shoe}</div>`}
+    <div class="header" style="margin-top:-6px">
+      <p class="eyebrow">${esc(join([shoe.brand, FOAMS[shoe.foam]?.name]))}</p>
+      <h2 class="name">${esc(shoe.name)}</h2>
+      <p class="subtitle">${esc(join([shoe.model, `EU ${String(shoe.sizeEU).replace('.', ',')}`]))}</p>
+    </div>
+    <div class="card" data-recovery="${shoe.id}" style="padding:20px">${recoveryHTML(shoe)}</div>
+    <div class="stats">
+      ${stat('run', 'Km totalt', kmNumber(s.totalKm))}
+      ${stat('hash', 'Pass', s.runs)}
+      ${stat('hourglass', 'Km kvar', kmNumber(s.kmLeft), level.color)}
+      ${stat('clock', 'Senaste pass', daysAgo(s.last?.date))}
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;gap:10px">
+      <div class="row-head"><p class="eyebrow">Slitage</p><span class="level" style="color:${level.color}">${level.label}</span></div>
+      ${wearBar(s.wear)}
+      <span class="row-sub">${kmNumber(s.totalKm)} av ${km(shoe.lifespanKm)}</span>
+    </div>
+    <div class="actions">
+      <button class="pill" data-action="run" data-id="${shoe.id}">${ICON.plus}Logga pass</button>
+      <button class="pill" data-action="edit" data-id="${shoe.id}">${ICON.list}Detaljer</button>
+    </div>
+    ${runs.length ? `<div class="card"><p class="eyebrow">Senaste pass</p><div class="list">${runs.map(r => `
+      <div class="list-row" style="cursor:default"><div class="row-head">
+        <span><span class="row-title">${esc(r.title ?? dateText(r.date))}</span><br>
+        <span class="row-sub">${esc(join([r.title ? dateText(r.date) : null, r.minutes ? duration(r.minutes * 60000) : null, r.source]))}</span></span>
+        <span style="font-family:var(--serif);font-size:18px">${km1(r.km)}</span></div></div>`).join('')}</div></div>` : ''}`;
+}
+
+// MARK: - Bakgrund och svep
+
+function renderBackground() {
+  const dark = isDark();
+  const list = items();
+  const palettes = list.length ? list.map(x => palette(x, dark)) : [palette(null, dark)];
+  $('#background').innerHTML = palettes.map(p => `<div class="bg-layer" style="background-color:${p.base}">
+      <div class="glow g1" style="background:${p.g1}"></div>
+      <div class="glow g2" style="background:${p.g2}"></div>
+      <div class="glow g3" style="background:${p.g3}"></div></div>`).join('');
+  document.body.style.background = palettes[0].base;
+  update();
+}
+
+/** Körs varje bildruta under ett svep: sidorna står still och tonar, bakgrunden följer fingret. */
+function update() {
+  const pager = $('#pager');
+  const width = pager.clientWidth || 1;
+  const progress = pager.scrollLeft / width;
+  ui.progress = progress;
+
+  $$('.page', pager).forEach((page, i) => {
+    const p = i - progress;
+    const inner = page.firstElementChild;
+    inner.style.opacity = 1 - Math.min(Math.abs(p) * 1.4, 1);
+    inner.style.transform = Math.abs(p) < 0.999 ? `translateX(${-p * width}px)` : '';
+  });
+
+  const layers = $$('.bg-layer');
+  const f = Math.min(Math.max(progress, 0), layers.length - 1);
+  const lower = Math.floor(f), upper = Math.min(lower + 1, layers.length - 1), t = f - lower;
+  layers.forEach((layer, i) => {
+    const opacity = i === lower ? 1 : i === upper ? t : 0;
+    layer.style.opacity = opacity;
+    layer.style.visibility = opacity > 0.001 ? 'visible' : 'hidden';
+    layer.style.zIndex = i === upper ? 1 : 0;
+  });
+
+  // Flikarna följer med
+  const index = Math.round(progress);
+  const tabs = $$('.tab');
+  tabs.forEach((tab, i) => tab.setAttribute('aria-selected', i === index ? 'true' : 'false'));
+  const active = tabs[index], indicator = $('.tab-indicator');
+  if (active && indicator) {
+    indicator.style.width = `${active.offsetWidth}px`;
+    indicator.style.height = `${active.offsetHeight}px`;
+    indicator.style.transform = `translateX(${active.offsetLeft}px)`;
+  }
+}
+
+let scrollFrame = 0, settleTimer = 0;
+$('#pager').addEventListener('scroll', () => {
+  cancelAnimationFrame(scrollFrame);
+  scrollFrame = requestAnimationFrame(update);
+  clearTimeout(settleTimer);
+  settleTimer = setTimeout(settle, 120);
+}, { passive: true });
+
+function settle() {
+  const list = items();
+  const index = Math.round(ui.progress);
+  const item = list[index];
+  if (item && state.selected[state.mode] !== item.id) {
+    state.selected[state.mode] = item.id;
+    save();
+    $$('.tab')[index]?.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', inline: 'center', block: 'nearest' });
+  }
+}
+
+function goTo(index) {
+  const pager = $('#pager');
+  pager.scrollTo({ left: index * pager.clientWidth, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+}
+
+addEventListener('resize', () => {
+  const pager = $('#pager');
+  pager.scrollLeft = selectedIndex() * pager.clientWidth;
+  $$('.hero img').forEach(layoutHero);
+  update();
+});
+
+// Nedräkningen för skorna uppdateras varje minut.
+setInterval(() => {
+  $$('[data-recovery]').forEach(el => { const shoe = find(el.dataset.recovery); if (shoe) el.innerHTML = recoveryHTML(shoe); });
+}, 60000);
+
+// MARK: - Ark (formulär)
+
+const sheet = $('#sheet');
+
+function openSheet({ title, body, saveLabel = 'Spara', onSave, onMount, cancelLabel = 'Avbryt', hideSave = false }) {
+  sheet.innerHTML = `<form class="sheet-inner" method="dialog" novalidate>
+    <div class="sheet-bar">
+      ${cancelLabel ? `<button type="button" class="text-button" data-close>${cancelLabel}</button>` : '<span></span>'}
+      <h2>${esc(title)}</h2>
+      ${hideSave ? '<span></span>' : `<button type="submit" class="text-button strong right">${saveLabel}</button>`}
+    </div>${body}</form>`;
+  const form = $('form', sheet);
+  $('[data-close]', sheet)?.addEventListener('click', () => sheet.close());
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!onSave) return sheet.close();
+    const ok = await onSave(form);
+    if (ok !== false) { save(); sheet.close(); render(); }
+  });
+  onMount?.(form);
+  sheet.showModal();
+}
+sheet.addEventListener('click', e => { if (e.target === sheet) sheet.close(); });
+
+const field = (label, input) => `<div class="field"><label>${label}</label>${input}</div>`;
+const textInput = (name, value, placeholder = '') => `<input name="${name}" value="${esc(value)}" placeholder="${esc(placeholder)}" autocomplete="off">`;
+const numberInput = (name, value, placeholder = '0') => `<input name="${name}" value="${value ?? ''}" placeholder="${placeholder}" inputmode="decimal" autocomplete="off">`;
+const select = (name, options, value) => `<select name="${name}">${Object.entries(options).map(([k, v]) =>
+  `<option value="${k}" ${k === value ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>`;
+const group = (title, rows, footer = '') =>
+  `${title ? `<p class="group-title">${title}</p>` : ''}<div class="group">${rows.join('')}</div>${footer ? `<p class="group-footer">${footer}</p>` : ''}`;
+const bgOptions = Object.fromEntries(Object.entries(BACKGROUNDS).map(([k, v]) => [k, v.name]));
+
+async function applyImage(form, target) {
+  const file = form.elements.image?.files?.[0];
+  if (!file) return true;
+  try {
+    const result = await readImage(file);
+    Object.assign(target, { image: result.image, hue: result.hue, sat: result.sat });
+    if (!result.transparent) alert('Bilden har en bakgrund. På webben tas den inte bort automatiskt. Använd gärna en PNG utan bakgrund, till exempel från Photoroom.');
+    return true;
+  } catch {
+    alert('Bilden kunde inte läsas in.');
+    return false;
+  }
+}
+
+// Logga km
+function rideSheet(bike) {
+  openSheet({
+    title: 'Logga km',
+    body: group('', [
+      `<div class="field"><input class="big" name="km" placeholder="Distans (km)" inputmode="decimal" autofocus></div>`,
+      field('Datum', `<input type="date" name="date" value="${toDateInput(new Date())}" max="${toDateInput(new Date())}">`),
+      field('Namn', textInput('title', '', 'valfritt')),
+    ], 'Kilometrarna läggs på alla komponenter som satt på cykeln den dagen.'),
+    onSave(form) {
+      const distance = parseNumber(form.elements.km.value);
+      if (!distance || distance <= 0) { form.elements.km.focus(); return false; }
+      const [y, m, d] = form.elements.date.value.split('-').map(Number);
+      const today = toDateInput(new Date()) === form.elements.date.value;
+      logRide(bike, { km: distance, date: today ? new Date() : new Date(y, m - 1, d, 12), title: form.elements.title.value.trim() || null });
+    },
+  });
+}
+
+// Ny eller ändra cykel
+function bikeSheet(bike) {
+  const isNew = !bike;
+  const b = bike ?? { name: '', brand: '', model: '', year: '', type: 'road', brakes: 'disc', background: 'automatic', startKm: 0 };
+  openSheet({
+    title: isNew ? 'Ny cykel' : b.name,
+    body: group('Cykel', [
+      field('Namn', textInput('name', b.name, 't.ex. Inflite')),
+      field('Märke', textInput('brand', b.brand)),
+      field('Modell', textInput('model', b.model)),
+      field('Årsmodell', numberInput('year', b.year, '')),
+      field('Typ', select('type', BIKE_TYPES, b.type)),
+      field('Bromsar', select('brakes', { disc: 'Skivbroms', rim: 'Fälgbroms' }, b.brakes)),
+      field('Km innan appen', numberInput('startKm', b.startKm)),
+    ]) + group('Bild', [
+      field('Bild', `<input type="file" name="image" accept="image/*" style="text-align:right">`),
+      field('Bakgrund', select('background', bgOptions, b.background)),
+    ], 'En PNG utan bakgrund blir finast. Färgen på sidan hämtas från bilden.')
+      + (isNew ? '' : group('', [`<div class="field"><button type="button" class="danger" data-delete>Ta bort cykel</button></div>`])),
+    onMount(form) {
+      $('[data-delete]', form)?.addEventListener('click', () => {
+        if (!confirm(`Ta bort ${b.name}? Cykeln, dess komponenter och turer raderas.`)) return;
+        state.bikes = state.bikes.filter(x => x.id !== b.id);
+        save(); sheet.close(); render();
+      });
+    },
+    async onSave(form) {
+      const e = form.elements;
+      const target = isNew ? newBike({ brakes: e.brakes.value }) : bike;
+      if (!(await applyImage(form, target))) return false;
+      target.name = e.name.value.trim() || (e.model.value.trim() || 'Ny cykel');
+      target.brand = e.brand.value.trim();
+      target.model = e.model.value.trim();
+      target.year = parseNumber(e.year.value);
+      target.type = e.type.value;
+      target.startKm = parseNumber(e.startKm.value) ?? 0;
+      target.background = e.background.value;
+      if (!isNew && e.brakes.value !== target.brakes) adaptBrakes(target, e.brakes.value);
+      if (isNew) { state.bikes.push(target); state.selected.bikes = target.id; }
+    },
+  });
+}
+
+/** Fälgbroms: inga skivor eller bromsvätska. Skivbroms: lägg till dem om de saknas. */
+function adaptBrakes(bike, brakes) {
+  bike.brakes = brakes;
+  if (brakes === 'rim') {
+    bike.components = bike.components.filter(c => !CATEGORIES[c.category]?.discOnly);
+  } else {
+    const have = new Set(bike.components.map(c => c.category));
+    bike.components.push(...standardComponents('disc').filter(c => CATEGORIES[c.category].discOnly && !have.has(c.category)));
+  }
+}
+
+// Komponent
+function componentSheet(bike, c) {
+  openSheet({
+    title: c.name,
+    body: group('Komponent', [
+      field('Märke', textInput('brand', c.brand)),
+      field('Modell', textInput('model', c.model)),
+      field('Monterad', `<input type="date" name="installed" value="${toDateInput(new Date(c.installedAt))}">`),
+      field('Km sedan byte', numberInput('km', Math.round(c.km))),
+    ]) + group('Livslängd', [
+      field('Km', numberInput('lifespanKm', c.lifespanKm, '–')),
+      field('Dagar', numberInput('lifespanDays', c.lifespanDays, '–')),
+    ], 'Slitaget är det som tar slut först av kilometer och tid. Lämna tomt för att bara räkna det ena.')
+      + group('', [
+        `<div class="field"><button type="button" data-replace>Byt komponent idag</button></div>`,
+        `<div class="field"><button type="button" class="danger" data-delete>Ta bort komponent</button></div>`,
+      ], (c.history ?? []).length ? `Bytt ${c.history.length} gång${c.history.length > 1 ? 'er' : ''}, senast ${dateText(c.installedAt)}.` : ''),
+    onMount(form) {
+      $('[data-replace]', form).addEventListener('click', () => {
+        replaceComponent(c, { brand: form.elements.brand.value.trim(), model: form.elements.model.value.trim() });
+        save(); sheet.close(); render();
+      });
+      $('[data-delete]', form).addEventListener('click', () => {
+        if (!confirm(`Ta bort ${c.name}?`)) return;
+        bike.components = bike.components.filter(x => x.id !== c.id);
+        save(); sheet.close(); render();
+      });
+    },
+    onSave(form) {
+      const e = form.elements;
+      c.brand = e.brand.value.trim();
+      c.model = e.model.value.trim();
+      const [y, m, d] = e.installed.value.split('-').map(Number);
+      if (y) c.installedAt = new Date(y, m - 1, d).toISOString();
+      c.km = parseNumber(e.km.value) ?? c.km;
+      c.lifespanKm = parseNumber(e.lifespanKm.value);
+      c.lifespanDays = parseNumber(e.lifespanDays.value);
+    },
+  });
+}
+
+// Logga pass
+function runSheet(shoe) {
+  const now = new Date();
+  openSheet({
+    title: 'Logga pass',
+    body: group('', [
+      `<div class="field"><input class="big" name="km" placeholder="Distans (km)" inputmode="decimal" autofocus></div>`,
+      field('Tid (minuter)', numberInput('minutes', '', 'valfritt')),
+      field('Avslutat', `<input type="datetime-local" name="end" value="${toDateTimeInput(now)}" max="${toDateTimeInput(now)}">`),
+    ], '<span data-preview>Skummet börjar återhämta sig när passet är slut.</span>'),
+    onMount(form) {
+      const preview = () => {
+        const distance = parseNumber(form.elements.km.value);
+        const end = new Date(form.elements.end.value);
+        const out = $('[data-preview]', form);
+        if (!distance || isNaN(end)) { out.textContent = 'Skummet börjar återhämta sig när passet är slut.'; return; }
+        const weight = state.settings.weightKg;
+        const c = compression(shoe, weight, end) + load(distance, weight, shoe.sizeEU);
+        const ready = new Date(end.getTime() + timeUntilReady(c, shoe.recoveryHours));
+        out.textContent = ready > new Date()
+          ? `${shoe.name} beräknas vara redo igen ${weekdayTime(ready)}.`
+          : `${shoe.name} har redan återhämtat sig efter det här passet.`;
+      };
+      form.addEventListener('input', preview);
+    },
+    onSave(form) {
+      const e = form.elements;
+      const distance = parseNumber(e.km.value);
+      if (!distance || distance <= 0) { e.km.focus(); return false; }
+      const minutes = parseNumber(e.minutes.value);
+      const end = isNaN(new Date(e.end.value)) ? new Date() : new Date(e.end.value);
+      const start = new Date(end.getTime() - (minutes ?? distance * 6) * 60000);
+      shoe.runs.push({ id: uid(), date: start.toISOString(), km: distance, minutes, title: null, source: null });
+    },
+  });
+}
+
+// Ny eller ändra sko
+function shoeSheet(shoe) {
+  const isNew = !shoe;
+  const s = shoe ?? newShoe({});
+  const runs = [...s.runs].sort((a, b) => b.date.localeCompare(a.date));
+  openSheet({
+    title: isNew ? 'Ny sko' : s.name,
+    body: group('Sko', [
+      field('Namn', textInput('name', isNew ? '' : s.name, 't.ex. Tempoaren')),
+      field('Märke', textInput('brand', s.brand)),
+      field('Modell', textInput('model', s.model)),
+      field('Storlek (EU)', numberInput('size', String(s.sizeEU).replace('.', ','), '42')),
+    ]) + group('Skum och återhämtning', [
+      field('Skum', select('foam', Object.fromEntries(Object.entries(FOAMS).map(([k, v]) => [k, v.name])), s.foam)),
+      field('Återhämtning (h)', numberInput('hours', s.recoveryHours)),
+      field('Livslängd (km)', numberInput('lifespan', s.lifespanKm)),
+      field('Km innan appen', numberInput('startKm', s.startKm)),
+    ], 'Tiden det tar för skummet att återhämta sig efter ett pass på 10 km för en löpare på 70 kg i storlek 42. Byte av skum fyller i nya förslag.')
+      + group('Bild', [
+        field('Bild', `<input type="file" name="image" accept="image/*" style="text-align:right">`),
+        field('Bakgrund', select('background', bgOptions, s.background)),
+        field('Spegelvänd', `<input type="checkbox" name="flipped" ${s.flipped ? 'checked' : ''} style="flex:none">`),
+        isNew ? '' : field('Pensionerad', `<input type="checkbox" name="retired" ${s.retired ? 'checked' : ''} style="flex:none">`),
+      ])
+      + (runs.length ? group('Pass', runs.map(r => `<div class="field"><span class="label">${esc(dateText(r.date))} · ${km1(r.km)}</span>
+          <button type="button" class="danger" style="flex:none" data-delete-run="${r.id}">Ta bort</button></div>`)) : '')
+      + (isNew ? '' : group('', [`<div class="field"><button type="button" class="danger" data-delete>Ta bort sko</button></div>`])),
+    onMount(form) {
+      form.elements.foam.addEventListener('change', () => {
+        const foam = FOAMS[form.elements.foam.value];
+        form.elements.hours.value = foam.hours;
+        form.elements.lifespan.value = foam.km;
+      });
+      $$('[data-delete-run]', form).forEach(btn => btn.addEventListener('click', () => {
+        s.runs = s.runs.filter(r => r.id !== btn.dataset.deleteRun);
+        btn.closest('.field').remove();
+        save(); render();
+      }));
+      $('[data-delete]', form)?.addEventListener('click', () => {
+        if (!confirm(`Ta bort ${s.name}? Skon och alla dess pass raderas.`)) return;
+        state.shoes = state.shoes.filter(x => x.id !== s.id);
+        save(); sheet.close(); render();
+      });
+    },
+    async onSave(form) {
+      const e = form.elements;
+      if (!(await applyImage(form, s))) return false;
+      s.name = e.name.value.trim() || e.model.value.trim() || 'Ny sko';
+      s.brand = e.brand.value.trim();
+      s.model = e.model.value.trim();
+      s.sizeEU = parseNumber(e.size.value) ?? 42;
+      s.foam = e.foam.value;
+      s.recoveryHours = parseNumber(e.hours.value) ?? FOAMS[s.foam].hours;
+      s.lifespanKm = parseNumber(e.lifespan.value) ?? FOAMS[s.foam].km;
+      s.startKm = parseNumber(e.startKm.value) ?? 0;
+      s.background = e.background.value;
+      s.flipped = e.flipped.checked;
+      if (e.retired) s.retired = e.retired.checked;
+      if (isNew) { state.shoes.push(s); state.selected.shoes = s.id; }
+    },
+  });
+}
+
+// Inställningar
+function settingsSheet() {
+  const a = state.settings.appearance;
+  openSheet({
+    title: 'Inställningar',
+    cancelLabel: '',
+    saveLabel: 'Klar',
+    body: group('Utseende', [`<div class="field" style="padding:0"><div class="segmented">
+        ${[['system', 'Automatiskt'], ['light', 'Ljust'], ['dark', 'Mörkt']].map(([k, v]) =>
+          `<button type="button" data-appearance="${k}" aria-pressed="${k === a}">${v}</button>`).join('')}</div></div>`],
+      'Automatiskt följer enhetens ljusa eller mörka läge.')
+      + group('Löpning', [field('Din vikt (kg)', numberInput('weight', state.settings.weightKg))],
+        'Vikten används för att räkna ut hur hårt skummet trycks ihop under ett pass.')
+      + group('Data', [
+        `<div class="field"><button type="button" data-samples="bikes">Lägg in exempelcyklarna</button></div>`,
+        `<div class="field"><button type="button" data-samples="shoes">Lägg in exempelskorna</button></div>`,
+        `<div class="field"><button type="button" data-export>Exportera till fil</button></div>`,
+        `<div class="field"><label for="import-file" style="color:var(--rose);cursor:pointer;flex:1;padding:12px 0">Importera från fil</label><input id="import-file" type="file" accept="application/json" hidden></div>`,
+        `<div class="field"><button type="button" class="danger" data-reset>Radera allt</button></div>`,
+      ], 'Allt sparas i den här webbläsaren. Exportera för att flytta datan till en annan dator eller som säkerhetskopia.')
+      + group('Synk', [`<div class="field"><span class="label" style="color:var(--faint)">Strava och Garmin</span><span style="color:var(--faint)">Kommer</span></div>`],
+        'Synk från webben kräver en liten server som håller Stravas hemliga nyckel. Se README.'),
+    onMount(form) {
+      $$('[data-appearance]', form).forEach(btn => btn.addEventListener('click', () => {
+        state.settings.appearance = btn.dataset.appearance;
+        $$('[data-appearance]', form).forEach(b => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+        save(); applyTheme(); renderBackground();
+      }));
+      $$('[data-samples]', form).forEach(btn => btn.addEventListener('click', () => {
+        const added = insertSamples(btn.dataset.samples);
+        btn.textContent = added ? `${added} tillagda` : 'Finns redan';
+        render();
+      }));
+      $('[data-export]', form).addEventListener('click', () => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(exportJSON());
+        a.download = `garage-${toDateInput(new Date())}.json`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+      });
+      $('#import-file', form).addEventListener('change', async e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        try { importJSON(await file.text()); sheet.close(); applyTheme(); render(); }
+        catch (error) { alert(error.message); }
+      });
+      $('[data-reset]', form).addEventListener('click', () => {
+        if (!confirm('Radera alla cyklar, skor, turer och pass i den här webbläsaren?')) return;
+        resetAll(); save(); sheet.close(); render();
+      });
+    },
+    onSave(form) {
+      const weight = parseNumber(form.elements.weight.value);
+      if (weight && weight >= 30 && weight <= 200) state.settings.weightKg = weight;
+    },
+  });
+}
+
+// MARK: - Knappar
+
+$('#mode-button').addEventListener('click', () => {
+  const pager = $('#pager');
+  const swap = () => { state.mode = state.mode === 'bikes' ? 'shoes' : 'bikes'; save(); render(); };
+  if (reduceMotion.matches) return swap();
+  // Tonar mellan lägena, precis som svepen.
+  pager.style.transition = 'opacity 0.25s'; pager.style.opacity = 0;
+  setTimeout(() => { swap(); requestAnimationFrame(() => { pager.style.opacity = 1; }); }, 250);
+});
+$('#add-button').addEventListener('click', () => state.mode === 'bikes' ? bikeSheet() : shoeSheet());
+$('#settings-button').addEventListener('click', settingsSheet);
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-action]');
+  if (!el || sheet.contains(el)) return;
+  const item = find(el.dataset.id ?? el.dataset.bike);
+  switch (el.dataset.action) {
+    case 'tab': goTo(Number(el.dataset.index)); break;
+    case 'add': state.mode === 'bikes' ? bikeSheet() : shoeSheet(); break;
+    case 'samples': insertSamples(state.mode); render(); break;
+    case 'ride': rideSheet(item); break;
+    case 'run': runSheet(item); break;
+    case 'edit': state.mode === 'bikes' ? bikeSheet(item) : shoeSheet(item); break;
+    case 'component': componentSheet(item, item.components.find(c => c.id === el.dataset.id)); break;
+    case 'toggle-whole': toggleWhole(item, el); break;
+  }
+});
+
+/** Zoomar sömlöst från främre delen till hela cykeln och visar alla komponenter. */
+function toggleWhole(bike, button) {
+  const whole = !ui.whole.has(bike.id);
+  whole ? ui.whole.add(bike.id) : ui.whole.delete(bike.id);
+  const page = button.closest('.page');
+  const hero = $('.hero', page);
+  hero?.classList.toggle('whole', whole);
+  hero?.classList.toggle('partial', !whole);
+  const img = hero && $('img', hero);
+  if (img) layoutHero(img);
+  // Byt bara innehållet under bilden, så att zoomen får glida klart.
+  const content = $('.page-content', page);
+  const temp = document.createElement('div');
+  temp.innerHTML = bikePage(bike);
+  [...content.children].slice(1).forEach(el => el.remove());
+  [...temp.children].slice(1).forEach(el => content.append(el));
+  if (whole) $('.page-inner', page).scrollTo({ top: 0, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+}
+
+// MARK: - Start
+
+applyTheme();
+render();

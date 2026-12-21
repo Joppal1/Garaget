@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#161212">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Garage</title>
+  <link rel="icon" href="img/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <!-- Lugn bakgrund: en lager per cykel eller sko, tonas efter svepet -->
+  <div id="background" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="topbar-side">
+      <button class="icon-button" id="settings-button" aria-label="Inställningar"></button>
+    </div>
+    <h1 class="title" id="title">GARAGE</h1>
+    <div class="topbar-side topbar-right">
+      <button class="icon-button" id="mode-button" aria-label="Visa löparskor"></button>
+      <button class="icon-button" id="add-button" aria-label="Lägg till"></button>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs" aria-label="Flikar"></nav>
+  <main class="pager" id="pager"></main>
+
+  <dialog class="sheet" id="sheet"></dialog>
+
+  <noscript>Garage behöver JavaScript.</noscript>
+</body>
+</html>
