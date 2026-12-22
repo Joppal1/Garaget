@@ -27,13 +27,13 @@ Then open the address Vite prints (usually <http://localhost:5173>).
 |---|---|---|
 | `index.html` | The page shell: top bar, tabs, pages, sheets | `GarageView.swift` |
 | `css/style.css` | Colours, fonts, cards, background, light/dark mode | `Theme.swift` |
-| `js/data.js` | Component categories, foam types, sample bikes and shoes | `ComponentCategory.swift`, `SampleData.swift` |
-| `js/model.js` | Wear, rides, foam recovery, background palettes | `Bike.swift`, `FoamRecovery.swift` |
-| `js/store.js` | Saves everything in `localStorage` and syncs to the account | SwiftData |
-| `js/cloud.js` | Sign-in, database and image storage through Supabase | – |
-| `js/config.js` | Reads the Supabase URL and public key from environment variables | – |
+| `src/data.js` | Component categories, foam types, sample bikes and shoes | `ComponentCategory.swift`, `SampleData.swift` |
+| `src/model.js` | Wear, rides, foam recovery, background palettes | `Bike.swift`, `FoamRecovery.swift` |
+| `src/store.js` | Saves everything in `localStorage` and syncs to the account | SwiftData |
+| `src/cloud.js` | Sign-in, database and image storage through Supabase | – |
+| `src/config.js` | Reads the Supabase URL and public key from environment variables | – |
 | `.env.example` | Template for the local `.env.local` file | – |
-| `js/app.js` | Draws the pages, the swiping and the forms | The views |
+| `src/app.js` | Draws the pages, the swiping and the forms | The views |
 | `public/img/` | Images without background | `Resources/` |
 
 See `REFACTOR-PLAN.md` for where the code structure is heading.

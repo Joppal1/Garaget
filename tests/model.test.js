@@ -16,7 +16,7 @@ import {
   timeUntilReady,
   wear,
   wearLevel,
-} from '../js/model.js';
+} from '../src/model.js';
 
 const HOUR = 3600000;
 const DAY = 24 * HOUR;

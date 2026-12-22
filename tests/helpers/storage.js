@@ -20,9 +20,9 @@ export function createStorage(initial = {}) {
   return storage;
 }
 
-/** Imports a fresh copy of js/store.js on top of the given storage. */
+/** Imports a fresh copy of src/store.js on top of the given storage. */
 export async function loadStore(storage) {
   vi.resetModules();
   globalThis.localStorage = storage;
-  return import('../../js/store.js');
+  return import('../../src/store.js');
 }
