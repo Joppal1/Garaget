@@ -1,54 +1,66 @@
-# Garage – webbversionen
+# Garage – web version
 
-Samma garage som iOS-appen, fast i webbläsaren: cyklar med komponentslitage och löparskor med
-skummets återhämtning. Vanlig HTML, CSS och JavaScript, utan byggsteg.
+The same garage as the iOS app, in the browser: bikes with component wear and running shoes with
+foam recovery. Plain HTML, CSS and JavaScript modules, bundled with Vite.
 
-## Köra lokalt
-
-Sidan använder JavaScript-moduler, så den måste öppnas via en webbserver (inte genom att
-dubbelklicka på `index.html`).
+## Running locally
 
 ```bash
-python3 -m http.server 8000
+npm install
+npm run dev
 ```
 
-Öppna sedan <http://localhost:8000>. I VS Code går det också bra med tillägget *Live Server*.
+Then open the address Vite prints (usually <http://localhost:5173>).
 
-## Filer
+| Command | What it does |
+|---|---|
+| `npm run dev` | Dev server with live reload |
+| `npm run build` | Production build into `dist/` |
+| `npm run preview` | Serves the production build locally |
+| `npm test` | Unit tests (Vitest) |
+| `npm run lint` | ESLint, including the check that comments are in English |
+| `npm run format:check` | Prettier check |
 
-| Fil | Vad den gör | Motsvarighet i appen |
+## Files
+
+| File | What it does | Counterpart in the app |
 |---|---|---|
-| `index.html` | Sidans skal: toppfält, flikar, sidor, ark | `GarageView.swift` |
-| `css/style.css` | Färger, typsnitt, kort, bakgrund, ljust/mörkt läge | `Theme.swift` |
-| `js/data.js` | Komponentkategorier, skumtyper, exempelcyklar och -skor | `ComponentCategory.swift`, `SampleData.swift` |
-| `js/model.js` | Slitage, turer, skummets återhämtning, bakgrundspaletter | `Bike.swift`, `FoamRecovery.swift` |
-| `js/store.js` | Sparar allt i webbläsarens `localStorage` | SwiftData |
-| `js/app.js` | Ritar sidorna, svepen, formulären | Vyerna |
-| `img/` | Bilder utan bakgrund | `Resources/` |
+| `index.html` | The page shell: top bar, tabs, pages, sheets | `GarageView.swift` |
+| `css/style.css` | Colours, fonts, cards, background, light/dark mode | `Theme.swift` |
+| `js/data.js` | Component categories, foam types, sample bikes and shoes | `ComponentCategory.swift`, `SampleData.swift` |
+| `js/model.js` | Wear, rides, foam recovery, background palettes | `Bike.swift`, `FoamRecovery.swift` |
+| `js/store.js` | Saves everything in `localStorage` and syncs to the account | SwiftData |
+| `js/cloud.js` | Sign-in, database and image storage through Supabase | – |
+| `js/config.js` | Supabase project URL and public key | – |
+| `js/app.js` | Draws the pages, the swiping and the forms | The views |
+| `public/img/` | Images without background | `Resources/` |
 
-## Jobba tillsammans
+See `REFACTOR-PLAN.md` for where the code structure is heading.
 
-1. Hämta senaste versionen: `git pull`
-2. Gör en egen gren: `git checkout -b min-andring`
-3. Ändra, testa lokalt, sedan `git add .` och `git commit -m "Beskriv ändringen"`
-4. `git push -u origin min-andring` och öppna en pull request på GitHub
-5. Den andra tittar igenom och trycker *Merge*
+## Working together
 
-## Lägga ut sidan
+1. Get the latest version: `git pull`
+2. Make a branch of your own: `git checkout -b my-change`
+3. Change, test locally, then `git add .` and `git commit -m "Describe the change"`
+4. `git push -u origin my-change` and open a pull request on GitHub
+5. The other person reviews it and presses *Merge*
 
-- **Vercel eller Netlify** (fungerar med privata repon): logga in med GitHub, välj repot,
-  inga inställningar behövs. Sidan uppdateras vid varje push till `main`.
-- **GitHub Pages**: Settings → Pages → *Deploy from a branch* → `main` / `root`.
-  På ett gratiskonto kräver det att repot är publikt.
+## Deploying
+
+- **Vercel or Netlify** (both work with private repos): sign in with GitHub, pick the repo. The
+  build command is `npm run build` and the output folder is `dist`. The site updates on every push
+  to `main`.
+- **GitHub Pages**: Settings → Pages → *Deploy from a branch*. This needs the built `dist/` folder,
+  and on a free account the repo has to be public.
 
 ## Data
 
-Allt sparas lokalt i webbläsaren. Under Inställningar kan du exportera till en JSON-fil och
-importera den på en annan dator. Vill ni att data ska följa med mellan enheter behövs en databas,
-till exempel Supabase eller Firebase.
+Without an account everything is saved locally in the browser. Under Settings you can export to a
+JSON file and import it on another computer. Signed-in users have their garage stored in Supabase,
+so it follows them between devices.
 
-## Strava och Garmin
+## Strava and Garmin
 
-Synk från webben kräver en liten server (till exempel en Vercel- eller Netlify-funktion), eftersom
-Stravas *Client Secret* inte får ligga i kod som skickas till webbläsaren. Lägg den som en
-miljövariabel i tjänsten, aldrig i repot.
+Syncing from the web needs a small server (for example a Vercel or Netlify function), because the
+Strava *Client Secret* must not be in code that is sent to the browser. Put it in an environment
+variable in the service, never in the repo.

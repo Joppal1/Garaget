@@ -1,9 +1,9 @@
-// Uträkningar: slitage, turer, skummets återhämtning och bakgrundsfärger.
+// Calculations: wear, rides, foam recovery and background colours.
 import { BACKGROUNDS, uid } from './data.js';
 
 const DAY = 86400000;
 
-// MARK: - Format
+// MARK: - Formatting
 
 const num = (v, d = 0) => v.toLocaleString('sv-SE', { maximumFractionDigits: d, minimumFractionDigits: d });
 export const km = v => `${num(Math.round(v))} km`;
@@ -31,9 +31,9 @@ export function daysAgo(iso) {
 
 const startOfDay = d => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
 
-// MARK: - Slitage
+// MARK: - Wear
 
-/** Slitage 0–1+: det som tar slut först av kilometer och tid. null = ingen livslängd satt. */
+/** Wear 0–1+: whichever runs out first of kilometres and time. null = no lifespan set. */
 export function wear(component, now = new Date()) {
   const parts = [];
   if (component.lifespanKm) parts.push(component.km / component.lifespanKm);
@@ -71,7 +71,7 @@ export function bikeStats(bike) {
   };
 }
 
-/** Lägger till en tur. Kilometrarna räknas bara på komponenter som satt på cykeln den dagen. */
+/** Adds a ride. Kilometres only count on components that were on the bike that day. */
 export function logRide(bike, { km: distance, date, title = null, source = null, externalId = null }) {
   const day = startOfDay(date);
   bike.rides.push({ id: uid(), date: date.toISOString(), km: distance, title, source, externalId });
@@ -88,11 +88,11 @@ export function replaceComponent(c, { brand = c.brand, model = c.model, date = n
   c.km = 0;
 }
 
-// MARK: - Skummets återhämtning (samma modell som FoamRecovery.swift)
+// MARK: - Foam recovery (same model as FoamRecovery.swift)
 //
-// Belastning per pass: L = (d/10) · (m/70) · (42/s)²
-// Kompression:         C(t) = Σ L·e^(−(t−t_slut)/τ),  τ = T / ln 20
-// Redo när C < 0,05:   t_redo = τ · ln(C / 0,05)
+// Load per run:        L = (d/10) · (m/70) · (42/s)²
+// Compression:         C(t) = Σ L·e^(−(t−t_end)/τ),  τ = T / ln 20
+// Ready when C < 0.05: t_ready = τ · ln(C / 0.05)
 
 const READY = 0.05;
 export const load = (distanceKm, weightKg, sizeEU) =>
@@ -120,7 +120,7 @@ export function shoeStats(shoe) {
            kmLeft: Math.max(shoe.lifespanKm - total, 0), last };
 }
 
-// MARK: - Bakgrundsfärger (samma som BackgroundPalette i appen)
+// MARK: - Background colours (same as BackgroundPalette in the app)
 
 function hsb(h, s, b) {
   h = ((h % 1) + 1) % 1;
@@ -153,9 +153,9 @@ export function palette(item, dark) {
     : { base: EGGSHELL, g1: hsb(h, s * 0.28, 0.92), g2: hsb(h + 0.03, s * 0.15, 0.95), g3: hsb(h - 0.03, s * 0.5, 0.85) };
 }
 
-// MARK: - Bilder
+// MARK: - Images
 
-/** Läser en bildfil, krymper den och tar fram färgen. Bakgrunden tas inte bort på webben. */
+/** Reads an image file, shrinks it and extracts the colour. The background is not removed on the web. */
 export async function readImage(file) {
   const bitmap = await createImageBitmap(file);
   const scale = Math.min(1, 1200 / bitmap.width);

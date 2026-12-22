@@ -1,4 +1,4 @@
-// Garage på webben: samma vyer som iOS-appen, byggda med vanlig HTML och JavaScript.
+// Garage on the web: the same views as the iOS app, built with plain HTML and JavaScript.
 import {
   state, save, insertSamples, exportJSON, importJSON, resetAll,
   account, cloudEnabled, skippedLogin, skipLogin, sendLoginLink, verifyCode, currentUser, useAccount, logOut,
@@ -11,7 +11,7 @@ import {
   compression, timeUntilReady, load, shoeStats, palette, readImage,
 } from './model.js';
 
-// MARK: - Hjälpare
+// MARK: - Helpers
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -22,7 +22,7 @@ const toDateInput = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.ge
 const toDateTimeInput = d => `${toDateInput(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const parseNumber = v => { const n = parseFloat(String(v).replace(',', '.').replace(/\s/g, '')); return Number.isFinite(n) ? n : null; };
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-/** Bred layout med två kolumner, samma gräns som i style.css. */
+/** Wide two-column layout, same breakpoint as in style.css. */
 const wide = matchMedia('(min-width: 1000px)');
 
 const svg = (body, extra = '') =>
@@ -47,7 +47,7 @@ const ICON = {
   image: svg('<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-5 4 4 3-3 4 4"/>'),
 };
 
-// MARK: - Utseende
+// MARK: - Appearance
 
 const darkQuery = matchMedia('(prefers-color-scheme: dark)');
 const isDark = () => state.settings.appearance === 'dark' || (state.settings.appearance === 'system' && darkQuery.matches);
@@ -57,7 +57,7 @@ function applyTheme() {
 }
 darkQuery.addEventListener('change', () => { applyTheme(); renderBackground(); });
 
-// MARK: - Läge och urval
+// MARK: - Mode and selection
 
 const ui = { whole: new Set(), progress: 0 };
 
@@ -82,13 +82,13 @@ function render() {
 
   if (!list.some(x => x.id === state.selected[state.mode])) state.selected[state.mode] = list[0]?.id ?? null;
 
-  // Flikar
+  // Tabs
   $('#tabs').innerHTML = list.length
     ? `<span class="tab-indicator"></span>` + list.map((x, i) =>
         `<button class="tab" role="tab" data-action="tab" data-index="${i}">${esc(x.name)}</button>`).join('')
     : '';
 
-  // Sidor (sidornas egen scroll bevaras)
+  // Pages (each page keeps its own scroll position)
   const pager = $('#pager');
   const scrolls = Object.fromEntries($$('.page', pager).map(p => [p.dataset.id, $('.page-inner', p).scrollTop]));
   pager.innerHTML = list.length
@@ -141,7 +141,7 @@ function componentRow(bike, c) {
   </button>`;
 }
 
-// MARK: Cykelsida
+// MARK: Bike page
 
 function bikePage(bike) {
   const s = bikeStats(bike);
@@ -160,8 +160,8 @@ function bikePage(bike) {
         sortedByWear(bike.components).slice(0, wide.matches ? 6 : 4).map(c => componentRow(bike, c)).join('')}</div></div>`;
 
   const rides = [...bike.rides].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
-  // Två kolumner på breda skärmar: bild och komponenter till vänster, namn och siffror till höger.
-  // På mobil ligger allt i en kolumn i samma ordning som i appen (se .page-content i CSS).
+  // Two columns on wide screens: image and components on the left, name and figures on the right.
+  // On mobile everything is one column in the same order as in the app (see .page-content in the CSS).
   return `<div class="col-main">
       ${hero}
       <div class="comps">${comps}</div>
@@ -191,8 +191,8 @@ function bikePage(bike) {
     </div>`;
 }
 
-/** Bilden: i startvyn syns främre delen av cykeln, som kommer in från höger. "Komponenter" visar hela.
- *  På breda skärmar visas alltid hela cykeln, stor, i vänsterkolumnen. */
+/** The image: in the start view the front of the bike is visible, coming in from the right. "Components" shows the whole bike.
+ *  On wide screens the whole bike is always shown, large, in the left column. */
 function layoutHero(img) {
   const hero = img.parentElement;
   if (!hero || !img.naturalWidth) return;
@@ -214,7 +214,7 @@ function layoutHero(img) {
     const scale = (W - trailingInset) / (imgW * (1 - visibleFromX));
     img.style.right = `${trailingInset}px`;
     img.style.transform = `scale(${scale})`;
-    // Mjuk kant där bilden möter vänsterkanten, 70 punkter bred på skärmen.
+    // Soft edge where the image meets the left edge, 70 points wide on screen.
     const edge = imgW * visibleFromX;
     hero.style.setProperty('--fade-start', `${edge}px`);
     hero.style.setProperty('--fade-end', `${edge + 70 / scale}px`);
@@ -222,7 +222,7 @@ function layoutHero(img) {
   }
 }
 
-// MARK: Skosida
+// MARK: Shoe page
 
 function recoveryHTML(shoe, now = new Date()) {
   const c = compression(shoe, state.settings.weightKg, now);
@@ -283,7 +283,7 @@ function shoePage(shoe) {
     </div>`;
 }
 
-// MARK: - Bakgrund och svep
+// MARK: - Background and swiping
 
 function renderBackground() {
   const dark = isDark();
@@ -297,7 +297,7 @@ function renderBackground() {
   update();
 }
 
-/** Körs varje bildruta under ett svep: sidorna står still och tonar, bakgrunden följer fingret. */
+/** Runs every frame during a swipe: the pages stay still and fade, the background follows the finger. */
 function update() {
   const pager = $('#pager');
   const width = pager.clientWidth || 1;
@@ -321,7 +321,7 @@ function update() {
     layer.style.zIndex = i === upper ? 1 : 0;
   });
 
-  // Flikarna följer med
+  // The tabs follow along
   const index = Math.round(progress);
   const tabs = $$('.tab');
   tabs.forEach((tab, i) => tab.setAttribute('aria-selected', i === index ? 'true' : 'false'));
@@ -364,12 +364,12 @@ addEventListener('resize', () => {
   update();
 });
 
-// Nedräkningen för skorna uppdateras varje minut.
+// The countdown for the shoes updates every minute.
 setInterval(() => {
   $$('[data-recovery]').forEach(el => { const shoe = find(el.dataset.recovery); if (shoe) el.innerHTML = recoveryHTML(shoe); });
 }, 60000);
 
-// MARK: - Ark (formulär)
+// MARK: - Sheets (forms)
 
 const sheet = $('#sheet');
 
@@ -386,7 +386,7 @@ function openSheet({ title, body, saveLabel = 'Spara', onSave, onMount, cancelLa
     </footer></form>`;
   const form = $('form', sheet);
   $$('[data-close]', sheet).forEach(b => b.addEventListener('click', () => sheet.close()));
-  // Bildväljaren visar den valda bilden direkt.
+  // The image picker shows the chosen image immediately.
   $$('.file-picker input[type=file]', sheet).forEach(input => input.addEventListener('change', () => {
     const file = input.files[0];
     const picker = input.closest('.file-picker');
@@ -404,13 +404,13 @@ function openSheet({ title, body, saveLabel = 'Spara', onSave, onMount, cancelLa
   });
   onMount?.(form);
   sheet.showModal();
-  // Med mus hamnar markören i första fältet. På mobil öppnas inte tangentbordet av sig självt.
+  // With a mouse the cursor goes in the first field. On mobile the keyboard doesn't open by itself.
   const first = $('.sheet-body input:not([type=file]):not([type=checkbox]), .sheet-body select', sheet);
   if (first && matchMedia('(pointer: fine)').matches) first.focus(); else form.focus();
 }
 sheet.addEventListener('click', e => { if (e.target === sheet) sheet.close(); });
 
-/** Ett fält med etikett ovanför. wide = hela bredden, unit = enhet till höger i rutan. */
+/** A field with a label above it. wide = full width, unit = unit on the right inside the box. */
 const field = (label, input, { wide = false, unit = '' } = {}) =>
   `<label class="input${wide ? ' wide' : ''}"><span class="input-label">${label}</span>
     <span class="input-box">${input}${unit ? `<span class="unit">${unit}</span>` : ''}</span></label>`;
@@ -427,7 +427,7 @@ const filePicker = current => `<div class="input wide"><span class="input-label"
       <label class="btn">Välj bild<input type="file" name="image" accept="image/*" class="visually-hidden"></label>
       <span class="file-name">${current ? 'Nuvarande bild' : 'Ingen bild vald'}</span>
     </div></div>`;
-/** En del av formuläret. layout: 'form-grid' (fält i två spalter), 'form-actions' (knappar) eller 'form-list'. */
+/** A section of the form. layout: 'form-grid' (fields in two columns), 'form-actions' (buttons) or 'form-list'. */
 const group = (title, rows, footer = '', layout = 'form-grid') =>
   `<section class="form-section">${title ? `<h3 class="section-title">${title}</h3>` : ''}
     <div class="${layout}">${rows.join('')}</div>${footer ? `<p class="hint">${footer}</p>` : ''}</section>`;
@@ -438,7 +438,7 @@ async function applyImage(form, target) {
   if (!file) return true;
   try {
     const result = await readImage(file);
-    // Inloggad: bilden laddas upp till kontot. Annars sparas den i webbläsaren.
+    // Signed in: the image is uploaded to the account. Otherwise it is stored in the browser.
     const image = await storeImage(result.image, target.image);
     Object.assign(target, { image, hue: result.hue, sat: result.sat });
     if (!result.transparent) alert('Bilden har en bakgrund. På webben tas den inte bort automatiskt. Använd gärna en PNG utan bakgrund, till exempel från Photoroom.');
@@ -449,7 +449,7 @@ async function applyImage(form, target) {
   }
 }
 
-// Logga km
+// Log km
 function rideSheet(bike) {
   openSheet({
     title: 'Logga km',
@@ -468,7 +468,7 @@ function rideSheet(bike) {
   });
 }
 
-// Ny eller ändra cykel
+// New or edit bike
 function bikeSheet(bike) {
   const isNew = !bike;
   const b = bike ?? { name: '', brand: '', model: '', year: '', type: 'road', brakes: 'disc', background: 'automatic', startKm: 0 };
@@ -512,7 +512,7 @@ function bikeSheet(bike) {
   });
 }
 
-/** Fälgbroms: inga skivor eller bromsvätska. Skivbroms: lägg till dem om de saknas. */
+/** Rim brake: no discs or brake fluid. Disc brake: add them if missing. */
 function adaptBrakes(bike, brakes) {
   bike.brakes = brakes;
   if (brakes === 'rim') {
@@ -523,7 +523,7 @@ function adaptBrakes(bike, brakes) {
   }
 }
 
-// Komponent
+// Component
 function componentSheet(bike, c) {
   openSheet({
     title: c.name,
@@ -564,7 +564,7 @@ function componentSheet(bike, c) {
   });
 }
 
-// Logga pass
+// Log run
 function runSheet(shoe) {
   const now = new Date();
   openSheet({
@@ -601,7 +601,7 @@ function runSheet(shoe) {
   });
 }
 
-// Ny eller ändra sko
+// New or edit shoe
 function shoeSheet(shoe) {
   const isNew = !shoe;
   const s = shoe ?? newShoe({});
@@ -665,7 +665,7 @@ function shoeSheet(shoe) {
   });
 }
 
-// Inställningar
+// Settings
 function settingsSheet() {
   const a = state.settings.appearance;
   openSheet({
@@ -743,9 +743,9 @@ function accountGroup() {
     'Logga in för att spara garaget i ett konto. Det som finns här flyttas med första gången.', 'form-actions');
 }
 
-// MARK: - Kontoknappen
+// MARK: - Account button
 
-/** Visar vem som är inloggad uppe till vänster, med en prick för synkstatus. */
+/** Shows who is signed in at the top left, with a dot for sync status. */
 function renderAccount() {
   const box = $('#account');
   box.hidden = !cloudEnabled;
@@ -794,13 +794,13 @@ function renderAccountStatus() {
   if (status) status.textContent = account.error ?? (account.syncing ? 'Sparar …' : 'Allt är sparat i kontot');
 }
 
-// Stäng kontomenyn vid klick utanför eller Escape.
+// Close the account menu on a click outside or Escape.
 document.addEventListener('click', () => { const m = $('#account-menu'); if (m && !m.hidden) { m.hidden = true; $('.avatar')?.setAttribute('aria-expanded', 'false'); } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { const m = $('#account-menu'); if (m) m.hidden = true; } });
 
-// MARK: - Inloggning
+// MARK: - Sign-in
 
-/** Inloggningen: en länk skickas till mejlen, så inget lösenord behövs. */
+/** Sign-in: a link is sent to the email, so no password is needed. */
 function showLogin() {
   $('#login')?.remove();
   const view = document.createElement('section');
@@ -823,7 +823,7 @@ function showLogin() {
   const status = $('.login-status', view);
   form.addEventListener('submit', async e => {
     e.preventDefault();
-    if (!form.elements.email) return; // steg två (koden) hanteras av form.onsubmit
+    if (!form.elements.email) return; // step two (the code) is handled by form.onsubmit
     const email = form.elements.email.value.trim();
     if (!/^\S+@\S+\.\S+$/.test(email)) { status.textContent = 'Skriv en giltig mejladress.'; form.elements.email.focus(); return; }
     const button = $('.login-button', view);
@@ -869,13 +869,13 @@ function showLogin() {
   form.elements.email.focus();
 }
 
-// MARK: - Knappar
+// MARK: - Buttons
 
 $('#mode-button').addEventListener('click', () => {
   const pager = $('#pager');
   const swap = () => { state.mode = state.mode === 'bikes' ? 'shoes' : 'bikes'; save(); render(); };
   if (reduceMotion.matches) return swap();
-  // Tonar mellan lägena, precis som svepen.
+  // Fades between the modes, just like the swipes.
   pager.style.transition = 'opacity 0.25s'; pager.style.opacity = 0;
   setTimeout(() => { swap(); requestAnimationFrame(() => { pager.style.opacity = 1; }); }, 250);
 });
@@ -898,7 +898,7 @@ document.addEventListener('click', e => {
   }
 });
 
-/** Zoomar sömlöst från främre delen till hela cykeln och visar alla komponenter. */
+/** Zooms smoothly from the front part to the whole bike and shows all components. */
 function toggleWhole(bike, button) {
   const whole = !ui.whole.has(bike.id);
   whole ? ui.whole.add(bike.id) : ui.whole.delete(bike.id);
@@ -908,7 +908,7 @@ function toggleWhole(bike, button) {
   hero?.classList.toggle('partial', !whole);
   const img = hero && $('img', hero);
   if (img) layoutHero(img);
-  // Byt bara komponentlistan och knapparna, så att zoomen får glida klart.
+  // Only swap the component list and the buttons, so the zoom can finish gliding.
   const temp = document.createElement('div');
   temp.innerHTML = bikePage(bike);
   $('.comps', page).replaceWith($('.comps', temp));
@@ -920,13 +920,13 @@ wide.addEventListener('change', () => render());
 
 // MARK: - Start
 
-// Synkstatus visas som en liten ring runt kugghjulet.
+// Sync status is shown as a small ring around the gear.
 onSyncChange(renderAccountStatus);
 
-// Spara direkt när fliken göms, och hämta ändringar från andra enheter när den visas igen.
+// Save immediately when the tab is hidden, and fetch changes from other devices when it is shown again.
 document.addEventListener('visibilitychange', async () => {
   if (document.visibilityState === 'hidden') return flush();
-  try { if (await refreshFromAccount() && !sheet.open) render(); } catch { /* utan nät: behåll det lokala */ }
+  try { if (await refreshFromAccount() && !sheet.open) render(); } catch { /* offline: keep the local data */ }
 });
 
 applyTheme();
@@ -944,7 +944,7 @@ if (!cloudEnabled) {
       if (!skippedLogin()) showLogin();
     }
   } catch (error) {
-    // Utan nät eller om Supabase inte svarar: visa det som finns sparat i webbläsaren.
+    // Offline or if Supabase doesn't respond: show what is saved in the browser.
     console.error(error);
     render();
   }

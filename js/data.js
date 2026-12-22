@@ -1,4 +1,4 @@
-// Datamodellen: samma kategorier, riktvärden och regler som i iOS-appen.
+// The data model: the same categories, guideline values and rules as in the iOS app.
 
 export const CATEGORIES = {
   chain:          { name: 'Kedja',            km: 3000,  days: null, place: 'frame' },
@@ -33,7 +33,7 @@ export const FOAMS = {
   other:    { name: 'Annat',     hours: 36, km: 600 },
 };
 
-/** Bakgrundsval, samma som i appen. hs = [nyans, mättnad], null = standard/automatisk. */
+/** Background choices, same as in the app. hs = [hue, saturation], null = default/automatic. */
 export const BACKGROUNDS = {
   automatic: { name: 'Automatisk (från bilden)', hs: null },
   black:     { name: 'Svart',     hs: [0, 0] },
@@ -91,8 +91,8 @@ export function newShoe(fields) {
   };
 }
 
-// Exempeldata: samma cyklar och skor som i appen. Nyans och mättnad är uträknade ur bilderna
-// på samma sätt som appens ColorExtractor.
+// Sample data: the same bikes and shoes as in the app. Hue and saturation are computed from the images
+// in the same way as the app's ColorExtractor.
 export function sampleBikes() {
   const bikes = [
     newBike({ name: 'Inflite', brand: 'Canyon', model: 'Inflite CF SL 6', type: 'cyclocross',
@@ -104,7 +104,7 @@ export function sampleBikes() {
     newBike({ name: 'Addict', brand: 'Scott', model: 'Addict R4', year: 2008, type: 'road', brakes: 'rim',
       image: 'img/scott-addict.webp', background: 'red' }),
   ];
-  // Detaljer som i appens exempeldata.
+  // Details as in the app's sample data.
   const set = (bike, cats, brand, model) => bike.components
     .filter(c => cats.includes(c.category)).forEach(c => { c.brand = brand; c.model = model; });
   set(bikes[0], ['tireFront', 'tireRear'], 'Continental', 'Grand Prix 5000');

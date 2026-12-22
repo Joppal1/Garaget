@@ -1,7 +1,7 @@
-// Var garaget sparas.
-// - Utan konto: i webbläsarens localStorage, motsvarigheten till SwiftData i appen.
-// - Inloggad: i Supabase, så att det följer med mellan mobil och dator. En kopia sparas också
-//   lokalt, så att sidan öppnas direkt och klarar en stund utan nät.
+// Where the garage is stored.
+// - Without an account: in the browser's localStorage, the counterpart of SwiftData in the app.
+// - Signed in: in Supabase, so it follows along between phone and computer. A copy is also saved
+//   locally, so the page opens instantly and works for a while offline.
 import { sampleBikes, sampleShoes, uid, CATEGORIES, BIKE_TYPES, FOAMS, BACKGROUNDS } from './data.js';
 import { SUPABASE_URL } from './config.js';
 import * as cloud from './cloud.js';
@@ -18,7 +18,7 @@ const empty = () => ({
   selected: { bikes: null, shoes: null },
 });
 
-/** Inloggad användare ({ id, email }) eller null. */
+/** Signed-in user ({ id, email }) or null. */
 export const account = { user: null, syncing: false, error: null };
 const cacheKey = () => (account.user ? `cykelgarage.user.${account.user.id}` : LOCAL_KEY);
 
@@ -26,13 +26,13 @@ function readLocal(key) {
   try {
     const saved = JSON.parse(localStorage.getItem(key));
     if (saved && saved.version === 1) return normalize(saved);
-  } catch { /* trasig data: börja om */ }
+  } catch { /* broken data: start over */ }
   return null;
 }
 
-// MARK: - Validering
-// Allt som kommer utifrån (importerad fil, kontot, localStorage) byggs om fält för fält, så att
-// okända fält försvinner och varje värde har rätt typ innan det når sidan.
+// MARK: - Validation
+// Everything that comes from outside (imported file, the account, localStorage) is rebuilt field by field, so that
+// unknown fields disappear and every value has the right type before it reaches the page.
 
 const MAX_TEXT = 200, MAX_ITEMS = 5000;
 const ID_RE = /^[\w-]{1,64}$/;
@@ -124,7 +124,7 @@ function normalize(data) {
   };
 }
 
-// Måste ligga efter valideringen ovan, eftersom readLocal använder den när modulen laddas.
+// Must come after the validation above, since readLocal uses it when the module loads.
 export const state = readLocal(LOCAL_KEY) ?? { ...empty(), bikes: sampleBikes(), shoes: sampleShoes() };
 
 function replaceState(data) {
@@ -132,7 +132,7 @@ function replaceState(data) {
   Object.assign(state, normalize(data));
 }
 
-// MARK: - Spara
+// MARK: - Saving
 
 let remoteTimer = 0;
 let pending = false;
@@ -170,13 +170,13 @@ async function pushRemote() {
   account.syncing = false; notify();
 }
 
-/** Sparar direkt, t.ex. när fliken göms eller innan utloggning. */
+/** Saves immediately, e.g. when the tab is hidden or before sign-out. */
 export async function flush() {
   clearTimeout(remoteTimer);
   await pushRemote();
 }
 
-// MARK: - Konto
+// MARK: - Account
 
 export const cloudEnabled = cloud.enabled;
 export const skippedLogin = () => localStorage.getItem(SKIP_LOGIN_KEY) === '1';
@@ -186,8 +186,8 @@ export const currentUser = () => cloud.currentUser();
 export const verifyCode = (email, code) => cloud.verifyCode(email, code);
 
 /**
- * Byter till användarens konto. Första gången flyttas garaget som finns i webbläsaren in,
- * med bilderna uppladdade. Därefter är det kontots garage som gäller.
+ * Switches to the user's account. The first time, the garage in the browser is moved in,
+ * with the images uploaded. After that the account's garage is what counts.
  */
 export async function useAccount(user) {
   account.user = { id: user.id, email: user.email };
@@ -206,7 +206,7 @@ export async function useAccount(user) {
   localStorage.setItem(cacheKey(), JSON.stringify(state));
 }
 
-/** Hämtar senaste versionen, t.ex. när man kommer tillbaka till fliken efter att ha ändrat i mobilen. */
+/** Fetches the latest version, e.g. when returning to the tab after changing something on the phone. */
 export async function refreshFromAccount() {
   if (!account.user || pending) return false;
   const remote = await cloud.loadGarage(account.user.id);
@@ -219,16 +219,16 @@ export async function refreshFromAccount() {
 export async function logOut() {
   await flush();
   await cloud.signOut();
-  // Ta bort den lokala kopian av kontots garage, så att den inte ligger kvar på en delad dator.
-  // Är något ännu inte sparat till kontot behålls den, annars försvinner ändringarna.
+  // Remove the local copy of the account's garage, so it doesn't stay on a shared computer.
+  // If something isn't saved to the account yet it is kept, otherwise the changes would be lost.
   if (!pending) localStorage.removeItem(cacheKey());
   account.user = null;
   replaceState(readLocal(LOCAL_KEY) ?? { ...empty(), bikes: sampleBikes(), shoes: sampleShoes() });
 }
 
-// MARK: - Bilder
+// MARK: - Images
 
-/** Inloggad: bilden laddas upp och sparas som en adress. Annars sparas den i webbläsaren. */
+/** Signed in: the image is uploaded and stored as a URL. Otherwise it is stored in the browser. */
 export async function storeImage(dataUrl, previous) {
   if (!account.user) return dataUrl;
   const url = await cloud.uploadImage(account.user.id, dataUrl);
@@ -243,12 +243,12 @@ export function forgetImage(url) {
 async function uploadLocalImages() {
   for (const item of [...state.bikes, ...state.shoes]) {
     if (item.image?.startsWith('data:')) {
-      try { item.image = await cloud.uploadImage(account.user.id, item.image); } catch { /* behåll den lokala */ }
+      try { item.image = await cloud.uploadImage(account.user.id, item.image); } catch { /* keep the local one */ }
     }
   }
 }
 
-// MARK: - Exempel, export och import
+// MARK: - Samples, export and import
 
 export function insertSamples(kind) {
   const names = new Set(state[kind].map(x => x.name));

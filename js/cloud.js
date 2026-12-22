@@ -1,5 +1,5 @@
-// Inloggning, databas och bildlagring via Supabase.
-// Laddas bara när config.js är ifylld, så att sidan fungerar utan konto och utan nät.
+// Sign-in, database and image storage through Supabase.
+// Only loaded when config.js is filled in, so the page works without an account and offline.
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './config.js';
 
 export const enabled = Boolean(SUPABASE_URL && SUPABASE_PUBLISHABLE_KEY);
@@ -7,7 +7,7 @@ const BUCKET = 'images';
 let client = null;
 
 async function supabase() {
-  if (!enabled) throw new Error('Supabase är inte inställt i js/config.js.');
+  if (!enabled) throw new Error('Supabase is not configured in js/config.js.');
   if (!client) {
     const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
     client = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
@@ -15,16 +15,16 @@ async function supabase() {
   return client;
 }
 
-// MARK: - Inloggning
+// MARK: - Sign-in
 
-/** Den inloggade användaren, eller null. Tar också emot inloggningen när man kommer från länken i mejlet. */
+/** The signed-in user, or null. Also picks up the sign-in when arriving from the link in the email. */
 export async function currentUser() {
   if (!enabled) return null;
   const { data } = await (await supabase()).auth.getSession();
   return data.session?.user ?? null;
 }
 
-/** Skickar en inloggningslänk. Inget lösenord behövs: den som har tillgång till mejlen kommer in. */
+/** Sends a sign-in link. No password is needed: whoever has access to the email gets in. */
 export async function sendLoginLink(email) {
   const { error } = await (await supabase()).auth.signInWithOtp({
     email,
@@ -33,7 +33,7 @@ export async function sendLoginLink(email) {
   if (error) throw error;
 }
 
-/** Loggar in med koden från mejlet. Fungerar även om mejlprogrammet redan har "öppnat" länken. */
+/** Signs in with the code from the email. Also works if the mail client has already "opened" the link. */
 export async function verifyCode(email, code) {
   const { data, error } = await (await supabase()).auth.verifyOtp({ email, token: code, type: 'email' });
   if (error) throw error;
@@ -44,9 +44,9 @@ export async function signOut() {
   await (await supabase()).auth.signOut();
 }
 
-// MARK: - Garaget
+// MARK: - The garage
 
-/** Hela användarens garage sparas som ett dokument. Raden syns bara för sin ägare. */
+/** The user's whole garage is stored as one document. The row is only visible to its owner. */
 export async function loadGarage(userId) {
   const { data, error } = await (await supabase())
     .from('garages').select('data, updated_at').eq('user_id', userId).maybeSingle();
@@ -61,9 +61,9 @@ export async function saveGarage(userId, garage) {
   if (error) throw error;
 }
 
-// MARK: - Bilder
+// MARK: - Images
 
-/** Laddar upp en bild till användarens egen mapp och returnerar dess adress. */
+/** Uploads an image to the user's own folder and returns its URL. */
 export async function uploadImage(userId, dataUrl) {
   const blob = await (await fetch(dataUrl)).blob();
   const ext = blob.type === 'image/webp' ? 'webp' : blob.type === 'image/png' ? 'png' : 'jpg';
@@ -74,7 +74,7 @@ export async function uploadImage(userId, dataUrl) {
   return storage.getPublicUrl(path).data.publicUrl;
 }
 
-/** Tar bort en uppladdad bild när den byts ut. Bilder som följer med sidan (img/…) lämnas. */
+/** Removes an uploaded image when it is replaced. Images that ship with the site (img/…) are left alone. */
 export async function removeImage(userId, url) {
   const marker = `/storage/v1/object/public/${BUCKET}/`;
   if (!url?.includes(marker)) return;

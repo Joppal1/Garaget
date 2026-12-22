@@ -1,11 +1,11 @@
-// Supabase-projektets adress och publika nyckel.
-// Hittas i Supabase under Project Settings → API (eller Connect).
+// The Supabase project's URL and public key.
+// Found in Supabase under Project Settings → API (or Connect).
 //
-// Båda får ligga i koden: nyckeln är publik och når bara det som databasens
-// säkerhetsregler (Row Level Security, se supabase/schema.sql) tillåter.
-// Lägg ALDRIG in en "secret key" eller "service_role key" här.
+// Both may live in the code: the key is public and only reaches what the database's
+// security rules (Row Level Security, see supabase/schema.sql) allow.
+// NEVER put a "secret key" or "service_role key" here.
 //
-// Lämnas fälten tomma fungerar sidan som förut, med allt sparat i webbläsaren.
+// If the fields are left empty the page works as before, with everything saved in the browser.
 
-export const SUPABASE_URL = 'https://dptsswlvvwazgpyxwxwy.supabase.co';               // t.ex. 'https://abcdefgh.supabase.co'
-export const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_DxGOKT9jQLPDxJA-Ce2QSw_edPhUdno';   // t.ex. 'sb_publishable_...' (eller den äldre anon-nyckeln)
+export const SUPABASE_URL = 'https://dptsswlvvwazgpyxwxwy.supabase.co';               // e.g. 'https://abcdefgh.supabase.co'
+export const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_DxGOKT9jQLPDxJA-Ce2QSw_edPhUdno';   // e.g. 'sb_publishable_...' (or the older anon key)
