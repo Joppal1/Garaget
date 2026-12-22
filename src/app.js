@@ -2,19 +2,13 @@
 import {
   state, save, insertSamples, cloudEnabled, skippedLogin, currentUser, useAccount, refreshFromAccount, flush, onSyncChange,
 } from './core/index.js';
-import { CATEGORIES, FOAMS } from './data.js';
-import { km, kmNumber, km1, duration, dateText, weekdayTime, daysAgo, looseNumber } from './i18n/format.js';
-import {
-  wear, wearLevel, componentUsage, sortedByWear, bikeStats, compression, timeUntilReady, shoeStats,
-} from './model.js';
 import { html } from './ui/html.js';
 import { showLogin } from './ui/login.js';
 import { applyTheme, onSystemThemeChange } from './ui/theme.js';
 import { runSheet, shoeSheet } from './ui/sheets/shoe.js';
 import { rideSheet, bikeSheet, componentSheet } from './ui/sheets/bike.js';
-import { componentName } from './ui/names.js';
 import { sheet } from './ui/forms.js';
-import { $, $$, join } from './ui/dom.js';
+import { $, $$ } from './ui/dom.js';
 import { ICON } from './ui/icons.js';
 import { ui, reduceMotion, wide, setRenderer } from './ui/context.js';
 import { t, getLocale, setLocale, resolveLocale } from './i18n/index.js';
@@ -23,6 +17,8 @@ import { renderBackground } from './ui/background.js';
 import { items, selectedIndex, find } from './ui/selection.js';
 import { settingsSheet } from './ui/sheets/settings.js';
 import { renderAccount, renderAccountStatus, initAccountMenu } from './ui/account.js';
+import { recoveryHTML, shoePage } from './ui/shoe-page.js';
+import { bikePage, layoutHero, toggleWhole } from './ui/bike-page.js';
 
 // MARK: - Appearance
 
@@ -93,176 +89,7 @@ function emptyState() {
   </div>`;
 }
 
-function stat(icon, label, value, color = 'var(--sand)') {
-  return html`<div class="stat"><div class="stat-icon" style="color:${color}">${ICON[icon]}</div>
-    <div style="min-width:0"><div class="stat-value">${value}</div><div class="stat-label">${label}</div></div></div>`;
-}
-
-function wearBar(w) {
-  const level = wearLevel(w);
-  const pct = w == null ? 0 : Math.min(Math.max(w, 0), 1) * 100;
-  return html`<div class="wear-bar"><div style="width:${pct}%;background:${level.color};opacity:${w == null ? 0 : 1}"></div></div>`;
-}
-
-function componentRow(bike, c) {
-  const w = wear(c);
-  const level = wearLevel(w);
-  const sub = join([c.brand, c.model], ' ');
-  return html`<button class="list-row" data-action="component" data-bike="${bike.id}" data-id="${c.id}">
-    <div class="row-head"><span class="row-title">${componentName(c)}${sub ? html` <span style="color:var(--faint)">${sub}</span>` : ''}</span>
-      <span class="level" style="color:${level.color}">${level.label}</span></div>
-    ${wearBar(w)}
-    <span class="row-sub">${componentUsage(c)}</span>
-  </button>`;
-}
-
-// MARK: Bike page
-
-function bikePage(bike) {
-  const s = bikeStats(bike);
-  const whole = ui.whole.has(bike.id);
-  const hero = bike.image
-    ? html`<div class="hero ${whole ? 'whole' : 'partial'}" style="height:${whole ? 220 : 320}px">
-         <img src="${bike.image}" alt="${join([bike.brand, bike.model], ' ')}" draggable="false"></div>`
-    : html`<div class="hero-empty">${ICON.bike}</div>`;
-
-  const comps = whole
-    ? [['frame', t('bike.group.frame')], ['wheels', t('bike.group.wheels')]].map(([place, title]) => {
-        const list = sortedByWear(bike.components.filter(c => (CATEGORIES[c.category]?.place ?? 'frame') === place));
-        return list.length ? html`<div class="card"><p class="eyebrow">${title}</p><div class="list">${list.map(c => componentRow(bike, c))}</div></div>` : '';
-      })
-    : html`<div class="card"><p class="eyebrow">${t('bike.mostWorn')}</p><div class="list">${
-        sortedByWear(bike.components).slice(0, wide.matches ? 6 : 4).map(c => componentRow(bike, c))}</div></div>`;
-
-  const rides = [...bike.rides].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
-  // Two columns on wide screens: image and components on the left, name and figures on the right.
-  // On mobile everything is one column in the same order as in the app (see .page-content in the CSS).
-  return html`<div class="col-main">
-      ${hero}
-      <div class="comps">${comps}</div>
-    </div>
-    <div class="col-side">
-      <div class="header">
-        <p class="eyebrow">${join([bike.brand, t(`bikeType.${bike.type}`)])}</p>
-        <h2 class="name">${bike.name}</h2>
-        <p class="subtitle">${join([bike.model, bike.year])}</p>
-      </div>
-      <div class="stats">
-        ${stat('gauge', t('stat.kmTotal'), kmNumber(s.totalKm))}
-        ${stat('bike', t('stat.rides'), s.rides)}
-        ${stat('alert', t('stat.due'), s.due, s.due ? 'var(--coral)' : 'var(--sand)')}
-        ${stat('hourglass', t('stat.soon'), s.soon, s.soon ? 'var(--peach)' : 'var(--sand)')}
-      </div>
-      <div class="actions">
-        <button class="pill wide" data-action="toggle-whole" data-id="${bike.id}">${whole
-          ? html`${ICON.back}${t(wide.matches ? 'bike.mostWorn' : 'bike.back')}`
-          : html`${ICON.wrench}${t(wide.matches ? 'bike.allComponents' : 'bike.components')}`}</button>
-        <button class="pill" data-action="ride" data-id="${bike.id}">${ICON.plus}${t('bike.logKm')}</button>
-        <button class="pill" data-action="edit" data-id="${bike.id}">${ICON.list}${t('common.details')}</button>
-      </div>
-      ${rides.length ? html`<div class="card rides"><p class="eyebrow">${t('bike.recentRides')}</p><div class="list">${rides.map(r => html`
-        <div class="list-row" style="cursor:default"><div class="row-head">
-          <span><span class="row-title">${r.title ?? dateText(r.date)}</span><br>
-          <span class="row-sub">${join([r.title ? dateText(r.date) : null, r.source])}</span></span>
-          <span style="font-family:var(--serif);font-size:18px">${km1(r.km)}</span></div></div>`)}</div></div>` : ''}
-    </div>`;
-}
-
-/** The image: in the start view the front of the bike is visible, coming in from the right. "Components" shows the whole bike.
- *  On wide screens the whole bike is always shown, large, in the left column. */
-function layoutHero(img) {
-  const hero = img.parentElement;
-  if (!hero || !img.naturalWidth) return;
-  const W = hero.clientWidth;
-  const ratio = img.naturalHeight / img.naturalWidth;
-  const inset = wide.matches ? 0 : 24;
-  const imgW = W - inset * 2;
-  img.style.opacity = 1;
-  const wholeH = imgW * ratio;
-  img.style.width = `${imgW}px`;
-  if (hero.classList.contains('whole') || wide.matches) {
-    img.style.transform = 'translateY(10px) scale(1)';
-    img.style.right = `${inset}px`;
-    hero.style.setProperty('--fade-start', '0px');
-    hero.style.setProperty('--fade-end', '0px');
-    hero.style.height = `${wholeH + 30}px`;
-  } else {
-    const visibleFromX = 0.45, trailingInset = 12, maxHeight = 560;
-    const scale = (W - trailingInset) / (imgW * (1 - visibleFromX));
-    img.style.right = `${trailingInset}px`;
-    img.style.transform = `scale(${scale})`;
-    // Soft edge where the image meets the left edge, 70 points wide on screen.
-    const edge = imgW * visibleFromX;
-    hero.style.setProperty('--fade-start', `${edge}px`);
-    hero.style.setProperty('--fade-end', `${edge + 70 / scale}px`);
-    hero.style.height = `${Math.min(wholeH * scale, maxHeight)}px`;
-  }
-}
-
 // MARK: Shoe page
-
-function recoveryHTML(shoe, now = new Date()) {
-  const c = compression(shoe, state.settings.weightKg, now);
-  const left = timeUntilReady(c, shoe.recoveryHours);
-  const recovered = Math.max(0, 1 - Math.min(c, 1));
-  const ready = left <= 0;
-  const color = ready ? 'var(--sage)' : recovered >= 0.6 ? 'var(--lime)' : recovered >= 0.3 ? 'var(--peach)' : 'var(--coral)';
-  const circumference = 2 * Math.PI * 28;
-  return html`<div class="recovery">
-      <div class="ring"><svg viewBox="0 0 64 64" aria-hidden="true">
-        <circle class="track" cx="32" cy="32" r="28"/>
-        <circle class="value" cx="32" cy="32" r="28" stroke="${color}" stroke-dasharray="${circumference}" stroke-dashoffset="${circumference * (1 - recovered)}"/>
-      </svg><span>${Math.round(recovered * 100)}</span></div>
-      <div><p class="eyebrow">${t('shoe.recovery')}</p>
-        <div class="recovery-title">${ready ? t('shoe.ready') : t('shoe.readyIn', { duration: duration(left) })}</div>
-        ${ready ? '' : html`<div class="row-sub" style="font-size:13px">${t('shoe.approximately', { time: weekdayTime(new Date(now.getTime() + left)) })}</div>`}
-      </div>
-    </div>
-    <p class="small" style="margin-top:14px">${t('shoe.compression', {
-      percent: Math.round(Math.min(c, 1.5) * 100),
-      weight: Math.round(state.settings.weightKg),
-      hours: Math.round(shoe.recoveryHours),
-    })}</p>`;
-}
-
-function shoePage(shoe) {
-  const s = shoeStats(shoe);
-  const level = wearLevel(s.wear);
-  const runs = [...shoe.runs].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
-  return html`<div class="col-main">
-      ${shoe.image
-        ? html`<div class="shoe-hero"><div class="shadow"></div><img src="${shoe.image}" alt="${join([shoe.brand, shoe.model], ' ')}" class="${shoe.flipped ? 'flipped' : ''}" draggable="false"></div>`
-        : html`<div class="hero-empty">${ICON.shoe}</div>`}
-      <div class="card recovery-card" data-recovery="${shoe.id}" style="padding:20px">${recoveryHTML(shoe)}</div>
-    </div>
-    <div class="col-side">
-      <div class="header">
-        <p class="eyebrow">${join([shoe.brand, FOAMS[shoe.foam] && t(`foam.${shoe.foam}`)])}</p>
-        <h2 class="name">${shoe.name}</h2>
-        <p class="subtitle">${join([shoe.model, t('shoe.size', { size: looseNumber(shoe.sizeEU) })])}</p>
-      </div>
-      <div class="stats">
-        ${stat('run', t('stat.kmTotal'), kmNumber(s.totalKm))}
-        ${stat('hash', t('stat.runs'), s.runs)}
-        ${stat('hourglass', t('stat.kmLeft'), kmNumber(s.kmLeft), level.color)}
-        ${stat('clock', t('stat.lastRun'), daysAgo(s.last?.date))}
-      </div>
-      <div class="card wear-card" style="display:flex;flex-direction:column;gap:10px">
-        <div class="row-head"><p class="eyebrow">${t('shoe.wear')}</p><span class="level" style="color:${level.color}">${level.label}</span></div>
-        ${wearBar(s.wear)}
-        <span class="row-sub">${t('shoe.wearOf', { used: kmNumber(s.totalKm), lifespan: km(shoe.lifespanKm) })}</span>
-      </div>
-      <div class="actions">
-        <button class="pill" data-action="run" data-id="${shoe.id}">${ICON.plus}${t('shoe.logRun')}</button>
-        <button class="pill" data-action="edit" data-id="${shoe.id}">${ICON.list}${t('common.details')}</button>
-      </div>
-      ${runs.length ? html`<div class="card rides"><p class="eyebrow">${t('shoe.recentRuns')}</p><div class="list">${runs.map(r => html`
-        <div class="list-row" style="cursor:default"><div class="row-head">
-          <span><span class="row-title">${r.title ?? dateText(r.date)}</span><br>
-          <span class="row-sub">${join([r.title ? dateText(r.date) : null, r.minutes ? duration(r.minutes * 60000) : null, r.source])}</span></span>
-          <span style="font-family:var(--serif);font-size:18px">${km1(r.km)}</span></div></div>`)}</div></div>` : ''}
-    </div>`;
-}
 
 addEventListener('resize', () => {
   const pager = $('#pager');
@@ -304,24 +131,6 @@ document.addEventListener('click', e => {
     case 'toggle-whole': toggleWhole(item, el); break;
   }
 });
-
-/** Zooms smoothly from the front part to the whole bike and shows all components. */
-function toggleWhole(bike, button) {
-  const whole = !ui.whole.has(bike.id);
-  whole ? ui.whole.add(bike.id) : ui.whole.delete(bike.id);
-  const page = button.closest('.page');
-  const hero = $('.hero', page);
-  hero?.classList.toggle('whole', whole);
-  hero?.classList.toggle('partial', !whole);
-  const img = hero && $('img', hero);
-  if (img) layoutHero(img);
-  // Only swap the component list and the buttons, so the zoom can finish gliding.
-  const temp = document.createElement('div');
-  temp.innerHTML = bikePage(bike);
-  $('.comps', page).replaceWith($('.comps', temp));
-  $('.actions', page).replaceWith($('.actions', temp));
-  if (whole && !wide.matches) $('.page-inner', page).scrollTo({ top: 0, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
-}
 
 wide.addEventListener('change', () => render());
 
