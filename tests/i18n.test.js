@@ -4,7 +4,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { html } from '../src/ui/html.js';
 import { th } from '../src/ui/translate.js';
 import {
-  FALLBACK_LOCALE, availableLocales, builtInName, defineLocale, fill, getCatalog, getLocale, labels, setLocale, t,
+  FALLBACK_LOCALE, availableLocales, builtInName, defineLocale, detectLocale, fill, getCatalog, getLocale, labels,
+  languageNames, removeLocale, resolveLocale, setLocale, t,
 } from '../src/i18n/index.js';
 
 const placeholders = text => [...String(text).matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort();
@@ -12,7 +13,10 @@ const messages = value => (typeof value === 'string' ? [value] : Object.values(v
 
 describe('t()', () => {
   beforeEach(() => setLocale('en'));
-  afterEach(() => setLocale('sv'));
+  afterEach(() => {
+    setLocale('en');
+    if (availableLocales().includes('xx')) removeLocale('xx');
+  });
 
   it('returns the message for a key', () => {
     expect(t('common.save')).toBe('Save');
@@ -64,6 +68,13 @@ describe('t()', () => {
     expect(t('__proto__')).toBe('__proto__');
   });
 
+  it('can remove a language that was added, but not English', () => {
+    defineLocale('xx', {});
+    removeLocale('xx');
+    expect(availableLocales()).not.toContain('xx');
+    expect(() => removeLocale('en')).toThrow();
+  });
+
   it('refuses an unknown locale', () => {
     expect(() => setLocale('zz')).toThrow();
     expect(getLocale()).toBe('en');
@@ -75,7 +86,7 @@ describe('t()', () => {
 });
 
 describe('builtInName()', () => {
-  afterEach(() => setLocale('sv'));
+  afterEach(() => setLocale('en'));
 
   it('shows a stored built-in name in the current language, whatever language it was stored in', () => {
     setLocale('en');
@@ -97,6 +108,41 @@ describe('builtInName()', () => {
   });
 });
 
+describe('choosing a language', () => {
+  it('ships English, Swedish, French, Spanish and German', () => {
+    expect(availableLocales().sort()).toEqual(['de', 'en', 'es', 'fr', 'sv']);
+  });
+
+  it.each([
+    [['fr-CA', 'en-US'], 'fr'],
+    [['de-AT'], 'de'],
+    [['ES'], 'es'],
+    [['zh-CN', 'sv-SE', 'en'], 'sv'], // skips languages it does not have
+    [['zh-CN', 'ja'], 'en'],
+    [[], 'en'],
+    [undefined, 'en'],
+    [['', null, 7], 'en'],
+  ])('detects %j as %s', (preferred, expected) => {
+    expect(detectLocale(preferred)).toBe(expected);
+  });
+
+  it('uses a chosen language over the browser language', () => {
+    expect(resolveLocale('sv', ['de'])).toBe('sv');
+    expect(resolveLocale('system', ['de'])).toBe('de');
+  });
+
+  it('ignores a saved language it does not know', () => {
+    expect(resolveLocale('klingon', ['fr'])).toBe('fr');
+    expect(resolveLocale(undefined, ['fr'])).toBe('fr');
+    expect(resolveLocale('constructor', ['fr'])).toBe('fr');
+    expect(resolveLocale(7, [])).toBe('en');
+  });
+
+  it('names every language in itself', () => {
+    expect(languageNames()).toEqual({ en: 'English', sv: 'Svenska', fr: 'Français', es: 'Español', de: 'Deutsch' });
+  });
+});
+
 describe('fill()', () => {
   it('replaces every occurrence and handles repeated names', () => {
     expect(fill('{a} and {a} and {b}', { a: 1, b: 'x' })).toBe('1 and 1 and x');
@@ -109,7 +155,10 @@ describe('fill()', () => {
 
 describe('th()', () => {
   beforeEach(() => setLocale('en'));
-  afterEach(() => setLocale('sv'));
+  afterEach(() => {
+    setLocale('en');
+    if (availableLocales().includes('xx')) removeLocale('xx');
+  });
 
   it('inserts html`` values as markup and escapes everything else', () => {
     const evil = '<img src=x onerror=alert(1)>';
@@ -168,6 +217,13 @@ describe('catalogs', () => {
     }
   });
 
+  it.each(others)('%s is really translated, not copied from English', code => {
+    const catalog = getCatalog(code);
+    const same = Object.keys(english).filter(key => JSON.stringify(catalog[key]) === JSON.stringify(english[key]));
+    // Names and units that are the same in several languages (EVA, MTB, "EU {size}", ...) are fine.
+    expect(same.length / Object.keys(english).length, same.join(', ')).toBeLessThan(0.15);
+  });
+
   it.each(others)('%s plural messages only use forms that language has', code => {
     const rules = new Intl.PluralRules(code);
     const allowed = new Set([...rules.resolvedOptions().pluralCategories, 'other']);
@@ -181,13 +237,13 @@ describe('catalogs', () => {
 
 describe('keys used in the source', () => {
   const root = resolve(process.cwd(), 'src');
+  const catalogFiles = new Set(availableLocales().map(code => join(root, 'i18n', `${code}.js`)));
   const files = [];
   (function walk(dir) {
     for (const name of readdirSync(dir)) {
       const path = join(dir, name);
-      if (statSync(path).isDirectory()) {
-        if (name !== 'i18n') walk(path);
-      } else if (path.endsWith('.js')) files.push(path);
+      if (statSync(path).isDirectory()) walk(path);
+      else if (path.endsWith('.js') && !catalogFiles.has(path)) files.push(path); // the catalogs only define keys
     }
   })(root);
   const source = files.map(file => readFileSync(file, 'utf8')).join('\n');

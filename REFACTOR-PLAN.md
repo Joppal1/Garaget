@@ -55,6 +55,7 @@ Based on a read of index.html, app.js, cloud.js, store.js, model.js, data.js and
 - Renaming storage keys without the migration in step 3 would hide every user's saved garage.
 - Sample data (bike and shoe names) should be neutral and not Swedish-specific.
 - Work happens on one branch (refactor-work) with one commit per step. Merge to main after a manual check in the browser.
-- Step 9 is done: strings live in src/i18n (en.js base, sv.js). Swedish is still the default display language so nothing visibly changed; step 10 adds fr, es and de, the language setting and browser detection.
+- Step 9 is done: strings live in src/i18n (en.js base).
+- Step 10 is done: fr, es and de added, a language setting in Settings ("Automatic" follows the browser, English is the fallback). Dates and numbers are still formatted for Swedish until step 11.
 - Component names are shown from the category (built-in names are translated, custom names are kept).
 - Step 5 is done: config comes from VITE_ variables. The CSP in step 15 must name the Supabase host, so generate vercel.json from the same variable, or list the host explicitly.

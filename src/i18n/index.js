@@ -9,14 +9,15 @@
 // markup around a value, use th() from ../ui/translate.js.
 import en from './en.js';
 import sv from './sv.js';
+import fr from './fr.js';
+import es from './es.js';
+import de from './de.js';
 
 export const FALLBACK_LOCALE = 'en';
 
-const catalogs = { en, sv };
+const catalogs = { en, sv, fr, es, de };
 
-// Temporary default: Swedish was the app's only language, so keeping it avoids a visible change.
-// The language setting and browser detection replace this in the next step.
-let current = 'sv';
+let current = FALLBACK_LOCALE;
 
 export const availableLocales = () => Object.keys(catalogs);
 export const getLocale = () => current;
@@ -27,9 +28,39 @@ export function setLocale(code) {
   current = code;
 }
 
+/**
+ * The first language in a list of preferred languages (for example navigator.languages, where
+ * "fr-CA" counts as "fr") that the app has a catalog for. English if there is none.
+ */
+export function detectLocale(preferred = []) {
+  for (const tag of preferred ?? []) {
+    const base = String(tag).toLowerCase().split('-')[0];
+    if (Object.hasOwn(catalogs, base)) return base;
+  }
+  return FALLBACK_LOCALE;
+}
+
+/** The language to use for a saved setting: 'system' (or anything unknown) follows the browser. */
+export function resolveLocale(setting, preferred = globalThis.navigator?.languages) {
+  return typeof setting === 'string' && setting !== 'system' && Object.hasOwn(catalogs, setting)
+    ? setting
+    : detectLocale(preferred);
+}
+
+/** { code: name } with every language named in itself, for the language list. */
+export const languageNames = () =>
+  Object.fromEntries(Object.entries(catalogs).map(([code, catalog]) => [code, catalog['meta.languageName'] ?? code]));
+
 /** Adds or replaces a language. Used by tests, and later for languages that load on demand. */
 export function defineLocale(code, messages) {
   catalogs[code] = messages;
+}
+
+/** Removes a language added with defineLocale. English cannot be removed, it is the fallback. */
+export function removeLocale(code) {
+  if (code === FALLBACK_LOCALE) throw new Error('The fallback language cannot be removed');
+  if (current === code) current = FALLBACK_LOCALE;
+  delete catalogs[code];
 }
 
 const pluralRules = new Map();

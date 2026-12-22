@@ -55,19 +55,28 @@ Supabase under Authentication → URL Configuration → Redirect URLs.
 
 ## Translations
 
-All text shown to the user lives in `src/i18n/`, one file per language (`en.js` is the base, `sv.js` is
-Swedish). A message is a string with `{placeholders}`, or an object of plural forms
-(`{ one: ..., other: ... }`) that is chosen from the `count` parameter. Messages contain no markup.
+All text shown to the user lives in `src/i18n/`, one file per language: English (`en.js`, the base),
+Swedish, French, Spanish and German. A message is a string with `{placeholders}`, or an object of plural
+forms (`{ one: ..., other: ... }`) that is chosen from the `count` parameter. Messages contain no markup.
 
 ```js
 t('shoe.readyIn', { duration: '2 h' })              // plain text
 th('login.sentTo', { email: html`<strong>${address}</strong>` })   // markup around a value
 ```
 
-English defines every key and is the fallback. A test checks that every other language has exactly the
-same keys and placeholders, that every key used in the code exists, and that no key is unused. ESLint
-rejects Swedish letters in strings outside `src/i18n/`. The display language is Swedish for now; a
-language setting is planned (see `REFACTOR-PLAN.md`).
+The language is chosen in Settings. "Automatic" (the default) follows the browser's language list and
+falls back to English when none of them is available.
+
+**Adding a language:** copy `en.js` to a new file (for example `it.js`), translate the values, give it a
+`meta.languageName` in its own language, and register it in `src/i18n/index.js`. Tests then check that it
+has exactly the same keys and placeholders as English, only uses plural forms that language has, is not
+just a copy of English, and shows no raw keys on any screen.
+
+English defines every key and is the fallback. A test checks that every key used in the code exists and
+that no key is unused. ESLint rejects Swedish letters in strings outside `src/i18n/`.
+
+The French, Spanish and German texts were written without a native review and should be checked by a
+native speaker before release.
 
 ## Working together
 

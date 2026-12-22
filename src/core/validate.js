@@ -4,6 +4,7 @@
 import { uid, CATEGORIES, BIKE_TYPES, FOAMS, BACKGROUNDS } from '../data.js';
 import { SUPABASE_URL } from '../config.js';
 import en from '../i18n/en.js';
+import { availableLocales } from '../i18n/index.js';
 
 const MAX_TEXT = 200, MAX_ITEMS = 5000;
 const ID_RE = /^[\w-]{1,64}$/;
@@ -89,6 +90,8 @@ export function normalize(data) {
     settings: {
       appearance: ['system', 'light', 'dark'].includes(settings.appearance) ? settings.appearance : 'system',
       weightKg: weight >= 30 && weight <= 200 ? weight : 70,
+      // 'system' follows the browser. A language this version does not have also falls back to 'system'.
+      language: settings.language !== 'system' && availableLocales().includes(settings.language) ? settings.language : 'system',
     },
     selected: {
       bikes: typeof selected.bikes === 'string' && ID_RE.test(selected.bikes) ? selected.bikes : null,

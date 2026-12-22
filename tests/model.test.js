@@ -1,4 +1,5 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { setLocale } from '../src/i18n/index.js';
 import {
   bikeStats,
   compression,
@@ -17,6 +18,9 @@ import {
   wear,
   wearLevel,
 } from '../src/model.js';
+
+// The assertions below are written for Swedish text and number formats.
+beforeAll(() => setLocale('sv'));
 
 const HOUR = 3600000;
 const DAY = 24 * HOUR;

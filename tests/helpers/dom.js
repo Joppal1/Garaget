@@ -49,9 +49,10 @@ export function removeListeners() {
 /**
  * Boots the app. `wide` selects the two-column layout. `cloud` replaces the Supabase module with a
  * fake: pass an object of overrides (it enables the account UI). Without it the app runs local-only.
- * `locale` is the display language.
+ * `locale` is the browser language the app detects. It defaults to Swedish because the snapshots were
+ * recorded in Swedish; tests of other languages pass their own. `storage` pre-fills localStorage.
  */
-export async function bootApp({ wide = false, cloud = null, locale = 'sv' } = {}) {
+export async function bootApp({ wide = false, cloud = null, locale = 'sv', storage = {} } = {}) {
   removeListeners();
   untrack = [trackListeners(document), trackListeners(window)];
   globalThis.confirm = () => true;
@@ -73,6 +74,7 @@ export async function bootApp({ wide = false, cloud = null, locale = 'sv' } = {}
     }));
   }
   localStorage.clear();
+  for (const [key, value] of Object.entries(storage)) localStorage.setItem(key, value);
   document.documentElement.innerHTML = indexHtml;
   window.matchMedia = query => ({
     matches: query.includes('min-width: 1000px') ? wide : query.includes('reduced-motion'),
@@ -87,7 +89,6 @@ export async function bootApp({ wide = false, cloud = null, locale = 'sv' } = {}
   window.HTMLDialogElement.prototype.close = function () {
     this.removeAttribute('open');
   };
-  const { setLocale } = await import('../../src/i18n/index.js');
-  setLocale(locale);
+  Object.defineProperty(window.navigator, 'languages', { value: [locale], configurable: true });
   await import('../../src/app.js');
 }

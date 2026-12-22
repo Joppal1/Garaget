@@ -2,6 +2,7 @@
 // A value is a string, or an object of plural forms ({ one, other, ... }) chosen by the `count` parameter.
 // Placeholders look like {name}. Messages contain no markup.
 export default {
+  'meta.languageName': 'Svenska', // shown in the language list, always in the language itself
   'app.name': 'Garage',
   'app.title.bikes': 'GARAGE',
   'app.title.shoes': 'SKOR',
@@ -194,6 +195,9 @@ export default {
   'sheet.shoe.confirmDelete': 'Ta bort {name}? Skon och alla dess pass raderas.',
 
   // Settings
+  'settings.language': 'Språk',
+  'settings.language.system': 'Automatiskt (webbläsarens språk)',
+  'settings.language.hint': 'Automatiskt använder webbläsarens språk.',
   'settings.appearance': 'Utseende',
   'settings.appearance.system': 'Automatiskt',
   'settings.appearance.light': 'Ljust',

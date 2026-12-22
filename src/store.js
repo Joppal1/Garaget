@@ -16,7 +16,7 @@ const empty = () => ({
   mode: 'bikes',
   bikes: [],
   shoes: [],
-  settings: { appearance: 'system', weightKg: 70 },
+  settings: { appearance: 'system', weightKg: 70, language: 'system' },
   selected: { bikes: null, shoes: null },
 });
 

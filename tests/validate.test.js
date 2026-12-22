@@ -29,7 +29,7 @@ describe('normalize', () => {
         bikes: [{ id: 'b', name: 'A', hacked: true, rides: [{ id: 'r', km: 1, date: '2025-01-01T00:00:00.000Z', x: 1 }] }],
       });
       expect(state).not.toHaveProperty('extra');
-      expect(state.settings).toEqual({ appearance: 'dark', weightKg: 80 });
+      expect(state.settings).toEqual({ appearance: 'dark', weightKg: 80, language: 'system' });
       expect(state.bikes[0]).not.toHaveProperty('hacked');
       expect(state.bikes[0].rides[0]).not.toHaveProperty('x');
     });
@@ -38,7 +38,7 @@ describe('normalize', () => {
       const state = garage({ bikes: ['x', 5, null, { id: 'ok' }], shoes: 'nope', settings: 'nope', selected: [] });
       expect(state.bikes).toHaveLength(4);
       expect(state.shoes).toEqual([]);
-      expect(state.settings).toEqual({ appearance: 'system', weightKg: 70 });
+      expect(state.settings).toEqual({ appearance: 'system', weightKg: 70, language: 'system' });
     });
 
     it('returns a valid empty garage for input that is not an object', () => {
@@ -168,6 +168,14 @@ describe('normalize', () => {
         type: 'road',
         background: 'automatic',
       });
+    });
+
+    it('keeps a known language and falls back to "system" for anything else', () => {
+      expect(garage({ settings: { language: 'fr' } }).settings.language).toBe('fr');
+      expect(garage({ settings: { language: 'system' } }).settings.language).toBe('system');
+      for (const language of ['klingon', '', 5, null, '__proto__', 'constructor']) {
+        expect(garage({ settings: { language } }).settings.language).toBe('system');
+      }
     });
 
     it('limits mode and appearance', () => {

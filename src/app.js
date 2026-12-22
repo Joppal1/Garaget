@@ -12,7 +12,7 @@ import {
 } from './model.js';
 import { html, raw, attrs } from './ui/html.js';
 import { th } from './ui/translate.js';
-import { t, labels, getLocale, builtInName } from './i18n/index.js';
+import { t, labels, getLocale, setLocale, resolveLocale, languageNames, builtInName } from './i18n/index.js';
 
 // MARK: - Helpers
 
@@ -72,8 +72,14 @@ const find = id => state.bikes.find(b => b.id === id) ?? state.shoes.find(s => s
 
 // MARK: - Rendering
 
+/** Uses the language from the settings: a chosen language, or the browser's when set to 'system'. */
+function applyLanguage() {
+  setLocale(resolveLocale(state.settings.language));
+}
+
 /** Text that lives in index.html rather than in a template: the page language and a few labels. */
 function applyStaticText() {
+  applyLanguage();
   document.documentElement.lang = getLocale();
   document.title = t('app.name');
   $('#settings-button').setAttribute('aria-label', t('nav.settings'));
@@ -423,7 +429,7 @@ function openSheet({ title, body, saveLabel = t('common.save'), onSave, onMount,
     if (ok !== false) { save(); sheet.close(); render(); }
   });
   onMount?.(form);
-  sheet.showModal();
+  if (!sheet.open) sheet.showModal(); // already open when the sheet is rebuilt, for example after changing language
   // With a mouse the cursor goes in the first field. On mobile the keyboard doesn't open by itself.
   const first = $('.sheet-body input:not([type=file]):not([type=checkbox]), .sheet-body select', sheet);
   if (first && matchMedia('(pointer: fine)').matches) first.focus(); else form.focus();
@@ -694,6 +700,8 @@ function settingsSheet() {
     cancelLabel: '',
     saveLabel: t('common.done'),
     body: [
+      group('', [field(t('settings.language'), select('language', { system: t('settings.language.system'), ...languageNames() }, state.settings.language), { wide: true })],
+        t('settings.language.hint')),
       group(t('settings.appearance'), [html`<div class="chips wide" role="group" aria-label="${t('settings.appearance')}">
         ${['system', 'light', 'dark'].map(k =>
           html`<button type="button" class="chip" data-appearance="${k}" aria-pressed="${String(k === a)}">${t(`settings.appearance.${k}`)}</button>`)}</div>`],
@@ -716,6 +724,11 @@ function settingsSheet() {
       $('[data-logout]', form)?.addEventListener('click', async () => {
         await logOut();
         sheet.close(); applyTheme(); render(); showLogin();
+      });
+      $('select[name="language"]', form).addEventListener('change', e => {
+        applyWeight(form); // keep a weight that was typed but not saved yet
+        state.settings.language = e.target.value;
+        save(); render(); settingsSheet(); // rebuilds this sheet in the new language
       });
       $$('[data-appearance]', form).forEach(btn => btn.addEventListener('click', () => {
         state.settings.appearance = btn.dataset.appearance;
@@ -745,11 +758,14 @@ function settingsSheet() {
         resetAll(); save(); sheet.close(); render();
       });
     },
-    onSave(form) {
-      const weight = parseNumber(form.elements.weight.value);
-      if (weight && weight >= 30 && weight <= 200) state.settings.weightKg = weight;
-    },
+    onSave: applyWeight,
   });
+}
+
+/** Stores the weight from the settings form, if it is a sensible number. */
+function applyWeight(form) {
+  const weight = parseNumber(form.elements.weight.value);
+  if (weight && weight >= 30 && weight <= 200) state.settings.weightKg = weight;
 }
 
 function accountGroup() {
