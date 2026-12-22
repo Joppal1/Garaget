@@ -5,11 +5,11 @@ import {
 import { CATEGORIES, FOAMS } from './data.js';
 import { km, kmNumber, km1, duration, dateText, weekdayTime, daysAgo, looseNumber, parseNumber } from './i18n/format.js';
 import {
-  wear, wearLevel, componentUsage, sortedByWear, bikeStats, compression, timeUntilReady, shoeStats, palette,
+  wear, wearLevel, componentUsage, sortedByWear, bikeStats, compression, timeUntilReady, shoeStats,
 } from './model.js';
 import { html } from './ui/html.js';
 import { showLogin } from './ui/login.js';
-import { isDark, applyTheme, onSystemThemeChange } from './ui/theme.js';
+import { applyTheme, onSystemThemeChange } from './ui/theme.js';
 import { runSheet, shoeSheet } from './ui/sheets/shoe.js';
 import { rideSheet, bikeSheet, componentSheet } from './ui/sheets/bike.js';
 import { componentName } from './ui/names.js';
@@ -18,19 +18,13 @@ import { $, $$, join, toDateInput } from './ui/dom.js';
 import { ICON } from './ui/icons.js';
 import { ui, reduceMotion, wide, setRenderer } from './ui/context.js';
 import { t, getLocale, setLocale, resolveLocale, languageNames } from './i18n/index.js';
+import { update, goTo, initPager } from './ui/pager.js';
+import { renderBackground } from './ui/background.js';
+import { items, selectedIndex, find } from './ui/selection.js';
 
 // MARK: - Appearance
 
 onSystemThemeChange(() => { applyTheme(); renderBackground(); });
-
-// MARK: - Mode and selection
-
-
-const items = () => state.mode === 'bikes'
-  ? state.bikes
-  : [...state.shoes.filter(s => !s.retired), ...state.shoes.filter(s => s.retired)];
-const selectedIndex = () => Math.max(0, items().findIndex(x => x.id === state.selected[state.mode]));
-const find = id => state.bikes.find(b => b.id === id) ?? state.shoes.find(s => s.id === id);
 
 // MARK: - Rendering
 
@@ -268,80 +262,6 @@ function shoePage(shoe) {
     </div>`;
 }
 
-// MARK: - Background and swiping
-
-function renderBackground() {
-  const dark = isDark();
-  const list = items();
-  const palettes = list.length ? list.map(x => palette(x, dark)) : [palette(null, dark)];
-  $('#background').innerHTML = html`${palettes.map(p => html`<div class="bg-layer" style="background-color:${p.base}">
-      <div class="glow g1" style="background:${p.g1}"></div>
-      <div class="glow g2" style="background:${p.g2}"></div>
-      <div class="glow g3" style="background:${p.g3}"></div></div>`)}`;
-  document.body.style.background = palettes[0].base;
-  update();
-}
-
-/** Runs every frame during a swipe: the pages stay still and fade, the background follows the finger. */
-function update() {
-  const pager = $('#pager');
-  const width = pager.clientWidth || 1;
-  const progress = pager.scrollLeft / width;
-  ui.progress = progress;
-
-  $$('.page', pager).forEach((page, i) => {
-    const p = i - progress;
-    const inner = page.firstElementChild;
-    inner.style.opacity = 1 - Math.min(Math.abs(p) * 1.4, 1);
-    inner.style.transform = Math.abs(p) < 0.999 ? `translateX(${-p * width}px)` : '';
-  });
-
-  const layers = $$('.bg-layer');
-  const f = Math.min(Math.max(progress, 0), layers.length - 1);
-  const lower = Math.floor(f), upper = Math.min(lower + 1, layers.length - 1), t = f - lower;
-  layers.forEach((layer, i) => {
-    const opacity = i === lower ? 1 : i === upper ? t : 0;
-    layer.style.opacity = opacity;
-    layer.style.visibility = opacity > 0.001 ? 'visible' : 'hidden';
-    layer.style.zIndex = i === upper ? 1 : 0;
-  });
-
-  // The tabs follow along
-  const index = Math.round(progress);
-  const tabs = $$('.tab');
-  tabs.forEach((tab, i) => tab.setAttribute('aria-selected', i === index ? 'true' : 'false'));
-  const active = tabs[index], indicator = $('.tab-indicator');
-  if (active && indicator) {
-    indicator.style.width = `${active.offsetWidth}px`;
-    indicator.style.height = `${active.offsetHeight}px`;
-    indicator.style.transform = `translateX(${active.offsetLeft}px)`;
-  }
-}
-
-let scrollFrame = 0, settleTimer = 0;
-$('#pager').addEventListener('scroll', () => {
-  cancelAnimationFrame(scrollFrame);
-  scrollFrame = requestAnimationFrame(update);
-  clearTimeout(settleTimer);
-  settleTimer = setTimeout(settle, 120);
-}, { passive: true });
-
-function settle() {
-  const list = items();
-  const index = Math.round(ui.progress);
-  const item = list[index];
-  if (item && state.selected[state.mode] !== item.id) {
-    state.selected[state.mode] = item.id;
-    save();
-    $$('.tab')[index]?.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', inline: 'center', block: 'nearest' });
-  }
-}
-
-function goTo(index) {
-  const pager = $('#pager');
-  pager.scrollTo({ left: index * pager.clientWidth, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
-}
-
 addEventListener('resize', () => {
   const pager = $('#pager');
   pager.scrollLeft = selectedIndex() * pager.clientWidth;
@@ -549,6 +469,7 @@ wide.addEventListener('change', () => render());
 // MARK: - Start
 
 setRenderer(render);
+initPager();
 
 // Sync status is shown as a small ring around the gear.
 onSyncChange(renderAccountStatus);
