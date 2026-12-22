@@ -1,32 +1,7 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-
-/** A minimal in-memory localStorage. `failWrites` makes setItem throw, like a full disk quota. */
-function createStorage(initial = {}) {
-  const data = new Map(Object.entries(initial));
-  const storage = {
-    failWrites: false,
-    get length() {
-      return data.size;
-    },
-    key: i => [...data.keys()][i] ?? null,
-    getItem: k => (data.has(k) ? data.get(k) : null),
-    setItem(k, v) {
-      if (storage.failWrites) throw new Error('QuotaExceededError');
-      data.set(k, String(v));
-    },
-    removeItem: k => void data.delete(k),
-    keys: () => [...data.keys()],
-  };
-  return storage;
-}
+import { beforeEach, describe, expect, it } from 'vitest';
+import { createStorage, loadStore } from './helpers/storage.js';
 
 const garage = name => JSON.stringify({ version: 1, mode: 'bikes', bikes: [{ id: 'b1', name }], shoes: [] });
-
-async function loadStore(storage) {
-  vi.resetModules();
-  globalThis.localStorage = storage;
-  return import('../js/store.js');
-}
 
 describe('storage key migration', () => {
   beforeEach(() => {
