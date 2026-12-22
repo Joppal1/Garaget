@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 async function loadCloud() {
   vi.resetModules();
-  return import('../src/cloud.js');
+  return import('../src/api/supabase.js');
 }
 
 describe('Supabase configuration', () => {

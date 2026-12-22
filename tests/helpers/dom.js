@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { vi } from 'vitest';
+import { createFakeBackend } from './fakeBackend.js';
 
 const indexHtml = readFileSync(resolve(process.cwd(), 'index.html'), 'utf8')
   .replace(/<script[\s\S]*?<\/script>/g, '')
@@ -48,7 +49,8 @@ export function removeListeners() {
 
 /**
  * Boots the app. `wide` selects the two-column layout. `cloud` replaces the Supabase module with a
- * fake: pass an object of overrides (it enables the account UI). Without it the app runs local-only.
+ * fake (tests/helpers/fakeBackend.js): pass an object of overrides, even an empty one, to enable the
+ * account UI. Without it the app runs local-only.
  * `locale` is the browser language the app detects. It defaults to Swedish because the snapshots were
  * recorded in Swedish; tests of other languages pass their own. `storage` pre-fills localStorage.
  */
@@ -58,21 +60,8 @@ export async function bootApp({ wide = false, cloud = null, locale = 'sv', stora
   globalThis.confirm = () => true;
   globalThis.alert = () => {};
   vi.resetModules();
-  vi.doUnmock('../../src/cloud.js');
-  if (cloud) {
-    vi.doMock('../../src/cloud.js', () => ({
-      enabled: true,
-      currentUser: async () => null,
-      sendLoginLink: async () => {},
-      verifyCode: async () => ({ id: 'u1', email: 'me@example.com' }),
-      signOut: async () => {},
-      loadGarage: async () => null,
-      saveGarage: async () => {},
-      uploadImage: async () => 'https://example.supabase.co/storage/v1/object/public/images/u1/x.webp',
-      removeImage: async () => {},
-      ...cloud,
-    }));
-  }
+  vi.doUnmock('../../src/api/index.js');
+  if (cloud) vi.doMock('../../src/api/index.js', () => ({ backend: createFakeBackend(cloud) }));
   localStorage.clear();
   for (const [key, value] of Object.entries(storage)) localStorage.setItem(key, value);
   document.documentElement.innerHTML = indexHtml;

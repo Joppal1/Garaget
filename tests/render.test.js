@@ -99,7 +99,7 @@ describe('render safety', () => {
 
   it('renders hostile names as text, never as markup', async () => {
     const evil = '<img src=x onerror="window.__pwned=1">';
-    const { state } = await import('../src/store.js');
+    const { state } = await import('../src/core/index.js');
     state.bikes[0].name = evil;
     state.bikes[0].brand = evil;
     state.bikes[0].rides.push({ id: 'r1', date: '2025-06-01T08:00:00.000Z', km: 5, title: evil, source: evil, externalId: null });
@@ -121,7 +121,7 @@ describe('render with history and edge cases', () => {
     vi.setSystemTime(new Date(2025, 5, 10, 15, 0, 0));
     vi.spyOn(Math, 'random').mockImplementation(seededRandom(7));
     await boot({ wide: false });
-    const { state } = await import('../src/store.js');
+    const { state } = await import('../src/core/index.js');
     const { newBike, newShoe } = await import('../src/data.js');
 
     const bike = state.bikes[0];

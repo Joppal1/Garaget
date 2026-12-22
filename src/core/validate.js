@@ -2,7 +2,7 @@
 // or localStorage. Everything is rebuilt field by field, so that unknown fields disappear and every
 // value has the right type before it reaches the page.
 import { uid, CATEGORIES, BIKE_TYPES, FOAMS, BACKGROUNDS } from '../data.js';
-import { SUPABASE_URL } from '../config.js';
+import { SUPABASE_URL } from '../api/config.js';
 import en from '../i18n/en.js';
 import { availableLocales } from '../i18n/index.js';
 

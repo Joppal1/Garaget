@@ -104,7 +104,7 @@ describe('English', () => {
 
   it('shows the translated name for a component stored with a Swedish name, and keeps custom names', async () => {
     await bootApp({ locale: 'en' });
-    const { state } = await import('../src/store.js');
+    const { state } = await import('../src/core/index.js');
     state.bikes[0].components[0].name = 'Kedja';
     state.bikes[0].components[1].name = 'My special part';
     click($('#settings-button'));

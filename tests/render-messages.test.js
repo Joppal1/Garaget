@@ -165,10 +165,10 @@ describe('account status', () => {
     await vi.advanceTimersByTimeAsync(0);
     const seen = { saved: { title: $('.avatar').title, status: $('.account-status').textContent } };
 
-    const { cloudEnabled } = await import('../src/store.js');
-    expect(cloudEnabled).toBe(true);
-    const cloud = await import('../src/cloud.js');
-    cloud.saveGarage = async () => {
+    const { cloudEnabled } = await import('../src/core/index.js');
+    expect(cloudEnabled()).toBe(true);
+    const { backend } = await import('../src/api/index.js');
+    backend.saveGarage = async () => {
       throw new Error('offline');
     };
     click($('#settings-button'));

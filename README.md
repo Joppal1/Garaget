@@ -31,12 +31,19 @@ Then open the address Vite prints (usually <http://localhost:5173>).
 | `src/model.js` | Wear, rides, foam recovery, background palettes | `Bike.swift`, `FoamRecovery.swift` |
 | `src/i18n/format.js` | Numbers, dates, distances and durations in the chosen language | – |
 | `src/core/validate.js` | Cleans all data from outside (import, account, localStorage) before the app uses it | – |
-| `src/store.js` | Saves everything in `localStorage` and syncs to the account | SwiftData |
-| `src/cloud.js` | Sign-in, database and image storage through Supabase | – |
-| `src/config.js` | Reads the Supabase URL and public key from environment variables | – |
-| `.env.example` | Template for the local `.env.local` file | – |
+| `src/core/state.js` | The garage the app is showing (one state object) | SwiftData |
+| `src/core/storage.js` | `localStorage` keys, reading and writing, key migration | SwiftData |
+| `src/core/account.js` | Saving, syncing to the account, sign-in state, pictures | – |
+| `src/core/transfer.js` | Sample data, export to and import from a file | – |
+| `src/core/index.js` | The data layer's public surface, which the views import | – |
+| `src/api/index.js` | The backend interface (sign-in, saved garage, pictures) | – |
+| `src/api/*.js` | Its Supabase implementation, one file per concern, plus `config.js` for the settings | – |
 | `src/app.js` | Draws the pages, the swiping and the forms | The views |
 | `public/img/` | Images without background | `Resources/` |
+
+The views talk to `src/core`, and `src/core` talks to the backend only through the interface in
+`src/api/index.js`. Tests replace it with an in-memory fake (`tests/helpers/fakeBackend.js`, or
+`setBackend` from `src/core`), so nothing in the test suite touches the network.
 
 See `REFACTOR-PLAN.md` for where the code structure is heading.
 

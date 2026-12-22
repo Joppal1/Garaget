@@ -130,7 +130,7 @@ describe('number and date formats follow the language', () => {
 
   async function bootWithData(locale) {
     await bootApp({ locale });
-    const { state } = await import('../src/store.js');
+    const { state } = await import('../src/core/index.js');
     state.bikes[0].rides.push({ id: 'r1', date: new Date(2025, 5, 8, 8).toISOString(), km: 1234.5, title: null, source: null, externalId: null });
     state.shoes[0].sizeEU = 43.5;
     refresh();
@@ -194,7 +194,7 @@ describe('number and date formats follow the language', () => {
   it('keeps a body weight with decimals in both formats', async () => {
     for (const [locale, shown] of [['en', '82.5'], ['de', '82,5']]) {
       await bootApp({ locale });
-      const { state } = await import('../src/store.js');
+      const { state } = await import('../src/core/index.js');
       state.settings.weightKg = 82.5;
       click($('#settings-button'));
       expect($('#sheet form').elements.weight.value).toBe(shown);

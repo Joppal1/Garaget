@@ -3,7 +3,7 @@ import {
   state, save, insertSamples, exportJSON, importJSON, resetAll,
   account, cloudEnabled, skippedLogin, skipLogin, sendLoginLink, verifyCode, currentUser, useAccount, logOut,
   refreshFromAccount, flush, storeImage, forgetImage, onSyncChange,
-} from './store.js';
+} from './core/index.js';
 import { CATEGORIES, BIKE_TYPES, FOAMS, BACKGROUNDS, newBike, newShoe, standardComponents, uid } from './data.js';
 import { km, kmNumber, km1, duration, dateText, weekdayTime, daysAgo, decimalText, looseNumber, parseNumber } from './i18n/format.js';
 import {
@@ -768,7 +768,7 @@ function applyWeight(form) {
 }
 
 function accountGroup() {
-  if (!cloudEnabled) return '';
+  if (!cloudEnabled()) return '';
   if (account.user) {
     return group(t('settings.account'), [
       html`<div class="readonly wide"><span class="input-label">${t('common.signedInAs')}</span><span class="email">${account.user.email}</span></div>`,
@@ -784,8 +784,8 @@ function accountGroup() {
 /** Shows who is signed in at the top left, with a dot for sync status. */
 function renderAccount() {
   const box = $('#account');
-  box.hidden = !cloudEnabled;
-  if (!cloudEnabled) return;
+  box.hidden = !cloudEnabled();
+  if (!cloudEnabled()) return;
   if (!account.user) {
     box.innerHTML = html`<button class="login-pill" data-account-login aria-label="${t('common.signIn')}">${ICON.person}<span>${t('common.signIn')}</span></button>`;
     $('[data-account-login]', box).addEventListener('click', showLogin);
@@ -966,7 +966,7 @@ document.addEventListener('visibilitychange', async () => {
 });
 
 applyTheme();
-if (!cloudEnabled) {
+if (!cloudEnabled()) {
   render();
 } else {
   try {
