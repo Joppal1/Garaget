@@ -1,11 +1,11 @@
-/* Samma lugna stil som appen. Allt färgval går via variablerna nedan, som Theme.swift. */
+/* The same calm style as the app. All colour choices go through the variables below, like Theme.swift. */
 
 :root {
   --bg: rgb(22 18 18);
   --sand: rgb(245 232 222);
   --mist: rgb(245 232 222 / 0.68);
   --faint: rgb(245 232 222 / 0.5);
-  --o: 255 255 255;           /* overlay: vit i mörkt läge */
+  --o: 255 255 255;           /* overlay: white in dark mode */
   --o-scale: 1;
   --rose: rgb(240 161 145);
   --sage: rgb(107 204 173);
@@ -20,7 +20,7 @@
   color-scheme: dark;
 }
 
-/* Ljust läge: äggvit bakgrund, mörk text. Övriga färger är desamma. */
+/* Light mode: eggshell background, dark text. The other colours are the same. */
 :root[data-theme="light"] {
   --bg: rgb(243 238 227);
   --sand: rgb(43 36 31);
@@ -49,7 +49,7 @@ body { display: flex; flex-direction: column; height: 100dvh; }
 
 button { font: inherit; color: inherit; }
 
-/* MARK: Bakgrund */
+/* MARK: Background */
 
 #background { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
 .bg-layer { position: absolute; inset: 0; transition: background-color 1.2s ease; }
@@ -68,7 +68,7 @@ button { font: inherit; color: inherit; }
   to { transform: translate(var(--x1), var(--y1)); }
 }
 
-/* MARK: Toppfält */
+/* MARK: Top bar */
 
 .topbar {
   position: relative; z-index: 5;
@@ -89,7 +89,7 @@ button { font: inherit; color: inherit; }
 .icon-button:hover { background: rgb(var(--o) / 0.06); }
 .icon-button svg { width: 22px; height: 22px; }
 
-/* MARK: Flikar */
+/* MARK: Tabs */
 
 .tabs {
   position: relative; z-index: 2;
@@ -108,7 +108,7 @@ button { font: inherit; color: inherit; }
   transition: transform 0.35s cubic-bezier(.3,.7,.2,1), width 0.35s cubic-bezier(.3,.7,.2,1);
 }
 
-/* MARK: Sidor (svep mellan cyklarna, sidorna tonar i stället för att glida) */
+/* MARK: Pages (swipe between the bikes, the pages fade instead of sliding) */
 
 .pager {
   position: relative; z-index: 1;
@@ -122,7 +122,7 @@ button { font: inherit; color: inherit; }
 .page-content { max-width: var(--page-width); margin: 0 auto; padding-bottom: calc(40px + env(safe-area-inset-bottom));
   display: flex; flex-direction: column; gap: 26px; }
 
-/* MARK: Bild */
+/* MARK: Image */
 
 .hero { position: relative; overflow: hidden; transition: height 0.7s cubic-bezier(.3,.7,.2,1); }
 .hero img {
@@ -144,14 +144,14 @@ button { font: inherit; color: inherit; }
   border-radius: 50%; background: rgb(0 0 0 / 0.45); filter: blur(16px); }
 .flipped { scale: -1 1; }
 
-/* MARK: Rubrik */
+/* MARK: Heading */
 
 .header { padding: 0 24px; display: flex; flex-direction: column; gap: 6px; }
 .eyebrow { font-size: 13px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--mist); margin: 0; }
 .name { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 46px; line-height: 1.05; }
 .subtitle { margin: 0; color: var(--mist); }
 
-/* MARK: Kort och statistik */
+/* MARK: Cards and statistics */
 
 .card {
   margin: 0 20px; padding: 18px; border-radius: 26px;
@@ -196,7 +196,7 @@ button { font: inherit; color: inherit; }
 .level { font-size: 13px; font-weight: 600; }
 .small { font-size: 12px; color: var(--faint); line-height: 1.5; margin: 0; }
 
-/* Återhämtning */
+/* Recovery */
 .recovery { display: flex; gap: 16px; align-items: center; }
 .ring { flex: none; width: 64px; height: 64px; position: relative; }
 .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
@@ -206,7 +206,7 @@ button { font: inherit; color: inherit; }
 .ring span { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--serif); font-size: 20px; }
 .recovery-title { font-family: var(--serif); font-size: 26px; line-height: 1.15; margin: 4px 0 2px; }
 
-/* Tomt läge */
+/* Empty state */
 .empty { text-align: center; padding: 80px 32px 0; display: flex; flex-direction: column; align-items: center; gap: 16px; max-width: 460px; margin: 0 auto; }
 .empty h2 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 44px; }
 .empty p { margin: 0; color: var(--mist); line-height: 1.6; }
@@ -218,8 +218,8 @@ button { font: inherit; color: inherit; }
 @keyframes breathe { from { transform: scale(1); opacity: 0.6; } to { transform: scale(1.7); opacity: 0; } }
 .link-button { border: 0; background: none; color: var(--mist); cursor: pointer; padding: 10px; font-size: 15px; }
 
-/* MARK: Formulär (ark)
-   Egen, lugn webbstil: etikett ovanför fältet, tydliga rutor och knappar längst ner. */
+/* MARK: Forms (sheets)
+   Its own calm web style: label above the field, clear boxes and buttons at the bottom. */
 
 .sheet {
   width: min(560px, 100%); max-height: 92dvh; margin: auto auto 0; padding: 0; border: 0;
@@ -260,7 +260,7 @@ button { font: inherit; color: inherit; }
 .form-list { display: flex; flex-direction: column; }
 .hint { margin: 10px 2px 0; font-size: 13px; line-height: 1.5; color: var(--faint); }
 
-/* Fält */
+/* Fields */
 .input { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
 .input-label { font-size: 13px; font-weight: 500; color: var(--mist); }
 .input-box {
@@ -284,7 +284,7 @@ button { font: inherit; color: inherit; }
 .input-box input[type="date"], .input-box input[type="datetime-local"] { color-scheme: inherit; }
 .unit { flex: none; font-size: 14px; color: var(--faint); }
 
-/* Knappar */
+/* Buttons */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   min-height: 46px; padding: 0 20px; border-radius: 999px; cursor: pointer;
@@ -303,7 +303,7 @@ button { font: inherit; color: inherit; }
 .btn.danger:hover { background: rgb(219 128 115 / 0.1); }
 .btn.small { min-height: 36px; padding: 0 14px; font-size: 13px; }
 
-/* Reglage */
+/* Switches */
 .toggle { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; font-size: 15px; }
 .toggle input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .switch { flex: none; position: relative; width: 44px; height: 26px; border-radius: 999px;
@@ -314,7 +314,7 @@ button { font: inherit; color: inherit; }
 .toggle input:checked + .switch::after { transform: translateX(18px); background: #fff; }
 .toggle input:focus-visible + .switch { outline: 2px solid var(--rose); outline-offset: 2px; }
 
-/* Bildväljare */
+/* Image picker */
 .file-picker { display: flex; align-items: center; gap: 14px; }
 .file-thumb { flex: none; width: 76px; height: 52px; border-radius: 12px; object-fit: contain;
   background: rgb(var(--o) / 0.05); border: 1px solid rgb(var(--o) / 0.10); }
@@ -325,14 +325,14 @@ button { font: inherit; color: inherit; }
 .btn:has(input:focus-visible) { outline: 2px solid var(--rose); outline-offset: 2px; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); border: 0; }
 
-/* Val i rad (utseende) */
+/* Choices in a row (appearance) */
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { min-height: 42px; padding: 0 18px; border-radius: 999px; cursor: pointer; font: inherit; font-size: 15px;
   color: var(--sand); background: rgb(var(--o) / 0.06); border: 1px solid rgb(var(--o) / 0.10); transition: background 0.2s; }
 .chip:hover { background: rgb(var(--o) / 0.11); }
 .chip[aria-pressed="true"] { background: var(--sand); color: var(--bg); border-color: transparent; font-weight: 600; }
 
-/* Listor och läsfält */
+/* Lists and read-only fields */
 .list-item { display: flex; align-items: center; justify-content: space-between; gap: 12px;
   padding: 10px 0; border-bottom: 1px solid var(--card-stroke); font-size: 15px; }
 .list-item:last-child { border-bottom: 0; }
@@ -348,12 +348,12 @@ button { font: inherit; color: inherit; }
   .hero, .hero img, .tab-indicator, .wear-bar > div { transition: none; }
 }
 
-/* Längre etikett ("Komponenter") får lite mer plats. */
+/* A longer label ("Components") gets a bit more room. */
 .actions .pill.wide { flex-grow: 1.4; }
 
-/* MARK: Kolumner
-   Mobil: kolumnerna "försvinner" (display: contents) och delarna läggs i appens ordning.
-   Bred skärm: bild och komponenter till vänster, namn, siffror och knappar till höger. */
+/* MARK: Columns
+   Mobile: the columns "disappear" (display: contents) and the parts are laid out in the app's order.
+   Wide screen: image and components on the left, name, figures and buttons on the right. */
 
 .col-main, .col-side { display: contents; }
 .comps { display: flex; flex-direction: column; gap: 26px; }
@@ -375,7 +375,7 @@ button { font: inherit; color: inherit; }
     gap: 56px; align-items: start; padding: 8px 40px 60px;
   }
   .col-main, .col-side { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
-  /* Högerkolumnen står kvar medan komponentlistan scrollar. */
+  /* The right column stays put while the component list scrolls. */
   .col-side { position: sticky; top: 0; padding-top: 24px; }
 
   .card, .stats, .actions { margin: 0; padding-left: 0; padding-right: 0; }
@@ -384,17 +384,17 @@ button { font: inherit; color: inherit; }
   .name { font-size: 64px; }
   .shoe-hero { height: 420px; margin: 20px 0 0; }
 
-  /* Komponenterna i två spalter under cykeln */
+  /* The components in two columns below the bike */
   .comps .list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
   .comps .list-row:nth-last-child(2):nth-child(odd) { border-bottom: 0; }
 
-  /* Större, mjukare ljusfläckar på stor skärm */
+  /* Larger, softer light spots on a large screen */
   .glow.g1 { width: 760px; height: 760px; margin: -380px; --x0: -380px; --y0: -260px; --x1: -200px; --y1: -360px; }
   .glow.g2 { width: 640px; height: 640px; margin: -320px; --x0: 360px; --y0: 260px; --x1: 200px; --y1: 140px; }
   .glow.g3 { width: 520px; height: 520px; margin: -260px; --x0: -100px; --y0: 380px; --x1: 40px; --y1: 440px; }
 }
 
-/* MARK: Inloggning */
+/* MARK: Sign-in */
 
 .login {
   position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: 24px;
@@ -417,7 +417,7 @@ button { font: inherit; color: inherit; }
 .login-button:disabled { opacity: 0.6; cursor: default; }
 .login-status { margin: 0; min-height: 1.4em; font-size: 14px; color: var(--peach); }
 
-/* Synkstatus runt kugghjulet */
+/* Sync status around the gear */
 #settings-button { position: relative; }
 #settings-button.syncing::after, #settings-button.sync-error::after {
   content: ""; position: absolute; top: 9px; right: 9px; width: 7px; height: 7px; border-radius: 50%;
@@ -427,7 +427,7 @@ button { font: inherit; color: inherit; }
 @keyframes pulse { from { opacity: 0.3; } }
 @media (prefers-reduced-motion: reduce) { .login, #settings-button.syncing::after { animation: none; } }
 
-/* MARK: Konto i toppfältet */
+/* MARK: Account in the top bar */
 
 .topbar-side:first-child { align-items: center; gap: 6px; }
 .account { position: relative; }
@@ -439,7 +439,7 @@ button { font: inherit; color: inherit; }
 }
 .login-pill:hover { background: rgb(var(--o) / 0.14); }
 .login-pill svg { width: 18px; height: 18px; }
-/* Smal skärm: bara ikonen, så att rubriken får plats. */
+/* Narrow screen: only the icon, so the title has room. */
 @media (max-width: 480px) {
   .login-pill { width: 36px; padding: 0; justify-content: center; }
   .login-pill span { display: none; }
