@@ -6,8 +6,9 @@ import { sampleBikes, sampleShoes, uid, CATEGORIES, BIKE_TYPES, FOAMS, BACKGROUN
 import { SUPABASE_URL } from './config.js';
 import * as cloud from './cloud.js';
 
-const LOCAL_KEY = 'cykelgarage.v1';
-const SKIP_LOGIN_KEY = 'cykelgarage.utanKonto';
+const LOCAL_KEY = 'garage.v1';
+const SKIP_LOGIN_KEY = 'garage.skippedLogin';
+const USER_KEY_PREFIX = 'garage.user.';
 
 const empty = () => ({
   version: 1,
@@ -20,7 +21,7 @@ const empty = () => ({
 
 /** Signed-in user ({ id, email }) or null. */
 export const account = { user: null, syncing: false, error: null };
-const cacheKey = () => (account.user ? `cykelgarage.user.${account.user.id}` : LOCAL_KEY);
+const cacheKey = () => (account.user ? `${USER_KEY_PREFIX}${account.user.id}` : LOCAL_KEY);
 
 function readLocal(key) {
   try {
@@ -124,7 +125,36 @@ function normalize(data) {
   };
 }
 
+// MARK: - Storage key migration
+
+// Earlier versions used Swedish key names. Copy each old entry to its new key, and only remove the
+// old one after the new one reads back identically, so a failed write never loses saved data.
+const LEGACY_KEYS = { 'cykelgarage.v1': LOCAL_KEY, 'cykelgarage.utanKonto': SKIP_LOGIN_KEY };
+const LEGACY_USER_KEY_PREFIX = 'cykelgarage.user.';
+
+function migrateKey(oldKey, newKey) {
+  const value = localStorage.getItem(oldKey);
+  if (value === null) return;
+  if (localStorage.getItem(newKey) === null) localStorage.setItem(newKey, value);
+  if (localStorage.getItem(newKey) === value) localStorage.removeItem(oldKey);
+}
+
+function migrateStorageKeys() {
+  try {
+    const userKeys = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key?.startsWith(LEGACY_USER_KEY_PREFIX)) userKeys.push(key);
+    }
+    for (const key of userKeys) migrateKey(key, USER_KEY_PREFIX + key.slice(LEGACY_USER_KEY_PREFIX.length));
+    for (const [oldKey, newKey] of Object.entries(LEGACY_KEYS)) migrateKey(oldKey, newKey);
+  } catch {
+    /* storage unavailable or full: keep using whatever is there */
+  }
+}
+
 // Must come after the validation above, since readLocal uses it when the module loads.
+migrateStorageKeys();
 export const state = readLocal(LOCAL_KEY) ?? { ...empty(), bikes: sampleBikes(), shoes: sampleShoes() };
 
 function replaceState(data) {

@@ -156,7 +156,7 @@ function bikePage(bike) {
         const list = sortedByWear(bike.components.filter(c => (CATEGORIES[c.category]?.place ?? 'frame') === place));
         return list.length ? `<div class="card"><p class="eyebrow">${title}</p><div class="list">${list.map(c => componentRow(bike, c)).join('')}</div></div>` : '';
       }).join('')
-    : `<div class="card"><p class="eyebrow">Mest slitet</p><div class="list">${
+    : `<div class="card"><p class="eyebrow">Mest ssslitet</p><div class="list">${
         sortedByWear(bike.components).slice(0, wide.matches ? 6 : 4).map(c => componentRow(bike, c)).join('')}</div></div>`;
 
   const rides = [...bike.rides].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
@@ -179,7 +179,7 @@ function bikePage(bike) {
         ${stat('hourglass', 'Byt snart', s.soon, s.soon ? 'var(--peach)' : 'var(--sand)')}
       </div>
       <div class="actions">
-        <button class="pill wide" data-action="toggle-whole" data-id="${esc(bike.id)}">${whole ? ICON.back + (wide.matches ? 'Mest slitet' : 'Tillbaka') : ICON.wrench + (wide.matches ? 'Alla komponenter' : 'Komponenter')}</button>
+        <button class="pill wide" data-action="toggle-whole" data-id="${esc(bike.id)}">${whole ? ICON.back + (wide.matches ? 'Mest ssslitet' : 'Tillbaka') : ICON.wrench + (wide.matches ? 'Alla komponenter' : 'Komponenter')}</button>
         <button class="pill" data-action="ride" data-id="${esc(bike.id)}">${ICON.plus}Logga km</button>
         <button class="pill" data-action="edit" data-id="${esc(bike.id)}">${ICON.list}Detaljer</button>
       </div>
