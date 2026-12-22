@@ -10,12 +10,12 @@ import {
   wear, wearLevel, componentUsage, sortedByWear, bikeStats, logRide, replaceComponent,
   compression, timeUntilReady, load, shoeStats, palette, readImage,
 } from './model.js';
+import { html, raw, attrs } from './ui/html.js';
 
 // MARK: - Helpers
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
-const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const join = (parts, sep = ' · ') => parts.filter(p => p !== null && p !== undefined && p !== '').join(sep);
 const pad = n => String(n).padStart(2, '0');
 const toDateInput = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -25,8 +25,9 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 /** Wide two-column layout, same breakpoint as in style.css. */
 const wide = matchMedia('(min-width: 1000px)');
 
-const svg = (body, extra = '') =>
-  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${body}</svg>`;
+// Icons are trusted markup written in this file, so they are marked as raw.
+const svg = body =>
+  raw(`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`);
 const ICON = {
   gear: svg('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
   plus: svg('<path d="M12 5v14M5 12h14"/>'),
@@ -84,17 +85,17 @@ function render() {
 
   // Tabs
   $('#tabs').innerHTML = list.length
-    ? `<span class="tab-indicator"></span>` + list.map((x, i) =>
-        `<button class="tab" role="tab" data-action="tab" data-index="${i}">${esc(x.name)}</button>`).join('')
+    ? html`<span class="tab-indicator"></span>${list.map((x, i) =>
+        html`<button class="tab" role="tab" data-action="tab" data-index="${i}">${x.name}</button>`)}`
     : '';
 
   // Pages (each page keeps its own scroll position)
   const pager = $('#pager');
   const scrolls = Object.fromEntries($$('.page', pager).map(p => [p.dataset.id, $('.page-inner', p).scrollTop]));
   pager.innerHTML = list.length
-    ? list.map(x => `<section class="page" data-id="${esc(x.id)}"><div class="page-inner"><div class="page-content">${
-        bikes ? bikePage(x) : shoePage(x)}</div></div></section>`).join('')
-    : `<section class="page"><div class="page-inner">${emptyState()}</div></section>`;
+    ? html`${list.map(x => html`<section class="page" data-id="${x.id}"><div class="page-inner"><div class="page-content">${
+        bikes ? bikePage(x) : shoePage(x)}</div></div></section>`)}`
+    : html`<section class="page"><div class="page-inner">${emptyState()}</div></section>`;
   $$('.page', pager).forEach(p => { const top = scrolls[p.dataset.id]; if (top) $('.page-inner', p).scrollTop = top; });
 
   pager.scrollLeft = selectedIndex() * pager.clientWidth;
@@ -106,7 +107,7 @@ function render() {
 
 function emptyState() {
   const bikes = state.mode === 'bikes';
-  return `<div class="empty">
+  return html`<div class="empty">
     <div class="breathing">${bikes ? ICON.bike : ICON.shoe}</div>
     <p class="eyebrow">${bikes ? 'Välkommen' : 'Löparskor'}</p>
     <h2>${bikes ? 'Ett tomt garage' : 'Inga skor än'}</h2>
@@ -119,25 +120,25 @@ function emptyState() {
 }
 
 function stat(icon, label, value, color = 'var(--sand)') {
-  return `<div class="stat"><div class="stat-icon" style="color:${color}">${ICON[icon]}</div>
-    <div style="min-width:0"><div class="stat-value">${esc(value)}</div><div class="stat-label">${esc(label)}</div></div></div>`;
+  return html`<div class="stat"><div class="stat-icon" style="color:${color}">${ICON[icon]}</div>
+    <div style="min-width:0"><div class="stat-value">${value}</div><div class="stat-label">${label}</div></div></div>`;
 }
 
 function wearBar(w) {
   const level = wearLevel(w);
   const pct = w == null ? 0 : Math.min(Math.max(w, 0), 1) * 100;
-  return `<div class="wear-bar"><div style="width:${pct}%;background:${level.color};opacity:${w == null ? 0 : 1}"></div></div>`;
+  return html`<div class="wear-bar"><div style="width:${pct}%;background:${level.color};opacity:${w == null ? 0 : 1}"></div></div>`;
 }
 
 function componentRow(bike, c) {
   const w = wear(c);
   const level = wearLevel(w);
   const sub = join([c.brand, c.model], ' ');
-  return `<button class="list-row" data-action="component" data-bike="${esc(bike.id)}" data-id="${esc(c.id)}">
-    <div class="row-head"><span class="row-title">${esc(c.name)}${sub ? ` <span style="color:var(--faint)">${esc(sub)}</span>` : ''}</span>
+  return html`<button class="list-row" data-action="component" data-bike="${bike.id}" data-id="${c.id}">
+    <div class="row-head"><span class="row-title">${c.name}${sub ? html` <span style="color:var(--faint)">${sub}</span>` : ''}</span>
       <span class="level" style="color:${level.color}">${level.label}</span></div>
     ${wearBar(w)}
-    <span class="row-sub">${esc(componentUsage(c))}</span>
+    <span class="row-sub">${componentUsage(c)}</span>
   </button>`;
 }
 
@@ -147,30 +148,30 @@ function bikePage(bike) {
   const s = bikeStats(bike);
   const whole = ui.whole.has(bike.id);
   const hero = bike.image
-    ? `<div class="hero ${whole ? 'whole' : 'partial'}" style="height:${whole ? 220 : 320}px">
-         <img src="${esc(bike.image)}" alt="${esc(join([bike.brand, bike.model], ' '))}" draggable="false"></div>`
-    : `<div class="hero-empty">${ICON.bike}</div>`;
+    ? html`<div class="hero ${whole ? 'whole' : 'partial'}" style="height:${whole ? 220 : 320}px">
+         <img src="${bike.image}" alt="${join([bike.brand, bike.model], ' ')}" draggable="false"></div>`
+    : html`<div class="hero-empty">${ICON.bike}</div>`;
 
   const comps = whole
     ? [['frame', 'Ram & drivlina'], ['wheels', 'Hjul']].map(([place, title]) => {
         const list = sortedByWear(bike.components.filter(c => (CATEGORIES[c.category]?.place ?? 'frame') === place));
-        return list.length ? `<div class="card"><p class="eyebrow">${title}</p><div class="list">${list.map(c => componentRow(bike, c)).join('')}</div></div>` : '';
-      }).join('')
-    : `<div class="card"><p class="eyebrow">Mest slitet</p><div class="list">${
-        sortedByWear(bike.components).slice(0, wide.matches ? 6 : 4).map(c => componentRow(bike, c)).join('')}</div></div>`;
+        return list.length ? html`<div class="card"><p class="eyebrow">${title}</p><div class="list">${list.map(c => componentRow(bike, c))}</div></div>` : '';
+      })
+    : html`<div class="card"><p class="eyebrow">Mest slitet</p><div class="list">${
+        sortedByWear(bike.components).slice(0, wide.matches ? 6 : 4).map(c => componentRow(bike, c))}</div></div>`;
 
   const rides = [...bike.rides].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
   // Two columns on wide screens: image and components on the left, name and figures on the right.
   // On mobile everything is one column in the same order as in the app (see .page-content in the CSS).
-  return `<div class="col-main">
+  return html`<div class="col-main">
       ${hero}
       <div class="comps">${comps}</div>
     </div>
     <div class="col-side">
       <div class="header">
-        <p class="eyebrow">${esc(join([bike.brand, BIKE_TYPES[bike.type]]))}</p>
-        <h2 class="name">${esc(bike.name)}</h2>
-        <p class="subtitle">${esc(join([bike.model, bike.year]))}</p>
+        <p class="eyebrow">${join([bike.brand, BIKE_TYPES[bike.type]])}</p>
+        <h2 class="name">${bike.name}</h2>
+        <p class="subtitle">${join([bike.model, bike.year])}</p>
       </div>
       <div class="stats">
         ${stat('gauge', 'Km totalt', kmNumber(s.totalKm))}
@@ -179,15 +180,17 @@ function bikePage(bike) {
         ${stat('hourglass', 'Byt snart', s.soon, s.soon ? 'var(--peach)' : 'var(--sand)')}
       </div>
       <div class="actions">
-        <button class="pill wide" data-action="toggle-whole" data-id="${esc(bike.id)}">${whole ? ICON.back + (wide.matches ? 'Mest slitet' : 'Tillbaka') : ICON.wrench + (wide.matches ? 'Alla komponenter' : 'Komponenter')}</button>
-        <button class="pill" data-action="ride" data-id="${esc(bike.id)}">${ICON.plus}Logga km</button>
-        <button class="pill" data-action="edit" data-id="${esc(bike.id)}">${ICON.list}Detaljer</button>
+        <button class="pill wide" data-action="toggle-whole" data-id="${bike.id}">${whole
+          ? html`${ICON.back}${wide.matches ? 'Mest slitet' : 'Tillbaka'}`
+          : html`${ICON.wrench}${wide.matches ? 'Alla komponenter' : 'Komponenter'}`}</button>
+        <button class="pill" data-action="ride" data-id="${bike.id}">${ICON.plus}Logga km</button>
+        <button class="pill" data-action="edit" data-id="${bike.id}">${ICON.list}Detaljer</button>
       </div>
-      ${rides.length ? `<div class="card rides"><p class="eyebrow">Senaste turer</p><div class="list">${rides.map(r => `
+      ${rides.length ? html`<div class="card rides"><p class="eyebrow">Senaste turer</p><div class="list">${rides.map(r => html`
         <div class="list-row" style="cursor:default"><div class="row-head">
-          <span><span class="row-title">${esc(r.title ?? dateText(r.date))}</span><br>
-          <span class="row-sub">${esc(join([r.title ? dateText(r.date) : null, r.source]))}</span></span>
-          <span style="font-family:var(--serif);font-size:18px">${km1(r.km)}</span></div></div>`).join('')}</div></div>` : ''}
+          <span><span class="row-title">${r.title ?? dateText(r.date)}</span><br>
+          <span class="row-sub">${join([r.title ? dateText(r.date) : null, r.source])}</span></span>
+          <span style="font-family:var(--serif);font-size:18px">${km1(r.km)}</span></div></div>`)}</div></div>` : ''}
     </div>`;
 }
 
@@ -231,14 +234,14 @@ function recoveryHTML(shoe, now = new Date()) {
   const ready = left <= 0;
   const color = ready ? 'var(--sage)' : recovered >= 0.6 ? 'var(--lime)' : recovered >= 0.3 ? 'var(--peach)' : 'var(--coral)';
   const circumference = 2 * Math.PI * 28;
-  return `<div class="recovery">
+  return html`<div class="recovery">
       <div class="ring"><svg viewBox="0 0 64 64" aria-hidden="true">
         <circle class="track" cx="32" cy="32" r="28"/>
         <circle class="value" cx="32" cy="32" r="28" stroke="${color}" stroke-dasharray="${circumference}" stroke-dashoffset="${circumference * (1 - recovered)}"/>
       </svg><span>${Math.round(recovered * 100)}</span></div>
       <div><p class="eyebrow">Återhämtning</p>
         <div class="recovery-title">${ready ? 'Redo att springa' : `Redo om ${duration(left)}`}</div>
-        ${ready ? '' : `<div class="row-sub" style="font-size:13px">Ungefär ${esc(weekdayTime(new Date(now.getTime() + left)))}</div>`}
+        ${ready ? '' : html`<div class="row-sub" style="font-size:13px">Ungefär ${weekdayTime(new Date(now.getTime() + left))}</div>`}
       </div>
     </div>
     <p class="small" style="margin-top:14px">Skummet är ${Math.round(Math.min(c, 1.5) * 100)} % hoptryckt jämfört med direkt efter ett 10 km-pass. Uppskattningen bygger på din vikt (${Math.round(state.settings.weightKg)} kg), skostorleken och skummets återhämtningstid (${Math.round(shoe.recoveryHours)} h).</p>`;
@@ -248,17 +251,17 @@ function shoePage(shoe) {
   const s = shoeStats(shoe);
   const level = wearLevel(s.wear);
   const runs = [...shoe.runs].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
-  return `<div class="col-main">
+  return html`<div class="col-main">
       ${shoe.image
-        ? `<div class="shoe-hero"><div class="shadow"></div><img src="${esc(shoe.image)}" alt="${esc(join([shoe.brand, shoe.model], ' '))}" class="${shoe.flipped ? 'flipped' : ''}" draggable="false"></div>`
-        : `<div class="hero-empty">${ICON.shoe}</div>`}
-      <div class="card recovery-card" data-recovery="${esc(shoe.id)}" style="padding:20px">${recoveryHTML(shoe)}</div>
+        ? html`<div class="shoe-hero"><div class="shadow"></div><img src="${shoe.image}" alt="${join([shoe.brand, shoe.model], ' ')}" class="${shoe.flipped ? 'flipped' : ''}" draggable="false"></div>`
+        : html`<div class="hero-empty">${ICON.shoe}</div>`}
+      <div class="card recovery-card" data-recovery="${shoe.id}" style="padding:20px">${recoveryHTML(shoe)}</div>
     </div>
     <div class="col-side">
       <div class="header">
-        <p class="eyebrow">${esc(join([shoe.brand, FOAMS[shoe.foam]?.name]))}</p>
-        <h2 class="name">${esc(shoe.name)}</h2>
-        <p class="subtitle">${esc(join([shoe.model, `EU ${String(shoe.sizeEU).replace('.', ',')}`]))}</p>
+        <p class="eyebrow">${join([shoe.brand, FOAMS[shoe.foam]?.name])}</p>
+        <h2 class="name">${shoe.name}</h2>
+        <p class="subtitle">${join([shoe.model, `EU ${String(shoe.sizeEU).replace('.', ',')}`])}</p>
       </div>
       <div class="stats">
         ${stat('run', 'Km totalt', kmNumber(s.totalKm))}
@@ -272,14 +275,14 @@ function shoePage(shoe) {
         <span class="row-sub">${kmNumber(s.totalKm)} av ${km(shoe.lifespanKm)}</span>
       </div>
       <div class="actions">
-        <button class="pill" data-action="run" data-id="${esc(shoe.id)}">${ICON.plus}Logga pass</button>
-        <button class="pill" data-action="edit" data-id="${esc(shoe.id)}">${ICON.list}Detaljer</button>
+        <button class="pill" data-action="run" data-id="${shoe.id}">${ICON.plus}Logga pass</button>
+        <button class="pill" data-action="edit" data-id="${shoe.id}">${ICON.list}Detaljer</button>
       </div>
-      ${runs.length ? `<div class="card rides"><p class="eyebrow">Senaste pass</p><div class="list">${runs.map(r => `
+      ${runs.length ? html`<div class="card rides"><p class="eyebrow">Senaste pass</p><div class="list">${runs.map(r => html`
         <div class="list-row" style="cursor:default"><div class="row-head">
-          <span><span class="row-title">${esc(r.title ?? dateText(r.date))}</span><br>
-          <span class="row-sub">${esc(join([r.title ? dateText(r.date) : null, r.minutes ? duration(r.minutes * 60000) : null, r.source]))}</span></span>
-          <span style="font-family:var(--serif);font-size:18px">${km1(r.km)}</span></div></div>`).join('')}</div></div>` : ''}
+          <span><span class="row-title">${r.title ?? dateText(r.date)}</span><br>
+          <span class="row-sub">${join([r.title ? dateText(r.date) : null, r.minutes ? duration(r.minutes * 60000) : null, r.source])}</span></span>
+          <span style="font-family:var(--serif);font-size:18px">${km1(r.km)}</span></div></div>`)}</div></div>` : ''}
     </div>`;
 }
 
@@ -289,10 +292,10 @@ function renderBackground() {
   const dark = isDark();
   const list = items();
   const palettes = list.length ? list.map(x => palette(x, dark)) : [palette(null, dark)];
-  $('#background').innerHTML = palettes.map(p => `<div class="bg-layer" style="background-color:${p.base}">
+  $('#background').innerHTML = html`${palettes.map(p => html`<div class="bg-layer" style="background-color:${p.base}">
       <div class="glow g1" style="background:${p.g1}"></div>
       <div class="glow g2" style="background:${p.g2}"></div>
-      <div class="glow g3" style="background:${p.g3}"></div></div>`).join('');
+      <div class="glow g3" style="background:${p.g3}"></div></div>`)}`;
   document.body.style.background = palettes[0].base;
   update();
 }
@@ -374,15 +377,15 @@ setInterval(() => {
 const sheet = $('#sheet');
 
 function openSheet({ title, body, saveLabel = 'Spara', onSave, onMount, cancelLabel = 'Avbryt', hideSave = false }) {
-  sheet.innerHTML = `<form class="sheet-inner" novalidate tabindex="-1">
+  sheet.innerHTML = html`<form class="sheet-inner" novalidate tabindex="-1">
     <header class="sheet-head">
-      <h2>${esc(title)}</h2>
+      <h2>${title}</h2>
       <button type="button" class="icon-button" data-close aria-label="Stäng">${ICON.close}</button>
     </header>
     <div class="sheet-body">${body}</div>
     <footer class="sheet-foot">
-      ${cancelLabel ? `<button type="button" class="btn ghost" data-close>${cancelLabel}</button>` : ''}
-      ${hideSave ? '' : `<button type="submit" class="btn primary">${saveLabel}</button>`}
+      ${cancelLabel ? html`<button type="button" class="btn ghost" data-close>${cancelLabel}</button>` : ''}
+      ${hideSave ? '' : html`<button type="submit" class="btn primary">${saveLabel}</button>`}
     </footer></form>`;
   const form = $('form', sheet);
   $$('[data-close]', sheet).forEach(b => b.addEventListener('click', () => sheet.close()));
@@ -391,7 +394,7 @@ function openSheet({ title, body, saveLabel = 'Spara', onSave, onMount, cancelLa
     const file = input.files[0];
     const picker = input.closest('.file-picker');
     $('.file-name', picker).textContent = file ? file.name : 'Ingen bild vald';
-    if (file) $('.file-thumb', picker).outerHTML = `<img class="file-thumb" src="${URL.createObjectURL(file)}" alt="">`;
+    if (file) $('.file-thumb', picker).outerHTML = html`<img class="file-thumb" src="${URL.createObjectURL(file)}" alt="">`;
   }));
   form.addEventListener('submit', async event => {
     event.preventDefault();
@@ -412,25 +415,26 @@ sheet.addEventListener('click', e => { if (e.target === sheet) sheet.close(); })
 
 /** A field with a label above it. wide = full width, unit = unit on the right inside the box. */
 const field = (label, input, { wide = false, unit = '' } = {}) =>
-  `<label class="input${wide ? ' wide' : ''}"><span class="input-label">${label}</span>
-    <span class="input-box">${input}${unit ? `<span class="unit">${unit}</span>` : ''}</span></label>`;
-const textInput = (name, value, placeholder = '') => `<input name="${name}" value="${esc(value)}" placeholder="${esc(placeholder)}" autocomplete="off">`;
-const numberInput = (name, value, placeholder = '0', cls = '') => `<input name="${name}" value="${esc(value)}" placeholder="${esc(placeholder)}" inputmode="decimal" autocomplete="off" class="${cls}">`;
-const select = (name, options, value) => `<select name="${name}">${Object.entries(options).map(([k, v]) =>
-  `<option value="${k}" ${k === value ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>`;
+  html`<label class="input${wide ? ' wide' : ''}"><span class="input-label">${label}</span>
+    <span class="input-box">${input}${unit ? html`<span class="unit">${unit}</span>` : ''}</span></label>`;
+const textInput = (name, value, placeholder = '') => html`<input name="${name}" value="${value}" placeholder="${placeholder}" autocomplete="off">`;
+const numberInput = (name, value, placeholder = '0', cls = '') => html`<input name="${name}" value="${value}" placeholder="${placeholder}" inputmode="decimal" autocomplete="off" class="${cls}">`;
+const select = (name, options, value) => html`<select name="${name}">${Object.entries(options).map(([k, v]) =>
+  html`<option value="${k}"${attrs({ selected: k === value })}>${v}</option>`)}</select>`;
 const toggle = (label, name, checked) =>
-  `<label class="toggle wide"><input type="checkbox" role="switch" name="${name}" ${checked ? 'checked' : ''}><span class="switch" aria-hidden="true"></span><span>${label}</span></label>`;
-const button = (label, attrs = '', kind = '') => `<button type="button" class="btn ${kind}" ${attrs}>${label}</button>`;
-const filePicker = current => `<div class="input wide"><span class="input-label">Bild</span>
+  html`<label class="toggle wide"><input type="checkbox" role="switch" name="${name}"${attrs({ checked })}><span class="switch" aria-hidden="true"></span><span>${label}</span></label>`;
+/** A button. `attributes` is an object of extra attributes, for example { 'data-delete': true }. */
+const button = (label, attributes = {}, kind = '') => html`<button type="button" class="btn ${kind}"${attrs(attributes)}>${label}</button>`;
+const filePicker = current => html`<div class="input wide"><span class="input-label">Bild</span>
     <div class="file-picker">
-      ${current ? `<img class="file-thumb" src="${esc(current)}" alt="">` : `<span class="file-thumb no-image">${ICON.image}</span>`}
+      ${current ? html`<img class="file-thumb" src="${current}" alt="">` : html`<span class="file-thumb no-image">${ICON.image}</span>`}
       <label class="btn">Välj bild<input type="file" name="image" accept="image/*" class="visually-hidden"></label>
       <span class="file-name">${current ? 'Nuvarande bild' : 'Ingen bild vald'}</span>
     </div></div>`;
 /** A section of the form. layout: 'form-grid' (fields in two columns), 'form-actions' (buttons) or 'form-list'. */
 const group = (title, rows, footer = '', layout = 'form-grid') =>
-  `<section class="form-section">${title ? `<h3 class="section-title">${title}</h3>` : ''}
-    <div class="${layout}">${rows.join('')}</div>${footer ? `<p class="hint">${footer}</p>` : ''}</section>`;
+  html`<section class="form-section">${title ? html`<h3 class="section-title">${title}</h3>` : ''}
+    <div class="${layout}">${rows}</div>${footer ? html`<p class="hint">${footer}</p>` : ''}</section>`;
 const bgOptions = Object.fromEntries(Object.entries(BACKGROUNDS).map(([k, v]) => [k, v.name]));
 
 async function applyImage(form, target) {
@@ -455,7 +459,7 @@ function rideSheet(bike) {
     title: 'Logga km',
     body: group('', [
       field('Distans', numberInput('km', '', '0', 'big'), { wide: true, unit: 'km' }),
-      field('Datum', `<input type="date" name="date" value="${toDateInput(new Date())}" max="${toDateInput(new Date())}">`),
+      field('Datum', html`<input type="date" name="date" value="${toDateInput(new Date())}" max="${toDateInput(new Date())}">`),
       field('Namn', textInput('title', '', 'Valfritt')),
     ], 'Kilometrarna läggs på alla komponenter som satt på cykeln den dagen.'),
     onSave(form) {
@@ -474,7 +478,7 @@ function bikeSheet(bike) {
   const b = bike ?? { name: '', brand: '', model: '', year: '', type: 'road', brakes: 'disc', background: 'automatic', startKm: 0 };
   openSheet({
     title: isNew ? 'Ny cykel' : b.name,
-    body: group('Cykel', [
+    body: [group('Cykel', [
       field('Namn', textInput('name', b.name, 't.ex. Inflite')),
       field('Märke', textInput('brand', b.brand)),
       field('Modell', textInput('model', b.model)),
@@ -482,11 +486,11 @@ function bikeSheet(bike) {
       field('Typ', select('type', BIKE_TYPES, b.type)),
       field('Bromsar', select('brakes', { disc: 'Skivbroms', rim: 'Fälgbroms' }, b.brakes)),
       field('Km innan appen', numberInput('startKm', b.startKm), { unit: 'km' }),
-    ]) + group('Bild', [
+    ]), group('Bild', [
       filePicker(b.image),
       field('Bakgrund', select('background', bgOptions, b.background), { wide: true }),
-    ], 'En PNG utan bakgrund blir finast. Färgen på sidan hämtas från bilden.')
-      + (isNew ? '' : group('', [button('Ta bort cykel', 'data-delete', 'danger')], '', 'form-actions')),
+    ], 'En PNG utan bakgrund blir finast. Färgen på sidan hämtas från bilden.'),
+      isNew ? '' : group('', [button('Ta bort cykel', { 'data-delete': true }, 'danger')], '', 'form-actions')],
     onMount(form) {
       $('[data-delete]', form)?.addEventListener('click', () => {
         if (!confirm(`Ta bort ${b.name}? Cykeln, dess komponenter och turer raderas.`)) return;
@@ -527,19 +531,19 @@ function adaptBrakes(bike, brakes) {
 function componentSheet(bike, c) {
   openSheet({
     title: c.name,
-    body: group('Komponent', [
+    body: [group('Komponent', [
       field('Märke', textInput('brand', c.brand)),
       field('Modell', textInput('model', c.model)),
-      field('Monterad', `<input type="date" name="installed" value="${toDateInput(new Date(c.installedAt))}">`),
+      field('Monterad', html`<input type="date" name="installed" value="${toDateInput(new Date(c.installedAt))}">`),
       field('Sedan byte', numberInput('km', Math.round(c.km)), { unit: 'km' }),
-    ]) + group('Livslängd', [
+    ]), group('Livslängd', [
       field('Distans', numberInput('lifespanKm', c.lifespanKm, '–'), { unit: 'km' }),
       field('Tid', numberInput('lifespanDays', c.lifespanDays, '–'), { unit: 'dagar' }),
-    ], 'Slitaget är det som tar slut först av kilometer och tid. Lämna tomt för att bara räkna det ena.')
-      + group('', [
-        button('Byt komponent idag', 'data-replace'),
-        button('Ta bort komponent', 'data-delete', 'danger'),
-      ], (c.history ?? []).length ? `Bytt ${c.history.length} gång${c.history.length > 1 ? 'er' : ''}, senast ${dateText(c.installedAt)}.` : '', 'form-actions'),
+    ], 'Slitaget är det som tar slut först av kilometer och tid. Lämna tomt för att bara räkna det ena.'),
+      group('', [
+        button('Byt komponent idag', { 'data-replace': true }),
+        button('Ta bort komponent', { 'data-delete': true }, 'danger'),
+      ], (c.history ?? []).length ? `Bytt ${c.history.length} gång${c.history.length > 1 ? 'er' : ''}, senast ${dateText(c.installedAt)}.` : '', 'form-actions')],
     onMount(form) {
       $('[data-replace]', form).addEventListener('click', () => {
         replaceComponent(c, { brand: form.elements.brand.value.trim(), model: form.elements.model.value.trim() });
@@ -572,8 +576,8 @@ function runSheet(shoe) {
     body: group('', [
       field('Distans', numberInput('km', '', '0', 'big'), { wide: true, unit: 'km' }),
       field('Tid', numberInput('minutes', '', 'Valfritt'), { unit: 'min' }),
-      field('Avslutat', `<input type="datetime-local" name="end" value="${toDateTimeInput(now)}" max="${toDateTimeInput(now)}">`),
-    ], '<span data-preview>Skummet börjar återhämta sig när passet är slut.</span>'),
+      field('Avslutat', html`<input type="datetime-local" name="end" value="${toDateTimeInput(now)}" max="${toDateTimeInput(now)}">`),
+    ], html`<span data-preview>Skummet börjar återhämta sig när passet är slut.</span>`),
     onMount(form) {
       const preview = () => {
         const distance = parseNumber(form.elements.km.value);
@@ -608,26 +612,26 @@ function shoeSheet(shoe) {
   const runs = [...s.runs].sort((a, b) => b.date.localeCompare(a.date));
   openSheet({
     title: isNew ? 'Ny sko' : s.name,
-    body: group('Sko', [
+    body: [group('Sko', [
       field('Namn', textInput('name', isNew ? '' : s.name, 't.ex. Tempoaren')),
       field('Märke', textInput('brand', s.brand)),
       field('Modell', textInput('model', s.model)),
       field('Storlek (EU)', numberInput('size', String(s.sizeEU).replace('.', ','), '42')),
-    ]) + group('Skum och återhämtning', [
+    ]), group('Skum och återhämtning', [
       field('Skum', select('foam', Object.fromEntries(Object.entries(FOAMS).map(([k, v]) => [k, v.name])), s.foam)),
       field('Återhämtning', numberInput('hours', s.recoveryHours), { unit: 'h' }),
       field('Livslängd', numberInput('lifespan', s.lifespanKm), { unit: 'km' }),
       field('Km innan appen', numberInput('startKm', s.startKm), { unit: 'km' }),
-    ], 'Tiden det tar för skummet att återhämta sig efter ett pass på 10 km för en löpare på 70 kg i storlek 42. Byte av skum fyller i nya förslag.')
-      + group('Bild', [
+    ], 'Tiden det tar för skummet att återhämta sig efter ett pass på 10 km för en löpare på 70 kg i storlek 42. Byte av skum fyller i nya förslag.'),
+      group('Bild', [
         filePicker(s.image),
         field('Bakgrund', select('background', bgOptions, s.background), { wide: true }),
         toggle('Spegelvänd bild', 'flipped', s.flipped),
         isNew ? '' : toggle('Pensionerad', 'retired', s.retired),
-      ])
-      + (runs.length ? group('Pass', runs.map(r => `<div class="list-item"><span>${esc(dateText(r.date))} · ${km1(r.km)}</span>
-          ${button('Ta bort', `data-delete-run="${esc(r.id)}"`, 'small danger')}</div>`), '', 'form-list') : '')
-      + (isNew ? '' : group('', [button('Ta bort sko', 'data-delete', 'danger')], '', 'form-actions')),
+      ]),
+      runs.length ? group('Pass', runs.map(r => html`<div class="list-item"><span>${dateText(r.date)} · ${km1(r.km)}</span>
+          ${button('Ta bort', { 'data-delete-run': r.id }, 'small danger')}</div>`), '', 'form-list') : '',
+      isNew ? '' : group('', [button('Ta bort sko', { 'data-delete': true }, 'danger')], '', 'form-actions')],
     onMount(form) {
       form.elements.foam.addEventListener('change', () => {
         const foam = FOAMS[form.elements.foam.value];
@@ -672,24 +676,26 @@ function settingsSheet() {
     title: 'Inställningar',
     cancelLabel: '',
     saveLabel: 'Klar',
-    body: group('Utseende', [`<div class="chips wide" role="group" aria-label="Utseende">
+    body: [
+      group('Utseende', [html`<div class="chips wide" role="group" aria-label="Utseende">
         ${[['system', 'Automatiskt'], ['light', 'Ljust'], ['dark', 'Mörkt']].map(([k, v]) =>
-          `<button type="button" class="chip" data-appearance="${k}" aria-pressed="${k === a}">${v}</button>`).join('')}</div>`],
-      'Automatiskt följer enhetens ljusa eller mörka läge.')
-      + group('Löpning', [field('Din vikt', numberInput('weight', state.settings.weightKg), { unit: 'kg' })],
-        'Vikten används för att räkna ut hur hårt skummet trycks ihop under ett pass.')
-      + group('Data', [
-        button('Lägg in exempelcyklarna', 'data-samples="bikes"'),
-        button('Lägg in exempelskorna', 'data-samples="shoes"'),
-        button('Exportera till fil', 'data-export'),
-        `<label class="btn">Importera från fil<input id="import-file" type="file" accept="application/json" class="visually-hidden"></label>`,
-        button('Radera allt', 'data-reset', 'danger'),
+          html`<button type="button" class="chip" data-appearance="${k}" aria-pressed="${String(k === a)}">${v}</button>`)}</div>`],
+      'Automatiskt följer enhetens ljusa eller mörka läge.'),
+      group('Löpning', [field('Din vikt', numberInput('weight', state.settings.weightKg), { unit: 'kg' })],
+        'Vikten används för att räkna ut hur hårt skummet trycks ihop under ett pass.'),
+      group('Data', [
+        button('Lägg in exempelcyklarna', { 'data-samples': 'bikes' }),
+        button('Lägg in exempelskorna', { 'data-samples': 'shoes' }),
+        button('Exportera till fil', { 'data-export': true }),
+        html`<label class="btn">Importera från fil<input id="import-file" type="file" accept="application/json" class="visually-hidden"></label>`,
+        button('Radera allt', { 'data-reset': true }, 'danger'),
       ], account.user
         ? 'Garaget sparas i ditt konto. Exportera om du vill ha en egen säkerhetskopia.'
-        : 'Allt sparas i den här webbläsaren. Exportera för att flytta datan till en annan dator eller som säkerhetskopia.', 'form-actions')
-      + accountGroup()
-      + group('Synk', [`<div class="readonly wide"><span>Strava och Garmin</span><span class="badge">Kommer</span></div>`],
+        : 'Allt sparas i den här webbläsaren. Exportera för att flytta datan till en annan dator eller som säkerhetskopia.', 'form-actions'),
+      accountGroup(),
+      group('Synk', [html`<div class="readonly wide"><span>Strava och Garmin</span><span class="badge">Kommer</span></div>`],
         'Synk från webben kräver en liten server som håller Stravas hemliga nyckel. Se README.'),
+    ],
     onMount(form) {
       $('[data-login]', form)?.addEventListener('click', () => { sheet.close(); showLogin(); });
       $('[data-logout]', form)?.addEventListener('click', async () => {
@@ -735,11 +741,11 @@ function accountGroup() {
   if (!cloudEnabled) return '';
   if (account.user) {
     return group('Konto', [
-      `<div class="readonly wide"><span class="input-label">Inloggad som</span><span class="email">${esc(account.user.email)}</span></div>`,
-      button('Logga ut', 'data-logout', 'danger'),
+      html`<div class="readonly wide"><span class="input-label">Inloggad som</span><span class="email">${account.user.email}</span></div>`,
+      button('Logga ut', { 'data-logout': true }, 'danger'),
     ], 'Garaget och bilderna sparas i ditt konto och följer med mellan mobil och dator.', 'form-actions');
   }
-  return group('Konto', [button('Logga in', 'data-login')],
+  return group('Konto', [button('Logga in', { 'data-login': true })],
     'Logga in för att spara garaget i ett konto. Det som finns här flyttas med första gången.', 'form-actions');
 }
 
@@ -751,19 +757,19 @@ function renderAccount() {
   box.hidden = !cloudEnabled;
   if (!cloudEnabled) return;
   if (!account.user) {
-    box.innerHTML = `<button class="login-pill" data-account-login aria-label="Logga in">${ICON.person}<span>Logga in</span></button>`;
+    box.innerHTML = html`<button class="login-pill" data-account-login aria-label="Logga in">${ICON.person}<span>Logga in</span></button>`;
     $('[data-account-login]', box).addEventListener('click', showLogin);
     return;
   }
   const email = account.user.email ?? '';
-  box.innerHTML = `
+  box.innerHTML = html`
     <button class="avatar" aria-haspopup="true" aria-expanded="false" aria-controls="account-menu">
-      <span aria-hidden="true">${esc((email[0] ?? '?').toUpperCase())}</span><span class="status-dot" aria-hidden="true"></span>
-      <span class="visually-hidden">Konto, inloggad som ${esc(email)}</span>
+      <span aria-hidden="true">${(email[0] ?? '?').toUpperCase()}</span><span class="status-dot" aria-hidden="true"></span>
+      <span class="visually-hidden">Konto, inloggad som ${email}</span>
     </button>
     <div class="account-menu" id="account-menu" hidden>
       <p class="eyebrow">Inloggad som</p>
-      <p class="account-email">${esc(email)}</p>
+      <p class="account-email">${email}</p>
       <p class="account-status" role="status"></p>
       <div class="account-actions">
         <button class="btn small" data-menu-settings>Inställningar</button>
@@ -807,7 +813,7 @@ function showLogin() {
   view.id = 'login';
   view.className = 'login';
   view.setAttribute('aria-labelledby', 'login-title');
-  view.innerHTML = `<form class="login-card" novalidate>
+  view.innerHTML = html`<form class="login-card" novalidate>
       <div class="breathing">${ICON.bike}</div>
       <p class="eyebrow">Garage</p>
       <h2 id="login-title">Logga in</h2>
@@ -830,9 +836,9 @@ function showLogin() {
     button.disabled = true; button.textContent = 'Skickar …';
     try {
       await sendLoginLink(email);
-      form.innerHTML = `<div class="breathing">${ICON.check}</div>
+      form.innerHTML = html`<div class="breathing">${ICON.check}</div>
         <p class="eyebrow">Kolla mejlen</p><h2 id="login-title">Skriv in koden</h2>
-        <p class="login-text">Vi har skickat ett mejl till <strong>${esc(email)}</strong>. Skriv in koden från mejlet, eller tryck på länken i samma webbläsare.</p>
+        <p class="login-text">Vi har skickat ett mejl till <strong>${email}</strong>. Skriv in koden från mejlet, eller tryck på länken i samma webbläsare.</p>
         <label class="login-field"><span>Kod</span>
           <input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456"></label>
         <button class="pill primary login-button" type="submit">Logga in</button>
