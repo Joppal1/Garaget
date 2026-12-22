@@ -1379,3 +1379,510 @@ exports[`render snapshots on a wide screen > shoe pages and forms > shoe pages 1
 `;
 
 exports[`render snapshots on a wide screen > shoe pages and forms > shoe tabs 1`] = `"<nav class="tabs" id="tabs" aria-label="Flikar"><span class="tab-indicator" style="width: 0px; height: 0px; transform: translateX(0px);"></span><button class="tab" role="tab" data-action="tab" data-index="0" aria-selected="true">Superblast 3</button><button class="tab" role="tab" data-action="tab" data-index="1" aria-selected="false">Metaspeed Edge Tokyo</button><button class="tab" role="tab" data-action="tab" data-index="2" aria-selected="false">GT-4000 4</button></nav>"`;
+
+exports[`render with history and edge cases > bike pages with rides, history and a bike without a picture > pages 1`] = `
+"<section class="page" data-id="0f63hnws38g0"><div class="page-inner" style="opacity: 1; transform: translateX(0px);"><div class="page-content"><div class="col-main">
+      <div class="hero partial" style="height:320px">
+         <img src="data:image/png;base64,iVBORw0KGgo=" alt="Canyon Inflite CF SL 6" draggable="false"></div>
+      <div class="comps"><div class="card"><p class="eyebrow">Mest slitet</p><div class="list"><button class="list-row" data-action="component" data-bike="0f63hnws38g0" data-id="28aq2wno38g0">
+    <div class="row-head"><span class="row-title">Kedja <span style="color:var(--faint)">Shimano CN-HG701</span></span>
+      <span class="level" style="color:var(--sage)">Bra skick</span></div>
+    <div class="wear-bar"><div style="width:0%;background:var(--sage);opacity:1"></div></div>
+    <span class="row-sub">0 av 3&nbsp;000 km · 0 dagar</span>
+  </button><button class="list-row" data-action="component" data-bike="0f63hnws38g0" data-id="z62louxr38g0">
+    <div class="row-head"><span class="row-title">Klingor</span>
+      <span class="level" style="color:var(--sage)">Bra skick</span></div>
+    <div class="wear-bar"><div style="width:0%;background:var(--sage);opacity:1"></div></div>
+    <span class="row-sub">0 av 15&nbsp;000 km · 0 dagar</span>
+  </button><button class="list-row" data-action="component" data-bike="0f63hnws38g0" data-id="p5xvsqy938g0">
+    <div class="row-head"><span class="row-title">Bromsbelägg fram</span>
+      <span class="level" style="color:var(--sage)">Bra skick</span></div>
+    <div class="wear-bar"><div style="width:0%;background:var(--sage);opacity:1"></div></div>
+    <span class="row-sub">0 av 2&nbsp;000 km · 0 dagar</span>
+  </button><button class="list-row" data-action="component" data-bike="0f63hnws38g0" data-id="irsjtdqc38g0">
+    <div class="row-head"><span class="row-title">Bromsbelägg bak</span>
+      <span class="level" style="color:var(--sage)">Bra skick</span></div>
+    <div class="wear-bar"><div style="width:0%;background:var(--sage);opacity:1"></div></div>
+    <span class="row-sub">0 av 2&nbsp;000 km · 0 dagar</span>
+  </button></div></div></div>
+    </div>
+    <div class="col-side">
+      <div class="header">
+        <p class="eyebrow">Canyon · Cyclocross</p>
+        <h2 class="name">Inflite</h2>
+        <p class="subtitle">Inflite CF SL 6</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="stat-icon" style="color:var(--sand)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 17a8.5 8.5 0 1 1 15 0"></path><path d="m12 13 3.5-4"></path><circle cx="12" cy="13" r="1"></circle></svg></div>
+    <div style="min-width:0"><div class="stat-value">55</div><div class="stat-label">Km totalt</div></div></div>
+        <div class="stat"><div class="stat-icon" style="color:var(--sand)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="16" r="3.5"></circle><circle cx="18.5" cy="16" r="3.5"></circle><path d="M5.5 16 9 9h7l2.5 7M12 16 9 9M16 9l-1.5-3H13"></path></svg></div>
+    <div style="min-width:0"><div class="stat-value">2</div><div class="stat-label">Turer</div></div></div>
+        <div class="stat"><div class="stat-icon" style="color:var(--sand)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7.5v5.5M12 16.5v.01"></path></svg></div>
+    <div style="min-width:0"><div class="stat-value">0</div><div class="stat-label">Att byta</div></div></div>
+        <div class="stat"><div class="stat-icon" style="color:var(--sand)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3h11M6.5 21h11M7.5 3c0 4.5 4.5 5.5 4.5 9s-4.5 4.5-4.5 9M16.5 3c0 4.5-4.5 5.5-4.5 9s4.5 4.5 4.5 9"></path></svg></div>
+    <div style="min-width:0"><div class="stat-value">0</div><div class="stat-label">Byt snart</div></div></div>
+      </div>
+      <div class="actions">
+        <button class="pill wide" data-action="toggle-whole" data-id="0f63hnws38g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5l-6 6a1.4 1.4 0 0 0 2 2l6-6a4 4 0 0 0 5-5.4l-2.4 2.4-2.1-.5-.5-2.1z"></path></svg>Komponenter</button>
+        <button class="pill" data-action="ride" data-id="0f63hnws38g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Logga km</button>
+        <button class="pill" data-action="edit" data-id="0f63hnws38g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"></path></svg>Detaljer</button>
+      </div>
+      <div class="card rides"><p class="eyebrow">Senaste turer</p><div class="list">
+        <div class="list-row" style="cursor:default"><div class="row-head">
+          <span><span class="row-title">Sunday loop</span><br>
+          <span class="row-sub">8 juni 2025 · Strava</span></span>
+          <span style="font-family:var(--serif);font-size:18px">42,5 km</span></div></div>
+        <div class="list-row" style="cursor:default"><div class="row-head">
+          <span><span class="row-title">1 juni 2025</span><br>
+          <span class="row-sub"></span></span>
+          <span style="font-family:var(--serif);font-size:18px">12,0 km</span></div></div></div></div>
+    </div></div></div></section><section class="page" data-id="z7f1x9sn38g0"><div class="page-inner" style="opacity: 0;"><div class="page-content"><div class="col-main">
+      <div class="hero partial" style="height:320px">
+         <img src="img/speed-concept.webp" alt="Trek Speed Concept 7.0" draggable="false"></div>
+      <div class="comps"><div class="card"><p class="eyebrow">Mest slitet</p><div class="list"><button class="list-row" data-action="component" data-bike="z7f1x9sn38g0" data-id="8wsxdvjp38g0">
+    <div class="row-head"><span class="row-title">Kedja</span>
+      <span class="level" style="color:var(--sage)">Bra skick</span></div>
+    <div class="wear-bar"><div style="width:0%;background:var(--sage);opacity:1"></div></div>
+    <span class="row-sub">0 av 3&nbsp;000 km · 0 dagar</span>
+  </button><button class="list-row" data-action="component" data-bike="z7f1x9sn38g0" data-id="vllonii338g0">
+    <div class="row-head"><span class="row-title">Klingor</span>
+      <span class="level" style="color:var(--sage)">Bra skick</span></div>
+    <div class="wear-bar"><div style="width:0%;background:var(--sage);opacity:1"></div></div>
+    <span class="row-sub">0 av 15&nbsp;000 km · 0 dagar</span>
+  </button><button class="list-row" data-action="component" data-bike="z7f1x9sn38g0" data-id="6v9kt2rj38g0">
+    <div class="row-head"><span class="row-title">Bromsbelägg fram</span>
+      <span class="level" style="color:var(--sage)">Bra skick</span></div>
+    <div class="wear-bar"><div style="width:0%;background:var(--sage);opacity:1"></div></div>
+    <span class="row-sub">0 av 2&nbsp;000 km · 0 dagar</span>
+  </button><button class="list-row" data-action="component" data-bike="z7f1x9sn38g0" data-id="566h8sfl38g0">
+    <div class="row-head"><span class="row-title">Bromsbelägg bak</span>
+      <span class="level" style="color:var(--sage)">Bra skick</span></div>
+    <div class="wear-bar"><div style="width:0%;background:var(--sage);opacity:1"></div></div>
+    <span class="row-sub">0 av 2&nbsp;000 km · 0 dagar</span>
+  </button></div></div></div>
+    </div>
+    <div class="col-side">
+      <div class="header">
+        <p class="eyebrow">Trek · Tempo</p>
+        <h2 class="name">Speed Concept</h2>
+        <p class="subtitle">Speed Concept 7.0 · 2012</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="stat-icon" style="color:var(--sand)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 17a8.5 8.5 0 1 1 15 0"></path><path d="m12 13 3.5-4"></path><circle cx="12" cy="13" r="1"></circle></svg></div>
+    <div style="min-width:0"><div class="stat-value">0</div><div class="stat-label">Km totalt</div></div></div>
+        <div class="stat"><div class="stat-icon" style="color:var(--sand)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="16" r="3.5"></circle><circle cx="18.5" cy="16" r="3.5"></circle><path d="M5.5 16 9 9h7l2.5 7M12 16 9 9M16 9l-1.5-3H13"></path></svg></div>
+    <div style="min-width:0"><div class="stat-value">0</div><div class="stat-label">Turer</div></div></div>
+        <div class="stat"><div class="stat-icon" style="color:var(--sand)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7.5v5.5M12 16.5v.01"></path></svg></div>
+    <div style="min-width:0"><div class="stat-value">0</div><div class="stat-label">Att byta</div></div></div>
+        <div class="stat"><div class="stat-icon" style="color:var(--sand)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3h11M6.5 21h11M7.5 3c0 4.5 4.5 5.5 4.5 9s-4.5 4.5-4.5 9M16.5 3c0 4.5-4.5 5.5-4.5 9s4.5 4.5 4.5 9"></path></svg></div>
+    <div style="min-width:0"><div class="stat-value">0</div><div class="stat-label">Byt snart</div></div></div>
+      </div>
+      <div class="actions">
+        <button class="pill wide" data-action="toggle-whole" data-id="z7f1x9sn38g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5l-6 6a1.4 1.4 0 0 0 2 2l6-6a4 4 0 0 0 5-5.4l-2.4 2.4-2.1-.5-.5-2.1z"></path></svg>Komponenter</button>
+        <button class="pill" data-action="ride" data-id="z7f1x9sn38g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Logga km</button>
+        <button class="pill" data-action="edit" data-id="z7f1x9sn38g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"></path></svg>Detaljer</button>
+      </div>
+      
+    </div></div></div></section><section class="page" data-id="6aq2mdax38g0"><div class="page-inner" style="opacity: 0;"><div class="page-content"><div class="col-main">
+      <div class="hero partial" style="height:320px">
+         <img src="img/superior-rr-9-6.webp" alt="Superior RR 9.6" draggable="false"></div>
+      <div class="comps"><div class="card"><p class="eyebrow">Mest slitet</p><div class="list"><button class="list-row" data-action="component" data-bike="6aq2mdax38g0" data-id="cunb0tus38g0">
+    <div class="row-head"><span class="row-title">Kedja</span>
+      <span class="level" style="color:var(--sage)">Bra skick</span></div>
+    <div class="wear-bar"><div style="width:0%;background:var(--sage);opacity:1"></div></div>
+    <span class="row-sub">0 av 3&nbsp;000 km · 0 dagar</span>
+  </button><button class="list-row" data-action="component" data-bike="6aq2mdax38g0" data-id="fb7j3g7n38g0">
+    <div class="row-head"><span class="row-title">Klingor <span style="color:var(--faint)">Shimano 105</span></span>
+      <span class="level" style="color:var(--sage)">Bra skick</span></div>
+    <div class="wear-bar"><div style="width:0%;background:var(--sage);opacity:1"></div></div>
+    <span class="row-sub">0 av 15&nbsp;000 km · 0 dagar</span>
+  </button><button class="list-row" data-action="component" data-bike="6aq2mdax38g0" data-id="0q5c4h6d38g0">
+    <div class="row-head"><span class="row-title">Bromsbelägg fram</span>
+      <span class="level" style="color:var(--sage)">Bra skick</span></div>
+    <div class="wear-bar"><div style="width:0%;background:var(--sage);opacity:1"></div></div>
+    <span class="row-sub">0 av 2&nbsp;000 km · 0 dagar</span>
+  </button><button class="list-row" data-action="component" data-bike="6aq2mdax38g0" data-id="366on4li38g0">
+    <div class="row-head"><span class="row-title">Bromsbelägg bak</span>
+      <span class="level" style="color:var(--sage)">Bra skick</span></div>
+    <div class="wear-bar"><div style="width:0%;background:var(--sage);opacity:1"></div></div>
+    <span class="row-sub">0 av 2&nbsp;000 km · 0 dagar</span>
+  </button></div></div></div>
+    </div>
+    <div class="col-side">
+      <div class="header">
+        <p class="eyebrow">Superior · Landsväg</p>
+        <h2 class="name">RR 9.6</h2>
+        <p class="subtitle">RR 9.6</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="stat-icon" style="color:var(--sand)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 17a8.5 8.5 0 1 1 15 0"></path><path d="m12 13 3.5-4"></path><circle cx="12" cy="13" r="1"></circle></svg></div>
+    <div style="min-width:0"><div class="stat-value">0</div><div class="stat-label">Km totalt</div></div></div>
+        <div class="stat"><div class="stat-icon" style="color:var(--sand)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="16" r="3.5"></circle><circle cx="18.5" cy="16" r="3.5"></circle><path d="M5.5 16 9 9h7l2.5 7M12 16 9 9M16 9l-1.5-3H13"></path></svg></div>
+    <div style="min-width:0"><div class="stat-value">0</div><div class="stat-label">Turer</div></div></div>
+        <div class="stat"><div class="stat-icon" style="color:var(--sand)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7.5v5.5M12 16.5v.01"></path></svg></div>
+    <div style="min-width:0"><div class="stat-value">0</div><div class="stat-label">Att byta</div></div></div>
+        <div class="stat"><div class="stat-icon" style="color:var(--sand)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3h11M6.5 21h11M7.5 3c0 4.5 4.5 5.5 4.5 9s-4.5 4.5-4.5 9M16.5 3c0 4.5-4.5 5.5-4.5 9s4.5 4.5 4.5 9"></path></svg></div>
+    <div style="min-width:0"><div class="stat-value">0</div><div class="stat-label">Byt snart</div></div></div>
+      </div>
+      <div class="actions">
+        <button class="pill wide" data-action="toggle-whole" data-id="6aq2mdax38g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5l-6 6a1.4 1.4 0 0 0 2 2l6-6a4 4 0 0 0 5-5.4l-2.4 2.4-2.1-.5-.5-2.1z"></path></svg>Komponenter</button>
+        <button class="pill" data-action="ride" data-id="6aq2mdax38g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Logga km</button>
+        <button class="pill" data-action="edit" data-id="6aq2mdax38g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"></path></svg>Detaljer</button>
+      </div>
+      
+    </div></div></div></section><section class="page" data-id="mrcbxecf38g0"><div class="page-inner" style="opacity: 0;"><div class="page-content"><div class="col-main">
+      <div class="hero partial" style="height:320px">
+         <img src="img/scott-addict.webp" alt="Scott Addict R4" draggable="false"></div>
+      <div class="comps"><div class="card"><p class="eyebrow">Mest slitet</p><div class="list"><button class="list-row" data-action="component" data-bike="mrcbxecf38g0" data-id="c4gdu9dg38g0">
+    <div class="row-head"><span class="row-title">Kedja</span>
+      <span class="level" style="color:var(--sage)">Bra skick</span></div>
+    <div class="wear-bar"><div style="width:0%;background:var(--sage);opacity:1"></div></div>
+    <span class="row-sub">0 av 3&nbsp;000 km · 0 dagar</span>
+  </button><button class="list-row" data-action="component" data-bike="mrcbxecf38g0" data-id="1kjnvxce38g0">
+    <div class="row-head"><span class="row-title">Klingor</span>
+      <span class="level" style="color:var(--sage)">Bra skick</span></div>
+    <div class="wear-bar"><div style="width:0%;background:var(--sage);opacity:1"></div></div>
+    <span class="row-sub">0 av 15&nbsp;000 km · 0 dagar</span>
+  </button><button class="list-row" data-action="component" data-bike="mrcbxecf38g0" data-id="omsjlbfg38g0">
+    <div class="row-head"><span class="row-title">Bromsbelägg fram</span>
+      <span class="level" style="color:var(--sage)">Bra skick</span></div>
+    <div class="wear-bar"><div style="width:0%;background:var(--sage);opacity:1"></div></div>
+    <span class="row-sub">0 av 2&nbsp;000 km · 0 dagar</span>
+  </button><button class="list-row" data-action="component" data-bike="mrcbxecf38g0" data-id="x63irql238g0">
+    <div class="row-head"><span class="row-title">Bromsbelägg bak</span>
+      <span class="level" style="color:var(--sage)">Bra skick</span></div>
+    <div class="wear-bar"><div style="width:0%;background:var(--sage);opacity:1"></div></div>
+    <span class="row-sub">0 av 2&nbsp;000 km · 0 dagar</span>
+  </button></div></div></div>
+    </div>
+    <div class="col-side">
+      <div class="header">
+        <p class="eyebrow">Scott · Landsväg</p>
+        <h2 class="name">Addict</h2>
+        <p class="subtitle">Addict R4 · 2008</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="stat-icon" style="color:var(--sand)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 17a8.5 8.5 0 1 1 15 0"></path><path d="m12 13 3.5-4"></path><circle cx="12" cy="13" r="1"></circle></svg></div>
+    <div style="min-width:0"><div class="stat-value">0</div><div class="stat-label">Km totalt</div></div></div>
+        <div class="stat"><div class="stat-icon" style="color:var(--sand)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="16" r="3.5"></circle><circle cx="18.5" cy="16" r="3.5"></circle><path d="M5.5 16 9 9h7l2.5 7M12 16 9 9M16 9l-1.5-3H13"></path></svg></div>
+    <div style="min-width:0"><div class="stat-value">0</div><div class="stat-label">Turer</div></div></div>
+        <div class="stat"><div class="stat-icon" style="color:var(--sand)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7.5v5.5M12 16.5v.01"></path></svg></div>
+    <div style="min-width:0"><div class="stat-value">0</div><div class="stat-label">Att byta</div></div></div>
+        <div class="stat"><div class="stat-icon" style="color:var(--sand)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3h11M6.5 21h11M7.5 3c0 4.5 4.5 5.5 4.5 9s-4.5 4.5-4.5 9M16.5 3c0 4.5-4.5 5.5-4.5 9s4.5 4.5 4.5 9"></path></svg></div>
+    <div style="min-width:0"><div class="stat-value">0</div><div class="stat-label">Byt snart</div></div></div>
+      </div>
+      <div class="actions">
+        <button class="pill wide" data-action="toggle-whole" data-id="mrcbxecf38g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5l-6 6a1.4 1.4 0 0 0 2 2l6-6a4 4 0 0 0 5-5.4l-2.4 2.4-2.1-.5-.5-2.1z"></path></svg>Komponenter</button>
+        <button class="pill" data-action="ride" data-id="mrcbxecf38g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Logga km</button>
+        <button class="pill" data-action="edit" data-id="mrcbxecf38g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"></path></svg>Detaljer</button>
+      </div>
+      
+    </div></div></div></section><section class="page" data-id="tgsrwu7j38g0"><div class="page-inner" style="opacity: 0;"><div class="page-content"><div class="col-main">
+      <div class="hero-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="16" r="3.5"></circle><circle cx="18.5" cy="16" r="3.5"></circle><path d="M5.5 16 9 9h7l2.5 7M12 16 9 9M16 9l-1.5-3H13"></path></svg></div>
+      <div class="comps"><div class="card"><p class="eyebrow">Mest slitet</p><div class="list"><button class="list-row" data-action="component" data-bike="tgsrwu7j38g0" data-id="07dxpoth38g0">
+    <div class="row-head"><span class="row-title">Kedja</span>
+      <span class="level" style="color:var(--sage)">Bra skick</span></div>
+    <div class="wear-bar"><div style="width:0%;background:var(--sage);opacity:1"></div></div>
+    <span class="row-sub">0 av 3&nbsp;000 km · 0 dagar</span>
+  </button><button class="list-row" data-action="component" data-bike="tgsrwu7j38g0" data-id="iktxajpb38g0">
+    <div class="row-head"><span class="row-title">Klingor</span>
+      <span class="level" style="color:var(--sage)">Bra skick</span></div>
+    <div class="wear-bar"><div style="width:0%;background:var(--sage);opacity:1"></div></div>
+    <span class="row-sub">0 av 15&nbsp;000 km · 0 dagar</span>
+  </button><button class="list-row" data-action="component" data-bike="tgsrwu7j38g0" data-id="bt5sq25r38g0">
+    <div class="row-head"><span class="row-title">Bromsbelägg fram</span>
+      <span class="level" style="color:var(--sage)">Bra skick</span></div>
+    <div class="wear-bar"><div style="width:0%;background:var(--sage);opacity:1"></div></div>
+    <span class="row-sub">0 av 2&nbsp;000 km · 0 dagar</span>
+  </button><button class="list-row" data-action="component" data-bike="tgsrwu7j38g0" data-id="q2nm5pzd38g0">
+    <div class="row-head"><span class="row-title">Bromsbelägg bak</span>
+      <span class="level" style="color:var(--sage)">Bra skick</span></div>
+    <div class="wear-bar"><div style="width:0%;background:var(--sage);opacity:1"></div></div>
+    <span class="row-sub">0 av 2&nbsp;000 km · 0 dagar</span>
+  </button></div></div></div>
+    </div>
+    <div class="col-side">
+      <div class="header">
+        <p class="eyebrow">Landsväg</p>
+        <h2 class="name">No picture</h2>
+        <p class="subtitle"></p>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="stat-icon" style="color:var(--sand)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 17a8.5 8.5 0 1 1 15 0"></path><path d="m12 13 3.5-4"></path><circle cx="12" cy="13" r="1"></circle></svg></div>
+    <div style="min-width:0"><div class="stat-value">0</div><div class="stat-label">Km totalt</div></div></div>
+        <div class="stat"><div class="stat-icon" style="color:var(--sand)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="16" r="3.5"></circle><circle cx="18.5" cy="16" r="3.5"></circle><path d="M5.5 16 9 9h7l2.5 7M12 16 9 9M16 9l-1.5-3H13"></path></svg></div>
+    <div style="min-width:0"><div class="stat-value">0</div><div class="stat-label">Turer</div></div></div>
+        <div class="stat"><div class="stat-icon" style="color:var(--sand)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7.5v5.5M12 16.5v.01"></path></svg></div>
+    <div style="min-width:0"><div class="stat-value">0</div><div class="stat-label">Att byta</div></div></div>
+        <div class="stat"><div class="stat-icon" style="color:var(--sand)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3h11M6.5 21h11M7.5 3c0 4.5 4.5 5.5 4.5 9s-4.5 4.5-4.5 9M16.5 3c0 4.5-4.5 5.5-4.5 9s4.5 4.5 4.5 9"></path></svg></div>
+    <div style="min-width:0"><div class="stat-value">0</div><div class="stat-label">Byt snart</div></div></div>
+      </div>
+      <div class="actions">
+        <button class="pill wide" data-action="toggle-whole" data-id="tgsrwu7j38g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5l-6 6a1.4 1.4 0 0 0 2 2l6-6a4 4 0 0 0 5-5.4l-2.4 2.4-2.1-.5-.5-2.1z"></path></svg>Komponenter</button>
+        <button class="pill" data-action="ride" data-id="tgsrwu7j38g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Logga km</button>
+        <button class="pill" data-action="edit" data-id="tgsrwu7j38g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"></path></svg>Detaljer</button>
+      </div>
+      
+    </div></div></div></section>"
+`;
+
+exports[`render with history and edge cases > bike pages with rides, history and a bike without a picture > tabs 1`] = `"<nav class="tabs" id="tabs" aria-label="Flikar"><span class="tab-indicator" style="width: 0px; height: 0px; transform: translateX(0px);"></span><button class="tab" role="tab" data-action="tab" data-index="0" aria-selected="true">Inflite</button><button class="tab" role="tab" data-action="tab" data-index="1" aria-selected="false">Speed Concept</button><button class="tab" role="tab" data-action="tab" data-index="2" aria-selected="false">RR 9.6</button><button class="tab" role="tab" data-action="tab" data-index="3" aria-selected="false">Addict</button><button class="tab" role="tab" data-action="tab" data-index="4" aria-selected="false">No picture</button></nav>"`;
+
+exports[`render with history and edge cases > component and bike forms with history and an image > bike with image 1`] = `
+"<form class="sheet-inner" novalidate="" tabindex="-1">
+    <header class="sheet-head">
+      <h2>Inflite</h2>
+      <button type="button" class="icon-button" data-close="" aria-label="Stäng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+    </header>
+    <div class="sheet-body"><section class="form-section"><h3 class="section-title">Cykel</h3>
+    <div class="form-grid"><label class="input"><span class="input-label">Namn</span>
+    <span class="input-box"><input name="name" value="Inflite" placeholder="t.ex. Inflite" autocomplete="off"></span></label><label class="input"><span class="input-label">Märke</span>
+    <span class="input-box"><input name="brand" value="Canyon" placeholder="" autocomplete="off"></span></label><label class="input"><span class="input-label">Modell</span>
+    <span class="input-box"><input name="model" value="Inflite CF SL 6" placeholder="" autocomplete="off"></span></label><label class="input"><span class="input-label">Årsmodell</span>
+    <span class="input-box"><input name="year" value="" placeholder="" inputmode="decimal" autocomplete="off" class=""></span></label><label class="input"><span class="input-label">Typ</span>
+    <span class="input-box"><select name="type"><option value="road">Landsväg</option><option value="gravel">Gravel</option><option value="cyclocross" selected="">Cyclocross</option><option value="mtb">MTB</option><option value="tt">Tempo</option></select></span></label><label class="input"><span class="input-label">Bromsar</span>
+    <span class="input-box"><select name="brakes"><option value="disc" selected="">Skivbroms</option><option value="rim">Fälgbroms</option></select></span></label><label class="input"><span class="input-label">Km innan appen</span>
+    <span class="input-box"><input name="startKm" value="0" placeholder="0" inputmode="decimal" autocomplete="off" class=""><span class="unit">km</span></span></label></div></section><section class="form-section"><h3 class="section-title">Bild</h3>
+    <div class="form-grid"><div class="input wide"><span class="input-label">Bild</span>
+    <div class="file-picker">
+      <img class="file-thumb" src="data:image/png;base64,iVBORw0KGgo=" alt="">
+      <label class="btn">Välj bild<input type="file" name="image" accept="image/*" class="visually-hidden"></label>
+      <span class="file-name">Nuvarande bild</span>
+    </div></div><label class="input wide"><span class="input-label">Bakgrund</span>
+    <span class="input-box"><select name="background"><option value="automatic" selected="">Automatisk (från bilden)</option><option value="black">Svart</option><option value="red">Röd</option><option value="blue">Blå</option><option value="green">Grön</option><option value="purple">Lila</option><option value="warm">Varm brun</option></select></span></label></div><p class="hint">En PNG utan bakgrund blir finast. Färgen på sidan hämtas från bilden.</p></section><section class="form-section">
+    <div class="form-actions"><button type="button" class="btn danger" data-delete="">Ta bort cykel</button></div></section></div>
+    <footer class="sheet-foot">
+      <button type="button" class="btn ghost" data-close="">Avbryt</button>
+      <button type="submit" class="btn primary">Spara</button>
+    </footer></form>"
+`;
+
+exports[`render with history and edge cases > component and bike forms with history and an image > component with history 1`] = `
+"<form class="sheet-inner" novalidate="" tabindex="-1">
+    <header class="sheet-head">
+      <h2>Kedja</h2>
+      <button type="button" class="icon-button" data-close="" aria-label="Stäng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+    </header>
+    <div class="sheet-body"><section class="form-section"><h3 class="section-title">Komponent</h3>
+    <div class="form-grid"><label class="input"><span class="input-label">Märke</span>
+    <span class="input-box"><input name="brand" value="Shimano" placeholder="" autocomplete="off"></span></label><label class="input"><span class="input-label">Modell</span>
+    <span class="input-box"><input name="model" value="CN-HG701" placeholder="" autocomplete="off"></span></label><label class="input"><span class="input-label">Monterad</span>
+    <span class="input-box"><input type="date" name="installed" value="2025-06-10"></span></label><label class="input"><span class="input-label">Sedan byte</span>
+    <span class="input-box"><input name="km" value="0" placeholder="0" inputmode="decimal" autocomplete="off" class=""><span class="unit">km</span></span></label></div></section><section class="form-section"><h3 class="section-title">Livslängd</h3>
+    <div class="form-grid"><label class="input"><span class="input-label">Distans</span>
+    <span class="input-box"><input name="lifespanKm" value="3000" placeholder="–" inputmode="decimal" autocomplete="off" class=""><span class="unit">km</span></span></label><label class="input"><span class="input-label">Tid</span>
+    <span class="input-box"><input name="lifespanDays" value="" placeholder="–" inputmode="decimal" autocomplete="off" class=""><span class="unit">dagar</span></span></label></div><p class="hint">Slitaget är det som tar slut först av kilometer och tid. Lämna tomt för att bara räkna det ena.</p></section><section class="form-section">
+    <div class="form-actions"><button type="button" class="btn " data-replace="">Byt komponent idag</button><button type="button" class="btn danger" data-delete="">Ta bort komponent</button></div><p class="hint">Bytt 1 gång, senast 10 juni 2025.</p></section></div>
+    <footer class="sheet-foot">
+      <button type="button" class="btn ghost" data-close="">Avbryt</button>
+      <button type="submit" class="btn primary">Spara</button>
+    </footer></form>"
+`;
+
+exports[`render with history and edge cases > shoe pages and forms with runs, flipped and retired > pages 1`] = `
+"<section class="page" data-id="yp6ct15a38g0"><div class="page-inner" style="opacity: 1; transform: translateX(0px);"><div class="page-content"><div class="col-main">
+      <div class="shoe-hero"><div class="shadow"></div><img src="img/superblast-3.webp" alt="Asics Superblast 3" class="flipped" draggable="false"></div>
+      <div class="card recovery-card" data-recovery="yp6ct15a38g0" style="padding:20px"><div class="recovery">
+      <div class="ring"><svg viewBox="0 0 64 64" aria-hidden="true">
+        <circle class="track" cx="32" cy="32" r="28"></circle>
+        <circle class="value" cx="32" cy="32" r="28" stroke="var(--lime)" stroke-dasharray="175.92918860102841" stroke-dashoffset="26.913055835157863"></circle>
+      </svg><span>85</span></div>
+      <div><p class="eyebrow">Återhämtning</p>
+        <div class="recovery-title">Redo om 17 h 56 min</div>
+        <div class="row-sub" style="font-size:13px">Ungefär onsdag 08:55</div>
+      </div>
+    </div>
+    <p class="small" style="margin-top:14px">Skummet är 15 % hoptryckt jämfört med direkt efter ett 10 km-pass. Uppskattningen bygger på din vikt (70 kg), skostorleken och skummets återhämtningstid (48 h).</p></div>
+    </div>
+    <div class="col-side">
+      <div class="header">
+        <p class="eyebrow">Asics · PEBA</p>
+        <h2 class="name">Superblast 3</h2>
+        <p class="subtitle">Superblast 3 · EU 42</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="stat-icon" style="color:var(--sand)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="14.5" cy="4.5" r="1.8"></circle><path d="m8 21 3-6 3 2v4M6 11l3-3h4l2 3 3 1M10.5 8 9 14l-4 1"></path></svg></div>
+    <div style="min-width:0"><div class="stat-value">31</div><div class="stat-label">Km totalt</div></div></div>
+        <div class="stat"><div class="stat-icon" style="color:var(--sand)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9h15M4 15h15M10 3 8 21M16 3l-2 18"></path></svg></div>
+    <div style="min-width:0"><div class="stat-value">2</div><div class="stat-label">Pass</div></div></div>
+        <div class="stat"><div class="stat-icon" style="color:var(--sage)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3h11M6.5 21h11M7.5 3c0 4.5 4.5 5.5 4.5 9s-4.5 4.5-4.5 9M16.5 3c0 4.5-4.5 5.5-4.5 9s4.5 4.5 4.5 9"></path></svg></div>
+    <div style="min-width:0"><div class="stat-value">569</div><div class="stat-label">Km kvar</div></div></div>
+        <div class="stat"><div class="stat-icon" style="color:var(--sand)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></div>
+    <div style="min-width:0"><div class="stat-value">Igår</div><div class="stat-label">Senaste pass</div></div></div>
+      </div>
+      <div class="card wear-card" style="display:flex;flex-direction:column;gap:10px">
+        <div class="row-head"><p class="eyebrow">Slitage</p><span class="level" style="color:var(--sage)">Bra skick</span></div>
+        <div class="wear-bar"><div style="width:5.183333333333334%;background:var(--sage);opacity:1"></div></div>
+        <span class="row-sub">31 av 600 km</span>
+      </div>
+      <div class="actions">
+        <button class="pill" data-action="run" data-id="yp6ct15a38g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Logga pass</button>
+        <button class="pill" data-action="edit" data-id="yp6ct15a38g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"></path></svg>Detaljer</button>
+      </div>
+      <div class="card rides"><p class="eyebrow">Senaste pass</p><div class="list">
+        <div class="list-row" style="cursor:default"><div class="row-head">
+          <span><span class="row-title">Intervals</span><br>
+          <span class="row-sub">9 juni 2025 · 55 min · Garmin</span></span>
+          <span style="font-family:var(--serif);font-size:18px">10,0 km</span></div></div>
+        <div class="list-row" style="cursor:default"><div class="row-head">
+          <span><span class="row-title">2 juni 2025</span><br>
+          <span class="row-sub"></span></span>
+          <span style="font-family:var(--serif);font-size:18px">21,1 km</span></div></div></div></div>
+    </div></div></div></section><section class="page" data-id="ytvz3oxq38g0"><div class="page-inner" style="opacity: 0;"><div class="page-content"><div class="col-main">
+      <div class="shoe-hero"><div class="shadow"></div><img src="img/metaspeed-edge-tokyo.webp" alt="Asics Metaspeed Edge Tokyo" class="" draggable="false"></div>
+      <div class="card recovery-card" data-recovery="ytvz3oxq38g0" style="padding:20px"><div class="recovery">
+      <div class="ring"><svg viewBox="0 0 64 64" aria-hidden="true">
+        <circle class="track" cx="32" cy="32" r="28"></circle>
+        <circle class="value" cx="32" cy="32" r="28" stroke="var(--sage)" stroke-dasharray="175.92918860102841" stroke-dashoffset="0"></circle>
+      </svg><span>100</span></div>
+      <div><p class="eyebrow">Återhämtning</p>
+        <div class="recovery-title">Redo att springa</div>
+        
+      </div>
+    </div>
+    <p class="small" style="margin-top:14px">Skummet är 0 % hoptryckt jämfört med direkt efter ett 10 km-pass. Uppskattningen bygger på din vikt (70 kg), skostorleken och skummets återhämtningstid (48 h).</p></div>
+    </div>
+    <div class="col-side">
+      <div class="header">
+        <p class="eyebrow">Asics · PEBA</p>
+        <h2 class="name">Metaspeed Edge Tokyo</h2>
+        <p class="subtitle">Metaspeed Edge Tokyo · EU 42</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="stat-icon" style="color:var(--sand)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="14.5" cy="4.5" r="1.8"></circle><path d="m8 21 3-6 3 2v4M6 11l3-3h4l2 3 3 1M10.5 8 9 14l-4 1"></path></svg></div>
+    <div style="min-width:0"><div class="stat-value">0</div><div class="stat-label">Km totalt</div></div></div>
+        <div class="stat"><div class="stat-icon" style="color:var(--sand)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9h15M4 15h15M10 3 8 21M16 3l-2 18"></path></svg></div>
+    <div style="min-width:0"><div class="stat-value">0</div><div class="stat-label">Pass</div></div></div>
+        <div class="stat"><div class="stat-icon" style="color:var(--sage)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3h11M6.5 21h11M7.5 3c0 4.5 4.5 5.5 4.5 9s-4.5 4.5-4.5 9M16.5 3c0 4.5-4.5 5.5-4.5 9s4.5 4.5 4.5 9"></path></svg></div>
+    <div style="min-width:0"><div class="stat-value">350</div><div class="stat-label">Km kvar</div></div></div>
+        <div class="stat"><div class="stat-icon" style="color:var(--sand)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></div>
+    <div style="min-width:0"><div class="stat-value">–</div><div class="stat-label">Senaste pass</div></div></div>
+      </div>
+      <div class="card wear-card" style="display:flex;flex-direction:column;gap:10px">
+        <div class="row-head"><p class="eyebrow">Slitage</p><span class="level" style="color:var(--sage)">Bra skick</span></div>
+        <div class="wear-bar"><div style="width:0%;background:var(--sage);opacity:1"></div></div>
+        <span class="row-sub">0 av 350 km</span>
+      </div>
+      <div class="actions">
+        <button class="pill" data-action="run" data-id="ytvz3oxq38g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Logga pass</button>
+        <button class="pill" data-action="edit" data-id="ytvz3oxq38g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"></path></svg>Detaljer</button>
+      </div>
+      
+    </div></div></div></section><section class="page" data-id="0c2lbfye38g0"><div class="page-inner" style="opacity: 0;"><div class="page-content"><div class="col-main">
+      <div class="hero-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16.5V10c0-1 .8-1.6 1.7-1.3l3 1c1.3.4 2.5-.3 3-1.5l.6-1.4 2 1.2c.5.3.8.8 1 1.3l.4 1.2c.3.8 1 1.4 1.8 1.6l2.4.6c1.2.3 2.1 1.4 2.1 2.6v1.2H3z"></path><path d="M3 18.5h18"></path></svg></div>
+      <div class="card recovery-card" data-recovery="0c2lbfye38g0" style="padding:20px"><div class="recovery">
+      <div class="ring"><svg viewBox="0 0 64 64" aria-hidden="true">
+        <circle class="track" cx="32" cy="32" r="28"></circle>
+        <circle class="value" cx="32" cy="32" r="28" stroke="var(--sage)" stroke-dasharray="175.92918860102841" stroke-dashoffset="0"></circle>
+      </svg><span>100</span></div>
+      <div><p class="eyebrow">Återhämtning</p>
+        <div class="recovery-title">Redo att springa</div>
+        
+      </div>
+    </div>
+    <p class="small" style="margin-top:14px">Skummet är 0 % hoptryckt jämfört med direkt efter ett 10 km-pass. Uppskattningen bygger på din vikt (70 kg), skostorleken och skummets återhämtningstid (24 h).</p></div>
+    </div>
+    <div class="col-side">
+      <div class="header">
+        <p class="eyebrow">EVA</p>
+        <h2 class="name">No picture shoe</h2>
+        <p class="subtitle">EU 43,5</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="stat-icon" style="color:var(--sand)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="14.5" cy="4.5" r="1.8"></circle><path d="m8 21 3-6 3 2v4M6 11l3-3h4l2 3 3 1M10.5 8 9 14l-4 1"></path></svg></div>
+    <div style="min-width:0"><div class="stat-value">0</div><div class="stat-label">Km totalt</div></div></div>
+        <div class="stat"><div class="stat-icon" style="color:var(--sand)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9h15M4 15h15M10 3 8 21M16 3l-2 18"></path></svg></div>
+    <div style="min-width:0"><div class="stat-value">0</div><div class="stat-label">Pass</div></div></div>
+        <div class="stat"><div class="stat-icon" style="color:var(--sage)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3h11M6.5 21h11M7.5 3c0 4.5 4.5 5.5 4.5 9s-4.5 4.5-4.5 9M16.5 3c0 4.5-4.5 5.5-4.5 9s4.5 4.5 4.5 9"></path></svg></div>
+    <div style="min-width:0"><div class="stat-value">700</div><div class="stat-label">Km kvar</div></div></div>
+        <div class="stat"><div class="stat-icon" style="color:var(--sand)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></div>
+    <div style="min-width:0"><div class="stat-value">–</div><div class="stat-label">Senaste pass</div></div></div>
+      </div>
+      <div class="card wear-card" style="display:flex;flex-direction:column;gap:10px">
+        <div class="row-head"><p class="eyebrow">Slitage</p><span class="level" style="color:var(--sage)">Bra skick</span></div>
+        <div class="wear-bar"><div style="width:0%;background:var(--sage);opacity:1"></div></div>
+        <span class="row-sub">0 av 700 km</span>
+      </div>
+      <div class="actions">
+        <button class="pill" data-action="run" data-id="0c2lbfye38g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Logga pass</button>
+        <button class="pill" data-action="edit" data-id="0c2lbfye38g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"></path></svg>Detaljer</button>
+      </div>
+      
+    </div></div></div></section><section class="page" data-id="jqy01fix38g0"><div class="page-inner" style="opacity: 0;"><div class="page-content"><div class="col-main">
+      <div class="shoe-hero"><div class="shadow"></div><img src="img/gt-4000-4.webp" alt="Asics GT-4000 4" class="" draggable="false"></div>
+      <div class="card recovery-card" data-recovery="jqy01fix38g0" style="padding:20px"><div class="recovery">
+      <div class="ring"><svg viewBox="0 0 64 64" aria-hidden="true">
+        <circle class="track" cx="32" cy="32" r="28"></circle>
+        <circle class="value" cx="32" cy="32" r="28" stroke="var(--sage)" stroke-dasharray="175.92918860102841" stroke-dashoffset="0"></circle>
+      </svg><span>100</span></div>
+      <div><p class="eyebrow">Återhämtning</p>
+        <div class="recovery-title">Redo att springa</div>
+        
+      </div>
+    </div>
+    <p class="small" style="margin-top:14px">Skummet är 0 % hoptryckt jämfört med direkt efter ett 10 km-pass. Uppskattningen bygger på din vikt (70 kg), skostorleken och skummets återhämtningstid (24 h).</p></div>
+    </div>
+    <div class="col-side">
+      <div class="header">
+        <p class="eyebrow">Asics · EVA</p>
+        <h2 class="name">GT-4000 4</h2>
+        <p class="subtitle">GT-4000 4 · EU 42</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="stat-icon" style="color:var(--sand)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="14.5" cy="4.5" r="1.8"></circle><path d="m8 21 3-6 3 2v4M6 11l3-3h4l2 3 3 1M10.5 8 9 14l-4 1"></path></svg></div>
+    <div style="min-width:0"><div class="stat-value">0</div><div class="stat-label">Km totalt</div></div></div>
+        <div class="stat"><div class="stat-icon" style="color:var(--sand)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9h15M4 15h15M10 3 8 21M16 3l-2 18"></path></svg></div>
+    <div style="min-width:0"><div class="stat-value">0</div><div class="stat-label">Pass</div></div></div>
+        <div class="stat"><div class="stat-icon" style="color:var(--sage)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3h11M6.5 21h11M7.5 3c0 4.5 4.5 5.5 4.5 9s-4.5 4.5-4.5 9M16.5 3c0 4.5-4.5 5.5-4.5 9s4.5 4.5 4.5 9"></path></svg></div>
+    <div style="min-width:0"><div class="stat-value">700</div><div class="stat-label">Km kvar</div></div></div>
+        <div class="stat"><div class="stat-icon" style="color:var(--sand)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></div>
+    <div style="min-width:0"><div class="stat-value">–</div><div class="stat-label">Senaste pass</div></div></div>
+      </div>
+      <div class="card wear-card" style="display:flex;flex-direction:column;gap:10px">
+        <div class="row-head"><p class="eyebrow">Slitage</p><span class="level" style="color:var(--sage)">Bra skick</span></div>
+        <div class="wear-bar"><div style="width:0%;background:var(--sage);opacity:1"></div></div>
+        <span class="row-sub">0 av 700 km</span>
+      </div>
+      <div class="actions">
+        <button class="pill" data-action="run" data-id="jqy01fix38g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Logga pass</button>
+        <button class="pill" data-action="edit" data-id="jqy01fix38g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"></path></svg>Detaljer</button>
+      </div>
+      
+    </div></div></div></section>"
+`;
+
+exports[`render with history and edge cases > shoe pages and forms with runs, flipped and retired > shoe with runs 1`] = `
+"<form class="sheet-inner" novalidate="" tabindex="-1">
+    <header class="sheet-head">
+      <h2>Superblast 3</h2>
+      <button type="button" class="icon-button" data-close="" aria-label="Stäng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+    </header>
+    <div class="sheet-body"><section class="form-section"><h3 class="section-title">Sko</h3>
+    <div class="form-grid"><label class="input"><span class="input-label">Namn</span>
+    <span class="input-box"><input name="name" value="Superblast 3" placeholder="t.ex. Tempoaren" autocomplete="off"></span></label><label class="input"><span class="input-label">Märke</span>
+    <span class="input-box"><input name="brand" value="Asics" placeholder="" autocomplete="off"></span></label><label class="input"><span class="input-label">Modell</span>
+    <span class="input-box"><input name="model" value="Superblast 3" placeholder="" autocomplete="off"></span></label><label class="input"><span class="input-label">Storlek (EU)</span>
+    <span class="input-box"><input name="size" value="42" placeholder="42" inputmode="decimal" autocomplete="off" class=""></span></label></div></section><section class="form-section"><h3 class="section-title">Skum och återhämtning</h3>
+    <div class="form-grid"><label class="input"><span class="input-label">Skum</span>
+    <span class="input-box"><select name="foam"><option value="eva">EVA</option><option value="superEVA">Super-EVA</option><option value="tpu">TPU</option><option value="peba" selected="">PEBA</option><option value="other">Annat</option></select></span></label><label class="input"><span class="input-label">Återhämtning</span>
+    <span class="input-box"><input name="hours" value="48" placeholder="0" inputmode="decimal" autocomplete="off" class=""><span class="unit">h</span></span></label><label class="input"><span class="input-label">Livslängd</span>
+    <span class="input-box"><input name="lifespan" value="600" placeholder="0" inputmode="decimal" autocomplete="off" class=""><span class="unit">km</span></span></label><label class="input"><span class="input-label">Km innan appen</span>
+    <span class="input-box"><input name="startKm" value="0" placeholder="0" inputmode="decimal" autocomplete="off" class=""><span class="unit">km</span></span></label></div><p class="hint">Tiden det tar för skummet att återhämta sig efter ett pass på 10 km för en löpare på 70 kg i storlek 42. Byte av skum fyller i nya förslag.</p></section><section class="form-section"><h3 class="section-title">Bild</h3>
+    <div class="form-grid"><div class="input wide"><span class="input-label">Bild</span>
+    <div class="file-picker">
+      <img class="file-thumb" src="img/superblast-3.webp" alt="">
+      <label class="btn">Välj bild<input type="file" name="image" accept="image/*" class="visually-hidden"></label>
+      <span class="file-name">Nuvarande bild</span>
+    </div></div><label class="input wide"><span class="input-label">Bakgrund</span>
+    <span class="input-box"><select name="background"><option value="automatic">Automatisk (från bilden)</option><option value="black">Svart</option><option value="red">Röd</option><option value="blue">Blå</option><option value="green" selected="">Grön</option><option value="purple">Lila</option><option value="warm">Varm brun</option></select></span></label><label class="toggle wide"><input type="checkbox" role="switch" name="flipped" checked=""><span class="switch" aria-hidden="true"></span><span>Spegelvänd bild</span></label><label class="toggle wide"><input type="checkbox" role="switch" name="retired"><span class="switch" aria-hidden="true"></span><span>Pensionerad</span></label></div></section><section class="form-section"><h3 class="section-title">Pass</h3>
+    <div class="form-list"><div class="list-item"><span>9 juni 2025 · 10,0 km</span>
+          <button type="button" class="btn small danger" data-delete-run="s1">Ta bort</button></div><div class="list-item"><span>2 juni 2025 · 21,1 km</span>
+          <button type="button" class="btn small danger" data-delete-run="s2">Ta bort</button></div></div></section><section class="form-section">
+    <div class="form-actions"><button type="button" class="btn danger" data-delete="">Ta bort sko</button></div></section></div>
+    <footer class="sheet-foot">
+      <button type="button" class="btn ghost" data-close="">Avbryt</button>
+      <button type="submit" class="btn primary">Spara</button>
+    </footer></form>"
+`;
+
+exports[`render with history and edge cases > shoe pages and forms with runs, flipped and retired > tabs 1`] = `"<nav class="tabs" id="tabs" aria-label="Flikar"><span class="tab-indicator" style="width: 0px; height: 0px; transform: translateX(0px);"></span><button class="tab" role="tab" data-action="tab" data-index="0" aria-selected="true">Superblast 3</button><button class="tab" role="tab" data-action="tab" data-index="1" aria-selected="false">Metaspeed Edge Tokyo</button><button class="tab" role="tab" data-action="tab" data-index="2" aria-selected="false">No picture shoe</button><button class="tab" role="tab" data-action="tab" data-index="3" aria-selected="false">GT-4000 4</button></nav>"`;

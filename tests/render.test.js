@@ -180,3 +180,65 @@ describe('render safety', () => {
     expect($('#tabs').textContent).toContain(evil);
   });
 });
+
+describe('render with history and edge cases', () => {
+  beforeEach(async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2025, 5, 10, 15, 0, 0));
+    vi.spyOn(Math, 'random').mockImplementation(seededRandom(7));
+    await boot({ wide: false });
+    const { state } = await import('../src/store.js');
+    const { newBike, newShoe } = await import('../src/data.js');
+
+    const bike = state.bikes[0];
+    bike.rides.push(
+      { id: 'r1', date: '2025-06-08T08:00:00.000Z', km: 42.5, title: 'Sunday loop', source: 'Strava', externalId: '1' },
+      { id: 'r2', date: '2025-06-01T08:00:00.000Z', km: 12, title: null, source: null, externalId: null },
+    );
+    bike.components[0].history = [{ date: '2024-01-01T00:00:00.000Z', km: 2500, brand: 'KMC', model: 'X11' }];
+    bike.components[0].brand = 'Shimano';
+    bike.components[0].model = 'CN-HG701';
+    bike.image = 'data:image/png;base64,iVBORw0KGgo=';
+
+    const shoe = state.shoes[0];
+    shoe.flipped = true;
+    state.shoes[2].retired = true;
+    shoe.runs.push(
+      { id: 's1', date: '2025-06-09T06:00:00.000Z', km: 10, minutes: 55, title: 'Intervals', source: 'Garmin' },
+      { id: 's2', date: '2025-06-02T06:00:00.000Z', km: 21.1, minutes: null, title: null, source: null },
+    );
+
+    state.bikes.push(newBike({ name: 'No picture', brakes: 'rim' }));
+    state.shoes.push(newShoe({ name: 'No picture shoe', sizeEU: 43.5 }));
+    click($('#settings-button'));
+    click($('[data-samples="bikes"]')); // runs render()
+    closeSheet();
+  });
+  afterEach(() => {
+    removeListeners();
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+  });
+
+  it('bike pages with rides, history and a bike without a picture', () => {
+    expect($('#tabs').outerHTML).toMatchSnapshot('tabs');
+    expect($('#pager').innerHTML).toMatchSnapshot('pages');
+  });
+
+  it('component and bike forms with history and an image', () => {
+    click($('[data-action="component"]'));
+    expect(sheetHtml()).toMatchSnapshot('component with history');
+    closeSheet();
+    click($('[data-action="edit"]'));
+    expect(sheetHtml()).toMatchSnapshot('bike with image');
+  });
+
+  it('shoe pages and forms with runs, flipped and retired', () => {
+    click($('#mode-button'));
+    vi.runAllTimers();
+    expect($('#tabs').outerHTML).toMatchSnapshot('tabs');
+    expect($('#pager').innerHTML).toMatchSnapshot('pages');
+    click($('[data-action="edit"]'));
+    expect(sheetHtml()).toMatchSnapshot('shoe with runs');
+  });
+});
