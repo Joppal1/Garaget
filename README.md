@@ -53,6 +53,22 @@ Variables, for each environment that should have sign-in. They are read at build
 after changing them. For email sign-in to work from a given address, that address must also be in
 Supabase under Authentication → URL Configuration → Redirect URLs.
 
+## Translations
+
+All text shown to the user lives in `src/i18n/`, one file per language (`en.js` is the base, `sv.js` is
+Swedish). A message is a string with `{placeholders}`, or an object of plural forms
+(`{ one: ..., other: ... }`) that is chosen from the `count` parameter. Messages contain no markup.
+
+```js
+t('shoe.readyIn', { duration: '2 h' })              // plain text
+th('login.sentTo', { email: html`<strong>${address}</strong>` })   // markup around a value
+```
+
+English defines every key and is the fallback. A test checks that every other language has exactly the
+same keys and placeholders, that every key used in the code exists, and that no key is unused. ESLint
+rejects Swedish letters in strings outside `src/i18n/`. The display language is Swedish for now; a
+language setting is planned (see `REFACTOR-PLAN.md`).
+
 ## Working together
 
 1. Get the latest version: `git pull`

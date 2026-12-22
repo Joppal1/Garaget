@@ -49,8 +49,9 @@ export function removeListeners() {
 /**
  * Boots the app. `wide` selects the two-column layout. `cloud` replaces the Supabase module with a
  * fake: pass an object of overrides (it enables the account UI). Without it the app runs local-only.
+ * `locale` is the display language.
  */
-export async function bootApp({ wide = false, cloud = null } = {}) {
+export async function bootApp({ wide = false, cloud = null, locale = 'sv' } = {}) {
   removeListeners();
   untrack = [trackListeners(document), trackListeners(window)];
   globalThis.confirm = () => true;
@@ -86,5 +87,7 @@ export async function bootApp({ wide = false, cloud = null } = {}) {
   window.HTMLDialogElement.prototype.close = function () {
     this.removeAttribute('open');
   };
+  const { setLocale } = await import('../../src/i18n/index.js');
+  setLocale(locale);
   await import('../../src/app.js');
 }

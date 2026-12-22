@@ -4,6 +4,7 @@
 //   locally, so the page opens instantly and works for a while offline.
 import { sampleBikes, sampleShoes } from './data.js';
 import { normalize } from './core/validate.js';
+import { t } from './i18n/index.js';
 import * as cloud from './cloud.js';
 
 const LOCAL_KEY = 'garage.v1';
@@ -79,7 +80,7 @@ export function save() {
   try {
     localStorage.setItem(cacheKey(), JSON.stringify(state));
   } catch {
-    if (!account.user) alert('Kunde inte spara. Webbläsarens lagring är full, prova att använda mindre bilder.');
+    if (!account.user) alert(t('error.storageFull'));
   }
   if (account.user) {
     pending = true;
@@ -98,7 +99,7 @@ async function pushRemote() {
     account.error = null;
   } catch {
     pending = true;
-    account.error = 'Kunde inte spara till kontot. Försöker igen.';
+    account.error = t('account.saveFailed');
     clearTimeout(remoteTimer);
     remoteTimer = setTimeout(pushRemote, 5000);
   }
@@ -197,9 +198,15 @@ export function exportJSON() {
   return new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
 }
 
+/** Replaces the garage with the contents of an export file. Throws an Error whose message is shown to the user. */
 export function importJSON(text) {
-  const data = JSON.parse(text);
-  if (!data || data.version !== 1 || !Array.isArray(data.bikes)) throw new Error('Filen är inte en Cykelgarage-export.');
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error(t('error.invalidExport'));
+  }
+  if (!data || data.version !== 1 || !Array.isArray(data.bikes)) throw new Error(t('error.invalidExport'));
   replaceState(data);
   save();
 }

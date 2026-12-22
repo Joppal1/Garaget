@@ -3,6 +3,7 @@
 // value has the right type before it reaches the page.
 import { uid, CATEGORIES, BIKE_TYPES, FOAMS, BACKGROUNDS } from '../data.js';
 import { SUPABASE_URL } from '../config.js';
+import en from '../i18n/en.js';
 
 const MAX_TEXT = 200, MAX_ITEMS = 5000;
 const ID_RE = /^[\w-]{1,64}$/;
@@ -17,7 +18,9 @@ const textOrNull = v => (typeof v === 'string' && v ? v.slice(0, MAX_TEXT) : nul
 const finite = (v, fallback = 0) => (typeof v === 'number' && Number.isFinite(v) ? v : fallback);
 const positive = (v, fallback) => (finite(v, 0) > 0 ? v : fallback);
 const finiteOrNull = v => (typeof v === 'number' && Number.isFinite(v) ? v : null);
-const oneOf = (v, allowed, fallback) => (typeof v === 'string' && Object.hasOwn(allowed, v) ? v : fallback);
+// `allowed` is a list of keys or an object whose keys are the allowed values.
+const oneOf = (v, allowed, fallback) =>
+  typeof v === 'string' && (Array.isArray(allowed) ? allowed.includes(v) : Object.hasOwn(allowed, v)) ? v : fallback;
 const id = v => (typeof v === 'string' && ID_RE.test(v) ? v : uid());
 const iso = v => { const d = new Date(typeof v === 'string' ? v : NaN); return isNaN(d) ? new Date().toISOString() : d.toISOString(); };
 const image = v => {
@@ -30,7 +33,7 @@ const cleanHistory = h => list(h).map(x => ({ date: iso(x.date), km: finite(x.km
 const cleanComponent = c => ({
   id: id(c.id),
   category: oneOf(c.category, CATEGORIES, 'chain'),
-  name: text(c.name, 'Komponent'),
+  name: text(c.name, en['component.defaultName']),
   brand: text(c.brand), model: text(c.model),
   installedAt: iso(c.installedAt),
   km: finite(c.km),
@@ -47,7 +50,7 @@ const cleanRun = r => ({
 });
 const cleanBike = b => ({
   id: id(b.id),
-  name: text(b.name, 'Ny cykel'), brand: text(b.brand), model: text(b.model),
+  name: text(b.name, en['bike.defaultName']), brand: text(b.brand), model: text(b.model),
   year: finiteOrNull(b.year),
   type: oneOf(b.type, BIKE_TYPES, 'road'),
   brakes: b.brakes === 'rim' ? 'rim' : 'disc',
@@ -62,7 +65,7 @@ const cleanShoe = s => {
   const foam = oneOf(s.foam, FOAMS, 'eva');
   return {
     id: id(s.id),
-    name: text(s.name, 'Ny sko'), brand: text(s.brand), model: text(s.model),
+    name: text(s.name, en['shoe.defaultName']), brand: text(s.brand), model: text(s.model),
     sizeEU: positive(s.sizeEU, 42), foam,
     recoveryHours: positive(s.recoveryHours, FOAMS[foam].hours),
     lifespanKm: positive(s.lifespanKm, FOAMS[foam].km),

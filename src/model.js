@@ -1,5 +1,6 @@
 // Calculations: wear, rides, foam recovery and background colours.
 import { BACKGROUNDS, uid } from './data.js';
+import { t } from './i18n/index.js';
 
 const DAY = 86400000;
 
@@ -12,10 +13,10 @@ export const km1 = v => `${num(v, 1)} km`;
 
 export function duration(ms) {
   const minutes = Math.ceil(ms / 60000);
-  if (minutes < 1) return 'under en minut';
-  const h = Math.floor(minutes / 60), m = minutes % 60;
-  if (h === 0) return `${m} min`;
-  return m === 0 ? `${h} h` : `${h} h ${m} min`;
+  if (minutes < 1) return t('time.lessThanMinute');
+  const hours = Math.floor(minutes / 60), rest = minutes % 60;
+  if (hours === 0) return t('time.minutes', { minutes: rest });
+  return rest === 0 ? t('time.hours', { hours }) : t('time.hoursMinutes', { hours, minutes: rest });
 }
 
 export const dateText = iso => new Date(iso).toLocaleDateString('sv-SE', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -24,9 +25,9 @@ export const weekdayTime = d => d.toLocaleString('sv-SE', { weekday: 'long', hou
 export function daysAgo(iso) {
   if (!iso) return '–';
   const days = Math.floor((startOfDay(new Date()) - startOfDay(new Date(iso))) / DAY);
-  if (days < 1) return 'Idag';
-  if (days === 1) return 'Igår';
-  return `${days} d sedan`;
+  if (days < 1) return t('date.today');
+  if (days === 1) return t('date.yesterday');
+  return t('date.daysAgo', { days });
 }
 
 const startOfDay = d => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
@@ -45,17 +46,21 @@ export function wear(component, now = new Date()) {
 }
 
 export function wearLevel(w) {
-  if (w == null) return { key: 'unknown', label: 'Ingen livslängd satt', color: 'var(--faint)' };
-  if (w < 0.6) return { key: 'fresh', label: 'Bra skick', color: 'var(--sage)' };
-  if (w < 0.85) return { key: 'used', label: 'Använd', color: 'var(--lime)' };
-  if (w < 1) return { key: 'soon', label: 'Byt snart', color: 'var(--peach)' };
-  return { key: 'due', label: 'Dags att byta', color: 'var(--coral)' };
+  if (w == null) return { key: 'unknown', label: t('wear.unknown'), color: 'var(--faint)' };
+  if (w < 0.6) return { key: 'fresh', label: t('wear.fresh'), color: 'var(--sage)' };
+  if (w < 0.85) return { key: 'used', label: t('wear.used'), color: 'var(--lime)' };
+  if (w < 1) return { key: 'soon', label: t('wear.soon'), color: 'var(--peach)' };
+  return { key: 'due', label: t('wear.due'), color: 'var(--coral)' };
 }
 
 export function componentUsage(c) {
   const days = Math.floor((Date.now() - new Date(c.installedAt)) / DAY);
-  const parts = [c.lifespanKm ? `${kmNumber(c.km)} av ${km(c.lifespanKm)}` : km(c.km)];
-  parts.push(c.lifespanDays ? `${days} av ${c.lifespanDays} dagar` : `${days} dagar`);
+  const parts = [c.lifespanKm ? t('component.usage.kmOf', { used: kmNumber(c.km), lifespan: km(c.lifespanKm) }) : km(c.km)];
+  parts.push(
+    c.lifespanDays
+      ? t('component.usage.daysOf', { days, count: c.lifespanDays })
+      : t('component.usage.days', { count: days }),
+  );
   return parts.join(' · ');
 }
 

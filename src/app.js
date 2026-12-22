@@ -11,6 +11,8 @@ import {
   compression, timeUntilReady, load, shoeStats, palette, readImage,
 } from './model.js';
 import { html, raw, attrs } from './ui/html.js';
+import { th } from './ui/translate.js';
+import { t, labels, getLocale, builtInName } from './i18n/index.js';
 
 // MARK: - Helpers
 
@@ -70,14 +72,26 @@ const find = id => state.bikes.find(b => b.id === id) ?? state.shoes.find(s => s
 
 // MARK: - Rendering
 
+/** Text that lives in index.html rather than in a template: the page language and a few labels. */
+function applyStaticText() {
+  document.documentElement.lang = getLocale();
+  document.title = t('app.name');
+  $('#settings-button').setAttribute('aria-label', t('nav.settings'));
+  $('#tabs').setAttribute('aria-label', t('nav.tabs'));
+}
+
+/** The name shown for a component. A name that is not one of the built-in names is a custom name and is kept. */
+const componentName = c => builtInName(`category.${c.category}`, c.name);
+
 function render() {
   const list = items();
   const bikes = state.mode === 'bikes';
-  $('#title').textContent = bikes ? 'GARAGE' : 'SKOR';
+  applyStaticText();
+  $('#title').textContent = t(bikes ? 'app.title.bikes' : 'app.title.shoes');
   $('#mode-button').innerHTML = bikes ? ICON.shoe : ICON.bike;
-  $('#mode-button').setAttribute('aria-label', bikes ? 'Visa löparskor' : 'Visa cyklar');
+  $('#mode-button').setAttribute('aria-label', t(bikes ? 'nav.showShoes' : 'nav.showBikes'));
   $('#add-button').innerHTML = ICON.plus;
-  $('#add-button').setAttribute('aria-label', bikes ? 'Ny cykel' : 'Ny sko');
+  $('#add-button').setAttribute('aria-label', t(bikes ? 'nav.newBike' : 'nav.newShoe'));
   $('#settings-button').innerHTML = ICON.gear;
   renderAccount();
 
@@ -107,15 +121,14 @@ function render() {
 
 function emptyState() {
   const bikes = state.mode === 'bikes';
+  const kind = bikes ? 'bikes' : 'shoes';
   return html`<div class="empty">
     <div class="breathing">${bikes ? ICON.bike : ICON.shoe}</div>
-    <p class="eyebrow">${bikes ? 'Välkommen' : 'Löparskor'}</p>
-    <h2>${bikes ? 'Ett tomt garage' : 'Inga skor än'}</h2>
-    <p>${bikes
-      ? 'Lägg till dina cyklar och hjul. Sedan håller appen koll på slitaget, så att du kan fokusera på cyklingen.'
-      : 'Lägg till dina skor. Appen räknar kilometrarna och visar när skummet har återhämtat sig efter ett pass.'}</p>
-    <button class="pill primary" style="flex:none;padding:14px 28px" data-action="add">${bikes ? 'Lägg till cykel' : 'Lägg till sko'}</button>
-    <button class="link-button" data-action="samples">${bikes ? 'Lägg in exempelcyklarna' : 'Lägg in exempelskorna'}</button>
+    <p class="eyebrow">${t(`empty.${kind}.eyebrow`)}</p>
+    <h2>${t(`empty.${kind}.title`)}</h2>
+    <p>${t(`empty.${kind}.text`)}</p>
+    <button class="pill primary" style="flex:none;padding:14px 28px" data-action="add">${t(`empty.${kind}.add`)}</button>
+    <button class="link-button" data-action="samples">${t(`empty.${kind}.samples`)}</button>
   </div>`;
 }
 
@@ -135,7 +148,7 @@ function componentRow(bike, c) {
   const level = wearLevel(w);
   const sub = join([c.brand, c.model], ' ');
   return html`<button class="list-row" data-action="component" data-bike="${bike.id}" data-id="${c.id}">
-    <div class="row-head"><span class="row-title">${c.name}${sub ? html` <span style="color:var(--faint)">${sub}</span>` : ''}</span>
+    <div class="row-head"><span class="row-title">${componentName(c)}${sub ? html` <span style="color:var(--faint)">${sub}</span>` : ''}</span>
       <span class="level" style="color:${level.color}">${level.label}</span></div>
     ${wearBar(w)}
     <span class="row-sub">${componentUsage(c)}</span>
@@ -153,11 +166,11 @@ function bikePage(bike) {
     : html`<div class="hero-empty">${ICON.bike}</div>`;
 
   const comps = whole
-    ? [['frame', 'Ram & drivlina'], ['wheels', 'Hjul']].map(([place, title]) => {
+    ? [['frame', t('bike.group.frame')], ['wheels', t('bike.group.wheels')]].map(([place, title]) => {
         const list = sortedByWear(bike.components.filter(c => (CATEGORIES[c.category]?.place ?? 'frame') === place));
         return list.length ? html`<div class="card"><p class="eyebrow">${title}</p><div class="list">${list.map(c => componentRow(bike, c))}</div></div>` : '';
       })
-    : html`<div class="card"><p class="eyebrow">Mest slitet</p><div class="list">${
+    : html`<div class="card"><p class="eyebrow">${t('bike.mostWorn')}</p><div class="list">${
         sortedByWear(bike.components).slice(0, wide.matches ? 6 : 4).map(c => componentRow(bike, c))}</div></div>`;
 
   const rides = [...bike.rides].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
@@ -169,24 +182,24 @@ function bikePage(bike) {
     </div>
     <div class="col-side">
       <div class="header">
-        <p class="eyebrow">${join([bike.brand, BIKE_TYPES[bike.type]])}</p>
+        <p class="eyebrow">${join([bike.brand, t(`bikeType.${bike.type}`)])}</p>
         <h2 class="name">${bike.name}</h2>
         <p class="subtitle">${join([bike.model, bike.year])}</p>
       </div>
       <div class="stats">
-        ${stat('gauge', 'Km totalt', kmNumber(s.totalKm))}
-        ${stat('bike', 'Turer', s.rides)}
-        ${stat('alert', 'Att byta', s.due, s.due ? 'var(--coral)' : 'var(--sand)')}
-        ${stat('hourglass', 'Byt snart', s.soon, s.soon ? 'var(--peach)' : 'var(--sand)')}
+        ${stat('gauge', t('stat.kmTotal'), kmNumber(s.totalKm))}
+        ${stat('bike', t('stat.rides'), s.rides)}
+        ${stat('alert', t('stat.due'), s.due, s.due ? 'var(--coral)' : 'var(--sand)')}
+        ${stat('hourglass', t('stat.soon'), s.soon, s.soon ? 'var(--peach)' : 'var(--sand)')}
       </div>
       <div class="actions">
         <button class="pill wide" data-action="toggle-whole" data-id="${bike.id}">${whole
-          ? html`${ICON.back}${wide.matches ? 'Mest slitet' : 'Tillbaka'}`
-          : html`${ICON.wrench}${wide.matches ? 'Alla komponenter' : 'Komponenter'}`}</button>
-        <button class="pill" data-action="ride" data-id="${bike.id}">${ICON.plus}Logga km</button>
-        <button class="pill" data-action="edit" data-id="${bike.id}">${ICON.list}Detaljer</button>
+          ? html`${ICON.back}${t(wide.matches ? 'bike.mostWorn' : 'bike.back')}`
+          : html`${ICON.wrench}${t(wide.matches ? 'bike.allComponents' : 'bike.components')}`}</button>
+        <button class="pill" data-action="ride" data-id="${bike.id}">${ICON.plus}${t('bike.logKm')}</button>
+        <button class="pill" data-action="edit" data-id="${bike.id}">${ICON.list}${t('common.details')}</button>
       </div>
-      ${rides.length ? html`<div class="card rides"><p class="eyebrow">Senaste turer</p><div class="list">${rides.map(r => html`
+      ${rides.length ? html`<div class="card rides"><p class="eyebrow">${t('bike.recentRides')}</p><div class="list">${rides.map(r => html`
         <div class="list-row" style="cursor:default"><div class="row-head">
           <span><span class="row-title">${r.title ?? dateText(r.date)}</span><br>
           <span class="row-sub">${join([r.title ? dateText(r.date) : null, r.source])}</span></span>
@@ -239,12 +252,16 @@ function recoveryHTML(shoe, now = new Date()) {
         <circle class="track" cx="32" cy="32" r="28"/>
         <circle class="value" cx="32" cy="32" r="28" stroke="${color}" stroke-dasharray="${circumference}" stroke-dashoffset="${circumference * (1 - recovered)}"/>
       </svg><span>${Math.round(recovered * 100)}</span></div>
-      <div><p class="eyebrow">Återhämtning</p>
-        <div class="recovery-title">${ready ? 'Redo att springa' : `Redo om ${duration(left)}`}</div>
-        ${ready ? '' : html`<div class="row-sub" style="font-size:13px">Ungefär ${weekdayTime(new Date(now.getTime() + left))}</div>`}
+      <div><p class="eyebrow">${t('shoe.recovery')}</p>
+        <div class="recovery-title">${ready ? t('shoe.ready') : t('shoe.readyIn', { duration: duration(left) })}</div>
+        ${ready ? '' : html`<div class="row-sub" style="font-size:13px">${t('shoe.approximately', { time: weekdayTime(new Date(now.getTime() + left)) })}</div>`}
       </div>
     </div>
-    <p class="small" style="margin-top:14px">Skummet är ${Math.round(Math.min(c, 1.5) * 100)} % hoptryckt jämfört med direkt efter ett 10 km-pass. Uppskattningen bygger på din vikt (${Math.round(state.settings.weightKg)} kg), skostorleken och skummets återhämtningstid (${Math.round(shoe.recoveryHours)} h).</p>`;
+    <p class="small" style="margin-top:14px">${t('shoe.compression', {
+      percent: Math.round(Math.min(c, 1.5) * 100),
+      weight: Math.round(state.settings.weightKg),
+      hours: Math.round(shoe.recoveryHours),
+    })}</p>`;
 }
 
 function shoePage(shoe) {
@@ -259,26 +276,26 @@ function shoePage(shoe) {
     </div>
     <div class="col-side">
       <div class="header">
-        <p class="eyebrow">${join([shoe.brand, FOAMS[shoe.foam]?.name])}</p>
+        <p class="eyebrow">${join([shoe.brand, FOAMS[shoe.foam] && t(`foam.${shoe.foam}`)])}</p>
         <h2 class="name">${shoe.name}</h2>
-        <p class="subtitle">${join([shoe.model, `EU ${String(shoe.sizeEU).replace('.', ',')}`])}</p>
+        <p class="subtitle">${join([shoe.model, t('shoe.size', { size: String(shoe.sizeEU).replace('.', ',') })])}</p>
       </div>
       <div class="stats">
-        ${stat('run', 'Km totalt', kmNumber(s.totalKm))}
-        ${stat('hash', 'Pass', s.runs)}
-        ${stat('hourglass', 'Km kvar', kmNumber(s.kmLeft), level.color)}
-        ${stat('clock', 'Senaste pass', daysAgo(s.last?.date))}
+        ${stat('run', t('stat.kmTotal'), kmNumber(s.totalKm))}
+        ${stat('hash', t('stat.runs'), s.runs)}
+        ${stat('hourglass', t('stat.kmLeft'), kmNumber(s.kmLeft), level.color)}
+        ${stat('clock', t('stat.lastRun'), daysAgo(s.last?.date))}
       </div>
       <div class="card wear-card" style="display:flex;flex-direction:column;gap:10px">
-        <div class="row-head"><p class="eyebrow">Slitage</p><span class="level" style="color:${level.color}">${level.label}</span></div>
+        <div class="row-head"><p class="eyebrow">${t('shoe.wear')}</p><span class="level" style="color:${level.color}">${level.label}</span></div>
         ${wearBar(s.wear)}
-        <span class="row-sub">${kmNumber(s.totalKm)} av ${km(shoe.lifespanKm)}</span>
+        <span class="row-sub">${t('shoe.wearOf', { used: kmNumber(s.totalKm), lifespan: km(shoe.lifespanKm) })}</span>
       </div>
       <div class="actions">
-        <button class="pill" data-action="run" data-id="${shoe.id}">${ICON.plus}Logga pass</button>
-        <button class="pill" data-action="edit" data-id="${shoe.id}">${ICON.list}Detaljer</button>
+        <button class="pill" data-action="run" data-id="${shoe.id}">${ICON.plus}${t('shoe.logRun')}</button>
+        <button class="pill" data-action="edit" data-id="${shoe.id}">${ICON.list}${t('common.details')}</button>
       </div>
-      ${runs.length ? html`<div class="card rides"><p class="eyebrow">Senaste pass</p><div class="list">${runs.map(r => html`
+      ${runs.length ? html`<div class="card rides"><p class="eyebrow">${t('shoe.recentRuns')}</p><div class="list">${runs.map(r => html`
         <div class="list-row" style="cursor:default"><div class="row-head">
           <span><span class="row-title">${r.title ?? dateText(r.date)}</span><br>
           <span class="row-sub">${join([r.title ? dateText(r.date) : null, r.minutes ? duration(r.minutes * 60000) : null, r.source])}</span></span>
@@ -376,11 +393,11 @@ setInterval(() => {
 
 const sheet = $('#sheet');
 
-function openSheet({ title, body, saveLabel = 'Spara', onSave, onMount, cancelLabel = 'Avbryt', hideSave = false }) {
+function openSheet({ title, body, saveLabel = t('common.save'), onSave, onMount, cancelLabel = t('common.cancel'), hideSave = false }) {
   sheet.innerHTML = html`<form class="sheet-inner" novalidate tabindex="-1">
     <header class="sheet-head">
       <h2>${title}</h2>
-      <button type="button" class="icon-button" data-close aria-label="Stäng">${ICON.close}</button>
+      <button type="button" class="icon-button" data-close aria-label="${t('common.close')}">${ICON.close}</button>
     </header>
     <div class="sheet-body">${body}</div>
     <footer class="sheet-foot">
@@ -393,7 +410,7 @@ function openSheet({ title, body, saveLabel = 'Spara', onSave, onMount, cancelLa
   $$('.file-picker input[type=file]', sheet).forEach(input => input.addEventListener('change', () => {
     const file = input.files[0];
     const picker = input.closest('.file-picker');
-    $('.file-name', picker).textContent = file ? file.name : 'Ingen bild vald';
+    $('.file-name', picker).textContent = file ? file.name : t('picture.none');
     if (file) $('.file-thumb', picker).outerHTML = html`<img class="file-thumb" src="${URL.createObjectURL(file)}" alt="">`;
   }));
   form.addEventListener('submit', async event => {
@@ -425,17 +442,17 @@ const toggle = (label, name, checked) =>
   html`<label class="toggle wide"><input type="checkbox" role="switch" name="${name}"${attrs({ checked })}><span class="switch" aria-hidden="true"></span><span>${label}</span></label>`;
 /** A button. `attributes` is an object of extra attributes, for example { 'data-delete': true }. */
 const button = (label, attributes = {}, kind = '') => html`<button type="button" class="btn ${kind}"${attrs(attributes)}>${label}</button>`;
-const filePicker = current => html`<div class="input wide"><span class="input-label">Bild</span>
+const filePicker = current => html`<div class="input wide"><span class="input-label">${t('field.picture')}</span>
     <div class="file-picker">
       ${current ? html`<img class="file-thumb" src="${current}" alt="">` : html`<span class="file-thumb no-image">${ICON.image}</span>`}
-      <label class="btn">Välj bild<input type="file" name="image" accept="image/*" class="visually-hidden"></label>
-      <span class="file-name">${current ? 'Nuvarande bild' : 'Ingen bild vald'}</span>
+      <label class="btn">${t('picture.choose')}<input type="file" name="image" accept="image/*" class="visually-hidden"></label>
+      <span class="file-name">${t(current ? 'picture.current' : 'picture.none')}</span>
     </div></div>`;
 /** A section of the form. layout: 'form-grid' (fields in two columns), 'form-actions' (buttons) or 'form-list'. */
 const group = (title, rows, footer = '', layout = 'form-grid') =>
   html`<section class="form-section">${title ? html`<h3 class="section-title">${title}</h3>` : ''}
     <div class="${layout}">${rows}</div>${footer ? html`<p class="hint">${footer}</p>` : ''}</section>`;
-const bgOptions = Object.fromEntries(Object.entries(BACKGROUNDS).map(([k, v]) => [k, v.name]));
+const bgOptions = () => labels('background', Object.keys(BACKGROUNDS));
 
 async function applyImage(form, target) {
   const file = form.elements.image?.files?.[0];
@@ -445,10 +462,10 @@ async function applyImage(form, target) {
     // Signed in: the image is uploaded to the account. Otherwise it is stored in the browser.
     const image = await storeImage(result.image, target.image);
     Object.assign(target, { image, hue: result.hue, sat: result.sat });
-    if (!result.transparent) alert('Bilden har en bakgrund. På webben tas den inte bort automatiskt. Använd gärna en PNG utan bakgrund, till exempel från Photoroom.');
+    if (!result.transparent) alert(t('picture.hasBackground'));
     return true;
   } catch {
-    alert(account.user ? 'Bilden kunde inte laddas upp. Kontrollera nätet och försök igen.' : 'Bilden kunde inte läsas in.');
+    alert(t(account.user ? 'picture.uploadFailed' : 'picture.readFailed'));
     return false;
   }
 }
@@ -456,12 +473,12 @@ async function applyImage(form, target) {
 // Log km
 function rideSheet(bike) {
   openSheet({
-    title: 'Logga km',
+    title: t('sheet.ride.title'),
     body: group('', [
-      field('Distans', numberInput('km', '', '0', 'big'), { wide: true, unit: 'km' }),
-      field('Datum', html`<input type="date" name="date" value="${toDateInput(new Date())}" max="${toDateInput(new Date())}">`),
-      field('Namn', textInput('title', '', 'Valfritt')),
-    ], 'Kilometrarna läggs på alla komponenter som satt på cykeln den dagen.'),
+      field(t('field.distance'), numberInput('km', '', '0', 'big'), { wide: true, unit: 'km' }),
+      field(t('field.date'), html`<input type="date" name="date" value="${toDateInput(new Date())}" max="${toDateInput(new Date())}">`),
+      field(t('field.name'), textInput('title', '', t('common.optional'))),
+    ], t('sheet.ride.hint')),
     onSave(form) {
       const distance = parseNumber(form.elements.km.value);
       if (!distance || distance <= 0) { form.elements.km.focus(); return false; }
@@ -477,23 +494,23 @@ function bikeSheet(bike) {
   const isNew = !bike;
   const b = bike ?? { name: '', brand: '', model: '', year: '', type: 'road', brakes: 'disc', background: 'automatic', startKm: 0 };
   openSheet({
-    title: isNew ? 'Ny cykel' : b.name,
-    body: [group('Cykel', [
-      field('Namn', textInput('name', b.name, 't.ex. Inflite')),
-      field('Märke', textInput('brand', b.brand)),
-      field('Modell', textInput('model', b.model)),
-      field('Årsmodell', numberInput('year', b.year, '')),
-      field('Typ', select('type', BIKE_TYPES, b.type)),
-      field('Bromsar', select('brakes', { disc: 'Skivbroms', rim: 'Fälgbroms' }, b.brakes)),
-      field('Km innan appen', numberInput('startKm', b.startKm), { unit: 'km' }),
-    ]), group('Bild', [
+    title: isNew ? t('nav.newBike') : b.name,
+    body: [group(t('sheet.bike.group'), [
+      field(t('field.name'), textInput('name', b.name, t('sheet.bike.namePlaceholder'))),
+      field(t('field.brand'), textInput('brand', b.brand)),
+      field(t('field.model'), textInput('model', b.model)),
+      field(t('field.year'), numberInput('year', b.year, '')),
+      field(t('field.type'), select('type', labels('bikeType', BIKE_TYPES), b.type)),
+      field(t('field.brakes'), select('brakes', labels('brakes', ['disc', 'rim']), b.brakes)),
+      field(t('field.startKm'), numberInput('startKm', b.startKm), { unit: 'km' }),
+    ]), group(t('field.picture'), [
       filePicker(b.image),
-      field('Bakgrund', select('background', bgOptions, b.background), { wide: true }),
-    ], 'En PNG utan bakgrund blir finast. Färgen på sidan hämtas från bilden.'),
-      isNew ? '' : group('', [button('Ta bort cykel', { 'data-delete': true }, 'danger')], '', 'form-actions')],
+      field(t('field.background'), select('background', bgOptions(), b.background), { wide: true }),
+    ], t('picture.hint')),
+      isNew ? '' : group('', [button(t('sheet.bike.delete'), { 'data-delete': true }, 'danger')], '', 'form-actions')],
     onMount(form) {
       $('[data-delete]', form)?.addEventListener('click', () => {
-        if (!confirm(`Ta bort ${b.name}? Cykeln, dess komponenter och turer raderas.`)) return;
+        if (!confirm(t('sheet.bike.confirmDelete', { name: b.name }))) return;
         forgetImage(b.image);
         state.bikes = state.bikes.filter(x => x.id !== b.id);
         save(); sheet.close(); render();
@@ -503,7 +520,7 @@ function bikeSheet(bike) {
       const e = form.elements;
       const target = isNew ? newBike({ brakes: e.brakes.value }) : bike;
       if (!(await applyImage(form, target))) return false;
-      target.name = e.name.value.trim() || (e.model.value.trim() || 'Ny cykel');
+      target.name = e.name.value.trim() || (e.model.value.trim() || t('bike.defaultName'));
       target.brand = e.brand.value.trim();
       target.model = e.model.value.trim();
       target.year = parseNumber(e.year.value);
@@ -530,27 +547,27 @@ function adaptBrakes(bike, brakes) {
 // Component
 function componentSheet(bike, c) {
   openSheet({
-    title: c.name,
-    body: [group('Komponent', [
-      field('Märke', textInput('brand', c.brand)),
-      field('Modell', textInput('model', c.model)),
-      field('Monterad', html`<input type="date" name="installed" value="${toDateInput(new Date(c.installedAt))}">`),
-      field('Sedan byte', numberInput('km', Math.round(c.km)), { unit: 'km' }),
-    ]), group('Livslängd', [
-      field('Distans', numberInput('lifespanKm', c.lifespanKm, '–'), { unit: 'km' }),
-      field('Tid', numberInput('lifespanDays', c.lifespanDays, '–'), { unit: 'dagar' }),
-    ], 'Slitaget är det som tar slut först av kilometer och tid. Lämna tomt för att bara räkna det ena.'),
+    title: componentName(c),
+    body: [group(t('sheet.component.group'), [
+      field(t('field.brand'), textInput('brand', c.brand)),
+      field(t('field.model'), textInput('model', c.model)),
+      field(t('field.installed'), html`<input type="date" name="installed" value="${toDateInput(new Date(c.installedAt))}">`),
+      field(t('field.sinceReplacement'), numberInput('km', Math.round(c.km)), { unit: 'km' }),
+    ]), group(t('sheet.component.lifespan'), [
+      field(t('field.distance'), numberInput('lifespanKm', c.lifespanKm, '–'), { unit: 'km' }),
+      field(t('field.time'), numberInput('lifespanDays', c.lifespanDays, '–'), { unit: t('unit.days') }),
+    ], t('sheet.component.lifespanHint')),
       group('', [
-        button('Byt komponent idag', { 'data-replace': true }),
-        button('Ta bort komponent', { 'data-delete': true }, 'danger'),
-      ], (c.history ?? []).length ? `Bytt ${c.history.length} gång${c.history.length > 1 ? 'er' : ''}, senast ${dateText(c.installedAt)}.` : '', 'form-actions')],
+        button(t('sheet.component.replaceToday'), { 'data-replace': true }),
+        button(t('sheet.component.delete'), { 'data-delete': true }, 'danger'),
+      ], (c.history ?? []).length ? t('sheet.component.history', { count: c.history.length, date: dateText(c.installedAt) }) : '', 'form-actions')],
     onMount(form) {
       $('[data-replace]', form).addEventListener('click', () => {
         replaceComponent(c, { brand: form.elements.brand.value.trim(), model: form.elements.model.value.trim() });
         save(); sheet.close(); render();
       });
       $('[data-delete]', form).addEventListener('click', () => {
-        if (!confirm(`Ta bort ${c.name}?`)) return;
+        if (!confirm(t('sheet.component.confirmDelete', { name: componentName(c) }))) return;
         bike.components = bike.components.filter(x => x.id !== c.id);
         save(); sheet.close(); render();
       });
@@ -572,24 +589,24 @@ function componentSheet(bike, c) {
 function runSheet(shoe) {
   const now = new Date();
   openSheet({
-    title: 'Logga pass',
+    title: t('sheet.run.title'),
     body: group('', [
-      field('Distans', numberInput('km', '', '0', 'big'), { wide: true, unit: 'km' }),
-      field('Tid', numberInput('minutes', '', 'Valfritt'), { unit: 'min' }),
-      field('Avslutat', html`<input type="datetime-local" name="end" value="${toDateTimeInput(now)}" max="${toDateTimeInput(now)}">`),
-    ], html`<span data-preview>Skummet börjar återhämta sig när passet är slut.</span>`),
+      field(t('field.distance'), numberInput('km', '', '0', 'big'), { wide: true, unit: 'km' }),
+      field(t('field.time'), numberInput('minutes', '', t('common.optional')), { unit: 'min' }),
+      field(t('field.endedAt'), html`<input type="datetime-local" name="end" value="${toDateTimeInput(now)}" max="${toDateTimeInput(now)}">`),
+    ], html`<span data-preview>${t('sheet.run.previewDefault')}</span>`),
     onMount(form) {
       const preview = () => {
         const distance = parseNumber(form.elements.km.value);
         const end = new Date(form.elements.end.value);
         const out = $('[data-preview]', form);
-        if (!distance || isNaN(end)) { out.textContent = 'Skummet börjar återhämta sig när passet är slut.'; return; }
+        if (!distance || isNaN(end)) { out.textContent = t('sheet.run.previewDefault'); return; }
         const weight = state.settings.weightKg;
         const c = compression(shoe, weight, end) + load(distance, weight, shoe.sizeEU);
         const ready = new Date(end.getTime() + timeUntilReady(c, shoe.recoveryHours));
         out.textContent = ready > new Date()
-          ? `${shoe.name} beräknas vara redo igen ${weekdayTime(ready)}.`
-          : `${shoe.name} har redan återhämtat sig efter det här passet.`;
+          ? t('sheet.run.previewReady', { shoe: shoe.name, time: weekdayTime(ready) })
+          : t('sheet.run.previewRecovered', { shoe: shoe.name });
       };
       form.addEventListener('input', preview);
     },
@@ -611,27 +628,27 @@ function shoeSheet(shoe) {
   const s = shoe ?? newShoe({});
   const runs = [...s.runs].sort((a, b) => b.date.localeCompare(a.date));
   openSheet({
-    title: isNew ? 'Ny sko' : s.name,
-    body: [group('Sko', [
-      field('Namn', textInput('name', isNew ? '' : s.name, 't.ex. Tempoaren')),
-      field('Märke', textInput('brand', s.brand)),
-      field('Modell', textInput('model', s.model)),
-      field('Storlek (EU)', numberInput('size', String(s.sizeEU).replace('.', ','), '42')),
-    ]), group('Skum och återhämtning', [
-      field('Skum', select('foam', Object.fromEntries(Object.entries(FOAMS).map(([k, v]) => [k, v.name])), s.foam)),
-      field('Återhämtning', numberInput('hours', s.recoveryHours), { unit: 'h' }),
-      field('Livslängd', numberInput('lifespan', s.lifespanKm), { unit: 'km' }),
-      field('Km innan appen', numberInput('startKm', s.startKm), { unit: 'km' }),
-    ], 'Tiden det tar för skummet att återhämta sig efter ett pass på 10 km för en löpare på 70 kg i storlek 42. Byte av skum fyller i nya förslag.'),
-      group('Bild', [
+    title: isNew ? t('nav.newShoe') : s.name,
+    body: [group(t('sheet.shoe.group'), [
+      field(t('field.name'), textInput('name', isNew ? '' : s.name, t('sheet.shoe.namePlaceholder'))),
+      field(t('field.brand'), textInput('brand', s.brand)),
+      field(t('field.model'), textInput('model', s.model)),
+      field(t('field.size'), numberInput('size', String(s.sizeEU).replace('.', ','), '42')),
+    ]), group(t('sheet.shoe.foamGroup'), [
+      field(t('field.foam'), select('foam', labels('foam', Object.keys(FOAMS)), s.foam)),
+      field(t('field.recoveryTime'), numberInput('hours', s.recoveryHours), { unit: 'h' }),
+      field(t('field.lifespan'), numberInput('lifespan', s.lifespanKm), { unit: 'km' }),
+      field(t('field.startKm'), numberInput('startKm', s.startKm), { unit: 'km' }),
+    ], t('sheet.shoe.foamHint')),
+      group(t('field.picture'), [
         filePicker(s.image),
-        field('Bakgrund', select('background', bgOptions, s.background), { wide: true }),
-        toggle('Spegelvänd bild', 'flipped', s.flipped),
-        isNew ? '' : toggle('Pensionerad', 'retired', s.retired),
+        field(t('field.background'), select('background', bgOptions(), s.background), { wide: true }),
+        toggle(t('sheet.shoe.flipped'), 'flipped', s.flipped),
+        isNew ? '' : toggle(t('sheet.shoe.retired'), 'retired', s.retired),
       ]),
-      runs.length ? group('Pass', runs.map(r => html`<div class="list-item"><span>${dateText(r.date)} · ${km1(r.km)}</span>
-          ${button('Ta bort', { 'data-delete-run': r.id }, 'small danger')}</div>`), '', 'form-list') : '',
-      isNew ? '' : group('', [button('Ta bort sko', { 'data-delete': true }, 'danger')], '', 'form-actions')],
+      runs.length ? group(t('sheet.shoe.runs'), runs.map(r => html`<div class="list-item"><span>${dateText(r.date)} · ${km1(r.km)}</span>
+          ${button(t('common.remove'), { 'data-delete-run': r.id }, 'small danger')}</div>`), '', 'form-list') : '',
+      isNew ? '' : group('', [button(t('sheet.shoe.delete'), { 'data-delete': true }, 'danger')], '', 'form-actions')],
     onMount(form) {
       form.elements.foam.addEventListener('change', () => {
         const foam = FOAMS[form.elements.foam.value];
@@ -644,7 +661,7 @@ function shoeSheet(shoe) {
         save(); render();
       }));
       $('[data-delete]', form)?.addEventListener('click', () => {
-        if (!confirm(`Ta bort ${s.name}? Skon och alla dess pass raderas.`)) return;
+        if (!confirm(t('sheet.shoe.confirmDelete', { name: s.name }))) return;
         forgetImage(s.image);
         state.shoes = state.shoes.filter(x => x.id !== s.id);
         save(); sheet.close(); render();
@@ -653,7 +670,7 @@ function shoeSheet(shoe) {
     async onSave(form) {
       const e = form.elements;
       if (!(await applyImage(form, s))) return false;
-      s.name = e.name.value.trim() || e.model.value.trim() || 'Ny sko';
+      s.name = e.name.value.trim() || e.model.value.trim() || t('shoe.defaultName');
       s.brand = e.brand.value.trim();
       s.model = e.model.value.trim();
       s.sizeEU = parseNumber(e.size.value) ?? 42;
@@ -673,28 +690,26 @@ function shoeSheet(shoe) {
 function settingsSheet() {
   const a = state.settings.appearance;
   openSheet({
-    title: 'Inställningar',
+    title: t('nav.settings'),
     cancelLabel: '',
-    saveLabel: 'Klar',
+    saveLabel: t('common.done'),
     body: [
-      group('Utseende', [html`<div class="chips wide" role="group" aria-label="Utseende">
-        ${[['system', 'Automatiskt'], ['light', 'Ljust'], ['dark', 'Mörkt']].map(([k, v]) =>
-          html`<button type="button" class="chip" data-appearance="${k}" aria-pressed="${String(k === a)}">${v}</button>`)}</div>`],
-      'Automatiskt följer enhetens ljusa eller mörka läge.'),
-      group('Löpning', [field('Din vikt', numberInput('weight', state.settings.weightKg), { unit: 'kg' })],
-        'Vikten används för att räkna ut hur hårt skummet trycks ihop under ett pass.'),
-      group('Data', [
-        button('Lägg in exempelcyklarna', { 'data-samples': 'bikes' }),
-        button('Lägg in exempelskorna', { 'data-samples': 'shoes' }),
-        button('Exportera till fil', { 'data-export': true }),
-        html`<label class="btn">Importera från fil<input id="import-file" type="file" accept="application/json" class="visually-hidden"></label>`,
-        button('Radera allt', { 'data-reset': true }, 'danger'),
-      ], account.user
-        ? 'Garaget sparas i ditt konto. Exportera om du vill ha en egen säkerhetskopia.'
-        : 'Allt sparas i den här webbläsaren. Exportera för att flytta datan till en annan dator eller som säkerhetskopia.', 'form-actions'),
+      group(t('settings.appearance'), [html`<div class="chips wide" role="group" aria-label="${t('settings.appearance')}">
+        ${['system', 'light', 'dark'].map(k =>
+          html`<button type="button" class="chip" data-appearance="${k}" aria-pressed="${String(k === a)}">${t(`settings.appearance.${k}`)}</button>`)}</div>`],
+      t('settings.appearance.hint')),
+      group(t('settings.running'), [field(t('field.weight'), numberInput('weight', state.settings.weightKg), { unit: 'kg' })],
+        t('settings.running.hint')),
+      group(t('settings.data'), [
+        button(t('empty.bikes.samples'), { 'data-samples': 'bikes' }),
+        button(t('empty.shoes.samples'), { 'data-samples': 'shoes' }),
+        button(t('settings.export'), { 'data-export': true }),
+        html`<label class="btn">${t('settings.import')}<input id="import-file" type="file" accept="application/json" class="visually-hidden"></label>`,
+        button(t('settings.reset'), { 'data-reset': true }, 'danger'),
+      ], t(account.user ? 'settings.data.hintAccount' : 'settings.data.hintLocal'), 'form-actions'),
       accountGroup(),
-      group('Synk', [html`<div class="readonly wide"><span>Strava och Garmin</span><span class="badge">Kommer</span></div>`],
-        'Synk från webben kräver en liten server som håller Stravas hemliga nyckel. Se README.'),
+      group(t('settings.sync'), [html`<div class="readonly wide"><span>${t('settings.sync.services')}</span><span class="badge">${t('settings.sync.soon')}</span></div>`],
+        t('settings.sync.hint')),
     ],
     onMount(form) {
       $('[data-login]', form)?.addEventListener('click', () => { sheet.close(); showLogin(); });
@@ -709,7 +724,7 @@ function settingsSheet() {
       }));
       $$('[data-samples]', form).forEach(btn => btn.addEventListener('click', () => {
         const added = insertSamples(btn.dataset.samples);
-        btn.textContent = added ? `${added} tillagda` : 'Finns redan';
+        btn.textContent = added ? t('settings.samples.added', { count: added }) : t('settings.samples.exists');
         render();
       }));
       $('[data-export]', form).addEventListener('click', () => {
@@ -726,7 +741,7 @@ function settingsSheet() {
         catch (error) { alert(error.message); }
       });
       $('[data-reset]', form).addEventListener('click', () => {
-        if (!confirm('Radera alla cyklar, skor, turer och pass i den här webbläsaren?')) return;
+        if (!confirm(t('settings.reset.confirm'))) return;
         resetAll(); save(); sheet.close(); render();
       });
     },
@@ -740,13 +755,13 @@ function settingsSheet() {
 function accountGroup() {
   if (!cloudEnabled) return '';
   if (account.user) {
-    return group('Konto', [
-      html`<div class="readonly wide"><span class="input-label">Inloggad som</span><span class="email">${account.user.email}</span></div>`,
-      button('Logga ut', { 'data-logout': true }, 'danger'),
-    ], 'Garaget och bilderna sparas i ditt konto och följer med mellan mobil och dator.', 'form-actions');
+    return group(t('settings.account'), [
+      html`<div class="readonly wide"><span class="input-label">${t('common.signedInAs')}</span><span class="email">${account.user.email}</span></div>`,
+      button(t('common.signOut'), { 'data-logout': true }, 'danger'),
+    ], t('settings.account.hintSignedIn'), 'form-actions');
   }
-  return group('Konto', [button('Logga in', { 'data-login': true })],
-    'Logga in för att spara garaget i ett konto. Det som finns här flyttas med första gången.', 'form-actions');
+  return group(t('settings.account'), [button(t('common.signIn'), { 'data-login': true })],
+    t('settings.account.hintSignedOut'), 'form-actions');
 }
 
 // MARK: - Account button
@@ -757,7 +772,7 @@ function renderAccount() {
   box.hidden = !cloudEnabled;
   if (!cloudEnabled) return;
   if (!account.user) {
-    box.innerHTML = html`<button class="login-pill" data-account-login aria-label="Logga in">${ICON.person}<span>Logga in</span></button>`;
+    box.innerHTML = html`<button class="login-pill" data-account-login aria-label="${t('common.signIn')}">${ICON.person}<span>${t('common.signIn')}</span></button>`;
     $('[data-account-login]', box).addEventListener('click', showLogin);
     return;
   }
@@ -765,15 +780,15 @@ function renderAccount() {
   box.innerHTML = html`
     <button class="avatar" aria-haspopup="true" aria-expanded="false" aria-controls="account-menu">
       <span aria-hidden="true">${(email[0] ?? '?').toUpperCase()}</span><span class="status-dot" aria-hidden="true"></span>
-      <span class="visually-hidden">Konto, inloggad som ${email}</span>
+      <span class="visually-hidden">${t('account.label', { email })}</span>
     </button>
     <div class="account-menu" id="account-menu" hidden>
-      <p class="eyebrow">Inloggad som</p>
+      <p class="eyebrow">${t('common.signedInAs')}</p>
       <p class="account-email">${email}</p>
       <p class="account-status" role="status"></p>
       <div class="account-actions">
-        <button class="btn small" data-menu-settings>Inställningar</button>
-        <button class="btn small danger" data-menu-logout>Logga ut</button>
+        <button class="btn small" data-menu-settings>${t('nav.settings')}</button>
+        <button class="btn small danger" data-menu-logout>${t('common.signOut')}</button>
       </div>
     </div>`;
   const button = $('.avatar', box), menu = $('.account-menu', box);
@@ -795,9 +810,9 @@ function renderAccountStatus() {
   if (!avatar) return;
   const state = account.error ? 'error' : account.syncing ? 'syncing' : 'saved';
   avatar.dataset.sync = state;
-  avatar.title = `${account.user?.email ?? ''} · ${account.error ?? (account.syncing ? 'Sparar …' : 'Allt är sparat')}`;
+  avatar.title = `${account.user?.email ?? ''} · ${account.error ?? t(account.syncing ? 'account.saving' : 'account.saved')}`;
   const status = $('.account-status', box);
-  if (status) status.textContent = account.error ?? (account.syncing ? 'Sparar …' : 'Allt är sparat i kontot');
+  if (status) status.textContent = account.error ?? t(account.syncing ? 'account.saving' : 'account.savedInAccount');
 }
 
 // Close the account menu on a click outside or Escape.
@@ -815,14 +830,14 @@ function showLogin() {
   view.setAttribute('aria-labelledby', 'login-title');
   view.innerHTML = html`<form class="login-card" novalidate>
       <div class="breathing">${ICON.bike}</div>
-      <p class="eyebrow">Garage</p>
-      <h2 id="login-title">Logga in</h2>
-      <p class="login-text">Skriv din mejladress så skickar vi en inloggningslänk. Ditt garage och dina bilder sparas i kontot och följer med mellan mobil och dator.</p>
-      <label class="login-field"><span>Mejladress</span>
-        <input type="email" name="email" autocomplete="email" inputmode="email" required placeholder="namn@exempel.se"></label>
-      <button class="pill primary login-button" type="submit">Skicka inloggningslänk</button>
+      <p class="eyebrow">${t('app.name')}</p>
+      <h2 id="login-title">${t('common.signIn')}</h2>
+      <p class="login-text">${t('login.text')}</p>
+      <label class="login-field"><span>${t('login.email')}</span>
+        <input type="email" name="email" autocomplete="email" inputmode="email" required placeholder="${t('login.emailPlaceholder')}"></label>
+      <button class="pill primary login-button" type="submit">${t('login.send')}</button>
       <p class="login-status" role="status" aria-live="polite"></p>
-      <button class="link-button" type="button" data-skip>Fortsätt utan konto</button>
+      <button class="link-button" type="button" data-skip>${t('login.skip')}</button>
     </form>`;
   document.body.append(view);
   const form = $('form', view);
@@ -831,44 +846,44 @@ function showLogin() {
     e.preventDefault();
     if (!form.elements.email) return; // step two (the code) is handled by form.onsubmit
     const email = form.elements.email.value.trim();
-    if (!/^\S+@\S+\.\S+$/.test(email)) { status.textContent = 'Skriv en giltig mejladress.'; form.elements.email.focus(); return; }
+    if (!/^\S+@\S+\.\S+$/.test(email)) { status.textContent = t('login.invalidEmail'); form.elements.email.focus(); return; }
     const button = $('.login-button', view);
-    button.disabled = true; button.textContent = 'Skickar …';
+    button.disabled = true; button.textContent = t('login.sending');
     try {
       await sendLoginLink(email);
       form.innerHTML = html`<div class="breathing">${ICON.check}</div>
-        <p class="eyebrow">Kolla mejlen</p><h2 id="login-title">Skriv in koden</h2>
-        <p class="login-text">Vi har skickat ett mejl till <strong>${email}</strong>. Skriv in koden från mejlet, eller tryck på länken i samma webbläsare.</p>
-        <label class="login-field"><span>Kod</span>
+        <p class="eyebrow">${t('login.checkMail')}</p><h2 id="login-title">${t('login.enterCode')}</h2>
+        <p class="login-text">${th('login.sentTo', { email: html`<strong>${email}</strong>` })}</p>
+        <label class="login-field"><span>${t('login.code')}</span>
           <input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456"></label>
-        <button class="pill primary login-button" type="submit">Logga in</button>
+        <button class="pill primary login-button" type="submit">${t('common.signIn')}</button>
         <p class="login-status" role="status" aria-live="polite"></p>
-        <button class="link-button" type="button" data-back>Använd en annan adress</button>`;
+        <button class="link-button" type="button" data-back>${t('login.useOtherAddress')}</button>`;
       $('[data-back]', form).addEventListener('click', showLogin);
       form.elements.code.focus();
       form.onsubmit = async ev => {
         ev.preventDefault();
         const code = form.elements.code.value.replace(/\s/g, '');
         const out = $('.login-status', form);
-        if (!/^\d{6,10}$/.test(code)) { out.textContent = 'Skriv siffrorna från mejlet.'; return; }
+        if (!/^\d{6,10}$/.test(code)) { out.textContent = t('login.invalidCodeFormat'); return; }
         const submit = $('.login-button', form);
-        submit.disabled = true; submit.textContent = 'Loggar in …';
+        submit.disabled = true; submit.textContent = t('login.signingIn');
         try {
           const user = await verifyCode(email, code);
           await useAccount(user);
           view.remove(); applyTheme(); render();
         } catch (error) {
           out.textContent = /expired|invalid/i.test(error.message)
-            ? 'Koden stämmer inte eller har gått ut. Be om en ny med "Använd en annan adress".'
-            : `Kunde inte logga in: ${error.message}`;
-          submit.disabled = false; submit.textContent = 'Logga in';
+            ? t('login.codeExpired')
+            : t('login.codeFailed', { message: error.message });
+          submit.disabled = false; submit.textContent = t('common.signIn');
         }
       };
     } catch (error) {
       status.textContent = /rate|seconds/i.test(error.message)
-        ? 'Det har skickats många länkar nyss. Vänta en stund och försök igen.'
-        : `Kunde inte skicka länken: ${error.message}`;
-      button.disabled = false; button.textContent = 'Skicka inloggningslänk';
+        ? t('login.rateLimited')
+        : t('login.sendFailed', { message: error.message });
+      button.disabled = false; button.textContent = t('login.send');
     }
   });
   $('[data-skip]', view).addEventListener('click', () => { skipLogin(); view.remove(); render(); });

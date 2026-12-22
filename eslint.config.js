@@ -8,6 +8,18 @@ const NON_ENGLISH = /[åäöÅÄÖ]/;
 
 const english = {
   rules: {
+    'no-swedish-strings': {
+      meta: { type: 'problem', schema: [], messages: { swedish: 'User-facing text belongs in src/i18n, not in code.' } },
+      create(context) {
+        const check = (node, value) => {
+          if (typeof value === 'string' && NON_ENGLISH.test(value)) context.report({ node, messageId: 'swedish' });
+        };
+        return {
+          Literal: node => check(node, node.value),
+          TemplateElement: node => check(node, node.value.cooked),
+        };
+      },
+    },
     'comments-in-english': {
       meta: { type: 'problem', schema: [], messages: { swedish: 'Write comments in English.' } },
       create(context) {
@@ -64,6 +76,13 @@ export default [
     files: ['**/*.js'],
     plugins: { english },
     rules: { 'english/comments-in-english': 'error' },
+  },
+  {
+    // Strings in code are English or come from the translation catalogs in src/i18n.
+    files: ['src/**/*.js'],
+    ignores: ['src/i18n/**'],
+    plugins: { english },
+    rules: { 'english/no-swedish-strings': 'error' },
   },
   prettier,
 ];
