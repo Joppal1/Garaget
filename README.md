@@ -38,7 +38,15 @@ Then open the address Vite prints (usually <http://localhost:5173>).
 | `src/core/index.js` | The data layer's public surface, which the views import | – |
 | `src/api/index.js` | The backend interface (sign-in, saved garage, pictures) | – |
 | `src/api/*.js` | Its Supabase implementation, one file per concern, plus `config.js` for the settings | – |
-| `src/app.js` | Draws the pages, the swiping and the forms | The views |
+| `src/main.js` | Starts the app: buttons, clicks, tab visibility, sign-in at start | – |
+| `src/ui/shell.js` | Draws the whole page (top bar, tabs, pages, background) from the state | The views |
+| `src/ui/bike-page.js`, `shoe-page.js`, `components.js` | The page of a bike and of a shoe, and the pieces they share | The views |
+| `src/ui/sheets/` | The forms: bike, component, ride (`bike.js`), shoe, run (`shoe.js`), settings | The sheets |
+| `src/ui/forms.js` | The sheet itself and the building blocks of the forms | The sheets |
+| `src/ui/login.js`, `account.js` | The sign-in view and the account button in the top bar | – |
+| `src/ui/pager.js`, `background.js`, `theme.js`, `selection.js` | Swiping, the colour background, light/dark mode, which item is selected | – |
+| `src/ui/html.js`, `translate.js` | Escaping html templates, and translated text inside them | – |
+| `src/ui/context.js`, `dom.js`, `icons.js`, `names.js` | Shared view state, small DOM helpers, icons, built-in names | – |
 | `public/img/` | Images without background | `Resources/` |
 
 The views talk to `src/core`, and `src/core` talks to the backend only through the interface in

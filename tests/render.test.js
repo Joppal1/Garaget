@@ -176,3 +176,45 @@ describe('render with history and edge cases', () => {
     expect(sheetHtml()).toMatchSnapshot('shoe with runs');
   });
 });
+
+describe('the recovery countdown', () => {
+  beforeEach(async () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
+    vi.setSystemTime(new Date(2025, 5, 10, 15, 0, 0));
+    vi.spyOn(Math, 'random').mockImplementation(seededRandom(13));
+    await boot({ wide: false });
+  });
+  afterEach(() => {
+    removeListeners();
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+  });
+
+  it('updates every minute while the page is open', async () => {
+    const { state } = await import('../src/core/index.js');
+    const shoe = state.shoes[0];
+    // A run that ended just now, so the foam still needs time to recover.
+    shoe.runs.push({ id: 'now', date: new Date(2025, 5, 10, 14, 0).toISOString(), km: 10, minutes: 60, title: null, source: null });
+    click($('#settings-button'));
+    click($('[data-samples="bikes"]')); // draws the pages again
+    closeSheet();
+    click($('#mode-button'));
+    // Reduced motion is on in these tests, so the switch to shoes is immediate.
+
+    const card = () => $('[data-recovery]');
+    const before = card().textContent;
+    expect(before).toContain('Redo om');
+
+    vi.setSystemTime(new Date(2025, 5, 10, 15, 30, 0));
+    vi.advanceTimersByTime(60000);
+    expect(card().textContent).not.toBe(before);
+  });
+
+  it('leaves the other page text alone', async () => {
+    click($('#mode-button'));
+    // Reduced motion is on in these tests, so the switch to shoes is immediate.
+    const title = $('.page .name').textContent;
+    vi.advanceTimersByTime(120000);
+    expect($('.page .name').textContent).toBe(title);
+  });
+});

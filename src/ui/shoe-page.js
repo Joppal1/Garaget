@@ -4,7 +4,8 @@ import { state } from '../core/index.js';
 import { dateText, daysAgo, duration, km, km1, kmNumber, looseNumber, weekdayTime } from '../i18n/format.js';
 import { t } from '../i18n/index.js';
 import { compression, shoeStats, timeUntilReady, wearLevel } from '../model.js';
-import { join } from './dom.js';
+import { $$, join } from './dom.js';
+import { find } from './selection.js';
 import { stat, wearBar } from './components.js';
 import { html } from './html.js';
 import { ICON } from './icons.js';
@@ -70,4 +71,14 @@ export function shoePage(shoe) {
           <span class="row-sub">${join([r.title ? dateText(r.date) : null, r.minutes ? duration(r.minutes * 60000) : null, r.source])}</span></span>
           <span style="font-family:var(--serif);font-size:18px">${km1(r.km)}</span></div></div>`)}</div></div>` : ''}
     </div>`;
+}
+
+/** The recovery countdown of each shoe updates every minute. Call once at start. */
+export function startRecoveryTimer() {
+  setInterval(() => {
+    $$('[data-recovery]').forEach(el => {
+      const shoe = find(el.dataset.recovery);
+      if (shoe) el.innerHTML = recoveryHTML(shoe);
+    });
+  }, 60000);
 }

@@ -60,5 +60,6 @@ Based on a read of index.html, app.js, cloud.js, store.js, model.js, data.js and
 - Step 11 is done: src/i18n/format.js formats numbers, dates, distances and durations for the chosen language, and parseNumber reads typed numbers with either decimal separator.
 - Step 12 was already covered: the key and placeholder parity test between all language files was written in steps 9 and 10.
 - Step 13 is done: src/api (Supabase behind one backend interface) and src/core (state, storage, account, transfer). A Strava/Garmin stub was left out on purpose, since nothing would use it yet.
+- Step 14 is done: app.js (about 950 lines) is now src/main.js (about 90 lines of wiring) plus one file per view under src/ui, none over 130 lines. Views reach the page redraw through src/ui/context.js, so no view imports the shell.
 - Component names are shown from the category (built-in names are translated, custom names are kept).
 - Step 5 is done: config comes from VITE_ variables. The CSP in step 15 must name the Supabase host, so generate vercel.json from the same variable, or list the host explicitly.

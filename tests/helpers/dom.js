@@ -79,5 +79,5 @@ export async function bootApp({ wide = false, cloud = null, locale = 'sv', stora
     this.removeAttribute('open');
   };
   Object.defineProperty(window.navigator, 'languages', { value: [locale], configurable: true });
-  await import('../../src/app.js');
+  await import('../../src/main.js');
 }
