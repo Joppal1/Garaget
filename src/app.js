@@ -9,6 +9,7 @@ import {
 } from './model.js';
 import { html } from './ui/html.js';
 import { th } from './ui/translate.js';
+import { isDark, applyTheme, onSystemThemeChange } from './ui/theme.js';
 import { runSheet, shoeSheet } from './ui/sheets/shoe.js';
 import { rideSheet, bikeSheet, componentSheet } from './ui/sheets/bike.js';
 import { componentName } from './ui/names.js';
@@ -20,13 +21,7 @@ import { t, getLocale, setLocale, resolveLocale, languageNames } from './i18n/in
 
 // MARK: - Appearance
 
-const darkQuery = matchMedia('(prefers-color-scheme: dark)');
-const isDark = () => state.settings.appearance === 'dark' || (state.settings.appearance === 'system' && darkQuery.matches);
-function applyTheme() {
-  document.documentElement.dataset.theme = isDark() ? 'dark' : 'light';
-  $('meta[name="theme-color"]').content = isDark() ? '#161212' : '#f3eee3';
-}
-darkQuery.addEventListener('change', () => { applyTheme(); renderBackground(); });
+onSystemThemeChange(() => { applyTheme(); renderBackground(); });
 
 // MARK: - Mode and selection
 
