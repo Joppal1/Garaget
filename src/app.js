@@ -1,6 +1,6 @@
 // Garage on the web: the same views as the iOS app, built with plain HTML and JavaScript.
 import {
-  state, save, insertSamples, account, cloudEnabled, skippedLogin, currentUser, useAccount, logOut, refreshFromAccount, flush, onSyncChange,
+  state, save, insertSamples, cloudEnabled, skippedLogin, currentUser, useAccount, refreshFromAccount, flush, onSyncChange,
 } from './core/index.js';
 import { CATEGORIES, FOAMS } from './data.js';
 import { km, kmNumber, km1, duration, dateText, weekdayTime, daysAgo, looseNumber } from './i18n/format.js';
@@ -22,6 +22,7 @@ import { update, goTo, initPager } from './ui/pager.js';
 import { renderBackground } from './ui/background.js';
 import { items, selectedIndex, find } from './ui/selection.js';
 import { settingsSheet } from './ui/sheets/settings.js';
+import { renderAccount, renderAccountStatus, initAccountMenu } from './ui/account.js';
 
 // MARK: - Appearance
 
@@ -275,61 +276,6 @@ setInterval(() => {
   $$('[data-recovery]').forEach(el => { const shoe = find(el.dataset.recovery); if (shoe) el.innerHTML = recoveryHTML(shoe); });
 }, 60000);
 
-// MARK: - Account button
-
-/** Shows who is signed in at the top left, with a dot for sync status. */
-function renderAccount() {
-  const box = $('#account');
-  box.hidden = !cloudEnabled();
-  if (!cloudEnabled()) return;
-  if (!account.user) {
-    box.innerHTML = html`<button class="login-pill" data-account-login aria-label="${t('common.signIn')}">${ICON.person}<span>${t('common.signIn')}</span></button>`;
-    $('[data-account-login]', box).addEventListener('click', showLogin);
-    return;
-  }
-  const email = account.user.email ?? '';
-  box.innerHTML = html`
-    <button class="avatar" aria-haspopup="true" aria-expanded="false" aria-controls="account-menu">
-      <span aria-hidden="true">${(email[0] ?? '?').toUpperCase()}</span><span class="status-dot" aria-hidden="true"></span>
-      <span class="visually-hidden">${t('account.label', { email })}</span>
-    </button>
-    <div class="account-menu" id="account-menu" hidden>
-      <p class="eyebrow">${t('common.signedInAs')}</p>
-      <p class="account-email">${email}</p>
-      <p class="account-status" role="status"></p>
-      <div class="account-actions">
-        <button class="btn small" data-menu-settings>${t('nav.settings')}</button>
-        <button class="btn small danger" data-menu-logout>${t('common.signOut')}</button>
-      </div>
-    </div>`;
-  const button = $('.avatar', box), menu = $('.account-menu', box);
-  const setOpen = open => { menu.hidden = !open; button.setAttribute('aria-expanded', String(open)); };
-  button.addEventListener('click', e => { e.stopPropagation(); setOpen(menu.hidden); });
-  menu.addEventListener('click', e => e.stopPropagation());
-  $('[data-menu-settings]', box).addEventListener('click', () => { setOpen(false); settingsSheet(); });
-  $('[data-menu-logout]', box).addEventListener('click', async () => {
-    setOpen(false);
-    await logOut();
-    applyTheme(); render(); showLogin();
-  });
-  renderAccountStatus();
-}
-
-function renderAccountStatus() {
-  const box = $('#account');
-  const avatar = $('.avatar', box);
-  if (!avatar) return;
-  const state = account.error ? 'error' : account.syncing ? 'syncing' : 'saved';
-  avatar.dataset.sync = state;
-  avatar.title = `${account.user?.email ?? ''} · ${account.error ?? t(account.syncing ? 'account.saving' : 'account.saved')}`;
-  const status = $('.account-status', box);
-  if (status) status.textContent = account.error ?? t(account.syncing ? 'account.saving' : 'account.savedInAccount');
-}
-
-// Close the account menu on a click outside or Escape.
-document.addEventListener('click', () => { const m = $('#account-menu'); if (m && !m.hidden) { m.hidden = true; $('.avatar')?.setAttribute('aria-expanded', 'false'); } });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { const m = $('#account-menu'); if (m) m.hidden = true; } });
-
 // MARK: - Buttons
 
 $('#mode-button').addEventListener('click', () => {
@@ -383,6 +329,7 @@ wide.addEventListener('change', () => render());
 
 setRenderer(render);
 initPager();
+initAccountMenu();
 
 // Sync status is shown as a small ring around the gear.
 onSyncChange(renderAccountStatus);
