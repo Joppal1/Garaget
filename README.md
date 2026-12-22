@@ -29,6 +29,7 @@ Then open the address Vite prints (usually <http://localhost:5173>).
 | `css/style.css` | Colours, fonts, cards, background, light/dark mode | `Theme.swift` |
 | `src/data.js` | Component categories, foam types, sample bikes and shoes | `ComponentCategory.swift`, `SampleData.swift` |
 | `src/model.js` | Wear, rides, foam recovery, background palettes | `Bike.swift`, `FoamRecovery.swift` |
+| `src/core/validate.js` | Cleans all data from outside (import, account, localStorage) before the app uses it | – |
 | `src/store.js` | Saves everything in `localStorage` and syncs to the account | SwiftData |
 | `src/cloud.js` | Sign-in, database and image storage through Supabase | – |
 | `src/config.js` | Reads the Supabase URL and public key from environment variables | – |
