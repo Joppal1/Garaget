@@ -31,11 +31,26 @@ Then open the address Vite prints (usually <http://localhost:5173>).
 | `js/model.js` | Wear, rides, foam recovery, background palettes | `Bike.swift`, `FoamRecovery.swift` |
 | `js/store.js` | Saves everything in `localStorage` and syncs to the account | SwiftData |
 | `js/cloud.js` | Sign-in, database and image storage through Supabase | – |
-| `js/config.js` | Supabase project URL and public key | – |
+| `js/config.js` | Reads the Supabase URL and public key from environment variables | – |
+| `.env.example` | Template for the local `.env.local` file | – |
 | `js/app.js` | Draws the pages, the swiping and the forms | The views |
 | `public/img/` | Images without background | `Resources/` |
 
 See `REFACTOR-PLAN.md` for where the code structure is heading.
+
+## Configuration
+
+Sign-in and sync use Supabase and are configured with two environment variables:
+
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_PUBLISHABLE_KEY`
+
+Locally, copy `.env.example` to `.env.local` and fill it in. Restart `npm run dev` after changing
+it. Leave the file out, or the values empty, to run without an account: everything is then saved in
+the browser only. On Vercel, set the same two variables under Project Settings → Environment
+Variables, for each environment that should have sign-in. They are read at build time, so redeploy
+after changing them. For email sign-in to work from a given address, that address must also be in
+Supabase under Authentication → URL Configuration → Redirect URLs.
 
 ## Working together
 

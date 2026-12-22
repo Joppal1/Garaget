@@ -54,4 +54,5 @@ Based on a read of index.html, app.js, cloud.js, store.js, model.js, data.js and
 - Component names should become keys, with the label translated on display.
 - Renaming storage keys without the migration in step 3 would hide every user's saved garage.
 - Sample data (bike and shoe names) should be neutral and not Swedish-specific.
-- Do each step on its own branch, with the app working after every step.
+- Work happens on one branch (refactor-work) with one commit per step. Merge to main after a manual check in the browser.
+- Step 5 is done: config comes from VITE_ variables. The CSP in step 15 must name the Supabase host, so generate vercel.json from the same variable, or list the host explicitly.
