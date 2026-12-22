@@ -1,6 +1,7 @@
 // Deutsch (de). Same keys as en.js. Plural forms: "one" for 1, "other" for everything else.
 export default {
   'meta.languageName': 'Deutsch', // shown in the language list, always in the language itself
+  'meta.intlLocale': 'de-DE', // formats of numbers and dates (BCP 47)
   'app.name': 'Garage',
   'app.title.bikes': 'GARAGE',
   'app.title.shoes': 'SCHUHE',

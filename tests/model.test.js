@@ -1,12 +1,10 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { setLocale } from '../src/i18n/index.js';
+import { daysAgo, duration, kmNumber } from '../src/i18n/format.js';
 import {
   bikeStats,
   compression,
   componentUsage,
-  daysAgo,
-  duration,
-  kmNumber,
   load,
   logRide,
   palette,

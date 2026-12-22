@@ -3,6 +3,7 @@
 // Placeholders look like {name}. Messages contain no markup.
 export default {
   'meta.languageName': 'English', // shown in the language list, always in the language itself
+  'meta.intlLocale': 'en-GB', // formats of numbers and dates (BCP 47)
   'app.name': 'Garage',
   'app.title.bikes': 'GARAGE',
   'app.title.shoes': 'SHOES',

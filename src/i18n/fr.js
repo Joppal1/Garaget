@@ -1,6 +1,7 @@
 // Français (fr). Same keys as en.js. Plural forms: "one" covers 0 and 1, "other" everything else.
 export default {
   'meta.languageName': 'Français', // shown in the language list, always in the language itself
+  'meta.intlLocale': 'fr-FR', // formats of numbers and dates (BCP 47)
   'app.name': 'Garage',
   'app.title.bikes': 'GARAGE',
   'app.title.shoes': 'CHAUSSURES',

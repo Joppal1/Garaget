@@ -5,8 +5,8 @@ import {
   refreshFromAccount, flush, storeImage, forgetImage, onSyncChange,
 } from './store.js';
 import { CATEGORIES, BIKE_TYPES, FOAMS, BACKGROUNDS, newBike, newShoe, standardComponents, uid } from './data.js';
+import { km, kmNumber, km1, duration, dateText, weekdayTime, daysAgo, decimalText, looseNumber, parseNumber } from './i18n/format.js';
 import {
-  km, kmNumber, km1, duration, dateText, weekdayTime, daysAgo,
   wear, wearLevel, componentUsage, sortedByWear, bikeStats, logRide, replaceComponent,
   compression, timeUntilReady, load, shoeStats, palette, readImage,
 } from './model.js';
@@ -22,7 +22,6 @@ const join = (parts, sep = ' · ') => parts.filter(p => p !== null && p !== unde
 const pad = n => String(n).padStart(2, '0');
 const toDateInput = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const toDateTimeInput = d => `${toDateInput(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-const parseNumber = v => { const n = parseFloat(String(v).replace(',', '.').replace(/\s/g, '')); return Number.isFinite(n) ? n : null; };
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 /** Wide two-column layout, same breakpoint as in style.css. */
 const wide = matchMedia('(min-width: 1000px)');
@@ -284,7 +283,7 @@ function shoePage(shoe) {
       <div class="header">
         <p class="eyebrow">${join([shoe.brand, FOAMS[shoe.foam] && t(`foam.${shoe.foam}`)])}</p>
         <h2 class="name">${shoe.name}</h2>
-        <p class="subtitle">${join([shoe.model, t('shoe.size', { size: String(shoe.sizeEU).replace('.', ',') })])}</p>
+        <p class="subtitle">${join([shoe.model, t('shoe.size', { size: looseNumber(shoe.sizeEU) })])}</p>
       </div>
       <div class="stats">
         ${stat('run', t('stat.kmTotal'), kmNumber(s.totalKm))}
@@ -441,7 +440,7 @@ const field = (label, input, { wide = false, unit = '' } = {}) =>
   html`<label class="input${wide ? ' wide' : ''}"><span class="input-label">${label}</span>
     <span class="input-box">${input}${unit ? html`<span class="unit">${unit}</span>` : ''}</span></label>`;
 const textInput = (name, value, placeholder = '') => html`<input name="${name}" value="${value}" placeholder="${placeholder}" autocomplete="off">`;
-const numberInput = (name, value, placeholder = '0', cls = '') => html`<input name="${name}" value="${value}" placeholder="${placeholder}" inputmode="decimal" autocomplete="off" class="${cls}">`;
+const numberInput = (name, value, placeholder = '0', cls = '') => html`<input name="${name}" value="${typeof value === 'number' ? decimalText(value) : value}" placeholder="${placeholder}" inputmode="decimal" autocomplete="off" class="${cls}">`;
 const select = (name, options, value) => html`<select name="${name}">${Object.entries(options).map(([k, v]) =>
   html`<option value="${k}"${attrs({ selected: k === value })}>${v}</option>`)}</select>`;
 const toggle = (label, name, checked) =>
@@ -639,7 +638,7 @@ function shoeSheet(shoe) {
       field(t('field.name'), textInput('name', isNew ? '' : s.name, t('sheet.shoe.namePlaceholder'))),
       field(t('field.brand'), textInput('brand', s.brand)),
       field(t('field.model'), textInput('model', s.model)),
-      field(t('field.size'), numberInput('size', String(s.sizeEU).replace('.', ','), '42')),
+      field(t('field.size'), numberInput('size', s.sizeEU, '42')),
     ]), group(t('sheet.shoe.foamGroup'), [
       field(t('field.foam'), select('foam', labels('foam', Object.keys(FOAMS)), s.foam)),
       field(t('field.recoveryTime'), numberInput('hours', s.recoveryHours), { unit: 'h' }),
@@ -658,8 +657,8 @@ function shoeSheet(shoe) {
     onMount(form) {
       form.elements.foam.addEventListener('change', () => {
         const foam = FOAMS[form.elements.foam.value];
-        form.elements.hours.value = foam.hours;
-        form.elements.lifespan.value = foam.km;
+        form.elements.hours.value = decimalText(foam.hours);
+        form.elements.lifespan.value = decimalText(foam.km);
       });
       $$('[data-delete-run]', form).forEach(btn => btn.addEventListener('click', () => {
         s.runs = s.runs.filter(r => r.id !== btn.dataset.deleteRun);

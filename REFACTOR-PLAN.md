@@ -56,6 +56,7 @@ Based on a read of index.html, app.js, cloud.js, store.js, model.js, data.js and
 - Sample data (bike and shoe names) should be neutral and not Swedish-specific.
 - Work happens on one branch (refactor-work) with one commit per step. Merge to main after a manual check in the browser.
 - Step 9 is done: strings live in src/i18n (en.js base).
-- Step 10 is done: fr, es and de added, a language setting in Settings ("Automatic" follows the browser, English is the fallback). Dates and numbers are still formatted for Swedish until step 11.
+- Step 10 is done: fr, es and de added, a language setting in Settings ("Automatic" follows the browser, English is the fallback).
+- Step 11 is done: src/i18n/format.js formats numbers, dates, distances and durations for the chosen language, and parseNumber reads typed numbers with either decimal separator.
 - Component names are shown from the category (built-in names are translated, custom names are kept).
 - Step 5 is done: config comes from VITE_ variables. The CSP in step 15 must name the Supabase host, so generate vercel.json from the same variable, or list the host explicitly.

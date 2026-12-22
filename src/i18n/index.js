@@ -47,6 +47,9 @@ export function resolveLocale(setting, preferred = globalThis.navigator?.languag
     : detectLocale(preferred);
 }
 
+/** The BCP 47 tag that the current language uses for Intl number and date formats, for example "sv-SE". */
+export const intlLocale = () => catalogs[current]?.['meta.intlLocale'] ?? current;
+
 /** { code: name } with every language named in itself, for the language list. */
 export const languageNames = () =>
   Object.fromEntries(Object.entries(catalogs).map(([code, catalog]) => [code, catalog['meta.languageName'] ?? code]));

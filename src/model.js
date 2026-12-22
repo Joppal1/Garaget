@@ -1,34 +1,9 @@
 // Calculations: wear, rides, foam recovery and background colours.
 import { BACKGROUNDS, uid } from './data.js';
 import { t } from './i18n/index.js';
+import { km, kmNumber } from './i18n/format.js';
 
 const DAY = 86400000;
-
-// MARK: - Formatting
-
-const num = (v, d = 0) => v.toLocaleString('sv-SE', { maximumFractionDigits: d, minimumFractionDigits: d });
-export const km = v => `${num(Math.round(v))} km`;
-export const kmNumber = v => num(Math.round(v));
-export const km1 = v => `${num(v, 1)} km`;
-
-export function duration(ms) {
-  const minutes = Math.ceil(ms / 60000);
-  if (minutes < 1) return t('time.lessThanMinute');
-  const hours = Math.floor(minutes / 60), rest = minutes % 60;
-  if (hours === 0) return t('time.minutes', { minutes: rest });
-  return rest === 0 ? t('time.hours', { hours }) : t('time.hoursMinutes', { hours, minutes: rest });
-}
-
-export const dateText = iso => new Date(iso).toLocaleDateString('sv-SE', { day: 'numeric', month: 'short', year: 'numeric' });
-export const weekdayTime = d => d.toLocaleString('sv-SE', { weekday: 'long', hour: '2-digit', minute: '2-digit' });
-
-export function daysAgo(iso) {
-  if (!iso) return '–';
-  const days = Math.floor((startOfDay(new Date()) - startOfDay(new Date(iso))) / DAY);
-  if (days < 1) return t('date.today');
-  if (days === 1) return t('date.yesterday');
-  return t('date.daysAgo', { days });
-}
 
 const startOfDay = d => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
 

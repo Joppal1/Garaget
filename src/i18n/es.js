@@ -1,6 +1,7 @@
 // Español (es). Same keys as en.js. Plural forms: "one" for 1, "other" for everything else.
 export default {
   'meta.languageName': 'Español', // shown in the language list, always in the language itself
+  'meta.intlLocale': 'es-ES', // formats of numbers and dates (BCP 47)
   'app.name': 'Garaje',
   'app.title.bikes': 'GARAJE',
   'app.title.shoes': 'ZAPATILLAS',

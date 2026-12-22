@@ -29,6 +29,7 @@ Then open the address Vite prints (usually <http://localhost:5173>).
 | `css/style.css` | Colours, fonts, cards, background, light/dark mode | `Theme.swift` |
 | `src/data.js` | Component categories, foam types, sample bikes and shoes | `ComponentCategory.swift`, `SampleData.swift` |
 | `src/model.js` | Wear, rides, foam recovery, background palettes | `Bike.swift`, `FoamRecovery.swift` |
+| `src/i18n/format.js` | Numbers, dates, distances and durations in the chosen language | – |
 | `src/core/validate.js` | Cleans all data from outside (import, account, localStorage) before the app uses it | – |
 | `src/store.js` | Saves everything in `localStorage` and syncs to the account | SwiftData |
 | `src/cloud.js` | Sign-in, database and image storage through Supabase | – |
@@ -67,8 +68,12 @@ th('login.sentTo', { email: html`<strong>${address}</strong>` })   // markup aro
 The language is chosen in Settings. "Automatic" (the default) follows the browser's language list and
 falls back to English when none of them is available.
 
+Numbers, dates, distances and durations are formatted in `src/i18n/format.js`, which follows the chosen
+language (`meta.intlLocale` in each catalog gives the Intl locale, for example `de-DE`). Typed numbers are
+read with `parseNumber`, which accepts both `,` and `.` as the decimal separator.
+
 **Adding a language:** copy `en.js` to a new file (for example `it.js`), translate the values, give it a
-`meta.languageName` in its own language, and register it in `src/i18n/index.js`. Tests then check that it
+`meta.languageName` in its own language and a `meta.intlLocale`, and register it in `src/i18n/index.js`. Tests then check that it
 has exactly the same keys and placeholders as English, only uses plural forms that language has, is not
 just a copy of English, and shows no raw keys on any screen.
 
