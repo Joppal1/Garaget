@@ -1,6 +1,6 @@
 // Garage on the web: the same views as the iOS app, built with plain HTML and JavaScript.
 import {
-  state, save, insertSamples, exportJSON, importJSON, resetAll, account, cloudEnabled, skippedLogin, skipLogin, sendLoginLink, verifyCode, currentUser, useAccount, logOut, refreshFromAccount, flush, onSyncChange,
+  state, save, insertSamples, exportJSON, importJSON, resetAll, account, cloudEnabled, skippedLogin, currentUser, useAccount, logOut, refreshFromAccount, flush, onSyncChange,
 } from './core/index.js';
 import { CATEGORIES, FOAMS } from './data.js';
 import { km, kmNumber, km1, duration, dateText, weekdayTime, daysAgo, looseNumber, parseNumber } from './i18n/format.js';
@@ -8,7 +8,7 @@ import {
   wear, wearLevel, componentUsage, sortedByWear, bikeStats, compression, timeUntilReady, shoeStats, palette,
 } from './model.js';
 import { html } from './ui/html.js';
-import { th } from './ui/translate.js';
+import { showLogin } from './ui/login.js';
 import { isDark, applyTheme, onSystemThemeChange } from './ui/theme.js';
 import { runSheet, shoeSheet } from './ui/sheets/shoe.js';
 import { rideSheet, bikeSheet, componentSheet } from './ui/sheets/bike.js';
@@ -496,77 +496,6 @@ function renderAccountStatus() {
 // Close the account menu on a click outside or Escape.
 document.addEventListener('click', () => { const m = $('#account-menu'); if (m && !m.hidden) { m.hidden = true; $('.avatar')?.setAttribute('aria-expanded', 'false'); } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { const m = $('#account-menu'); if (m) m.hidden = true; } });
-
-// MARK: - Sign-in
-
-/** Sign-in: a link is sent to the email, so no password is needed. */
-function showLogin() {
-  $('#login')?.remove();
-  const view = document.createElement('section');
-  view.id = 'login';
-  view.className = 'login';
-  view.setAttribute('aria-labelledby', 'login-title');
-  view.innerHTML = html`<form class="login-card" novalidate>
-      <div class="breathing">${ICON.bike}</div>
-      <p class="eyebrow">${t('app.name')}</p>
-      <h2 id="login-title">${t('common.signIn')}</h2>
-      <p class="login-text">${t('login.text')}</p>
-      <label class="login-field"><span>${t('login.email')}</span>
-        <input type="email" name="email" autocomplete="email" inputmode="email" required placeholder="${t('login.emailPlaceholder')}"></label>
-      <button class="pill primary login-button" type="submit">${t('login.send')}</button>
-      <p class="login-status" role="status" aria-live="polite"></p>
-      <button class="link-button" type="button" data-skip>${t('login.skip')}</button>
-    </form>`;
-  document.body.append(view);
-  const form = $('form', view);
-  const status = $('.login-status', view);
-  form.addEventListener('submit', async e => {
-    e.preventDefault();
-    if (!form.elements.email) return; // step two (the code) is handled by form.onsubmit
-    const email = form.elements.email.value.trim();
-    if (!/^\S+@\S+\.\S+$/.test(email)) { status.textContent = t('login.invalidEmail'); form.elements.email.focus(); return; }
-    const button = $('.login-button', view);
-    button.disabled = true; button.textContent = t('login.sending');
-    try {
-      await sendLoginLink(email);
-      form.innerHTML = html`<div class="breathing">${ICON.check}</div>
-        <p class="eyebrow">${t('login.checkMail')}</p><h2 id="login-title">${t('login.enterCode')}</h2>
-        <p class="login-text">${th('login.sentTo', { email: html`<strong>${email}</strong>` })}</p>
-        <label class="login-field"><span>${t('login.code')}</span>
-          <input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456"></label>
-        <button class="pill primary login-button" type="submit">${t('common.signIn')}</button>
-        <p class="login-status" role="status" aria-live="polite"></p>
-        <button class="link-button" type="button" data-back>${t('login.useOtherAddress')}</button>`;
-      $('[data-back]', form).addEventListener('click', showLogin);
-      form.elements.code.focus();
-      form.onsubmit = async ev => {
-        ev.preventDefault();
-        const code = form.elements.code.value.replace(/\s/g, '');
-        const out = $('.login-status', form);
-        if (!/^\d{6,10}$/.test(code)) { out.textContent = t('login.invalidCodeFormat'); return; }
-        const submit = $('.login-button', form);
-        submit.disabled = true; submit.textContent = t('login.signingIn');
-        try {
-          const user = await verifyCode(email, code);
-          await useAccount(user);
-          view.remove(); applyTheme(); render();
-        } catch (error) {
-          out.textContent = /expired|invalid/i.test(error.message)
-            ? t('login.codeExpired')
-            : t('login.codeFailed', { message: error.message });
-          submit.disabled = false; submit.textContent = t('common.signIn');
-        }
-      };
-    } catch (error) {
-      status.textContent = /rate|seconds/i.test(error.message)
-        ? t('login.rateLimited')
-        : t('login.sendFailed', { message: error.message });
-      button.disabled = false; button.textContent = t('login.send');
-    }
-  });
-  $('[data-skip]', view).addEventListener('click', () => { skipLogin(); view.remove(); render(); });
-  form.elements.email.focus();
-}
 
 // MARK: - Buttons
 
