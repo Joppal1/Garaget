@@ -28,6 +28,27 @@ export default [
   js.configs.recommended,
   {
     files: ['src/**/*.js'],
+    rules: {
+      // Markup must be built with html`` (src/ui/html.js), which escapes by default.
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "AssignmentExpression[left.property.name=/^(inner|outer)HTML$/][right.type='TemplateLiteral']",
+          message: 'Use html`...` instead of a plain template literal when setting innerHTML or outerHTML.',
+        },
+        {
+          selector: "AssignmentExpression[left.property.name=/^(inner|outer)HTML$/][right.type='BinaryExpression']",
+          message: 'Do not build HTML by concatenating strings. Use html`...`.',
+        },
+        {
+          selector: "CallExpression[callee.property.name='insertAdjacentHTML']",
+          message: 'Use html`...` and element.insertAdjacentHTML(position, String(markup)) only through a reviewed helper.',
+        },
+      ],
+    },
+  },
+  {
+    files: ['src/**/*.js'],
     languageOptions: { ecmaVersion: 2022, sourceType: 'module', globals: globals.browser },
   },
   {
