@@ -1,0 +1,105 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`account status > shows the saved state, and an error when saving to the account fails 1`] = `
+{
+  "failed": {
+    "status": "Kunde inte spara till kontot. Försöker igen.",
+    "title": "me@example.com · Kunde inte spara till kontot. Försöker igen.",
+  },
+  "saved": {
+    "status": "Allt är sparat i kontot",
+    "title": "me@example.com · Allt är sparat",
+  },
+}
+`;
+
+exports[`alerts > explains when an image cannot be read 1`] = `
+[
+  "Bilden kunde inte läsas in.",
+]
+`;
+
+exports[`alerts > rejects a file that is not a Garage export 1`] = `
+[
+  "Filen är inte en Cykelgarage-export.",
+]
+`;
+
+exports[`alerts > warns that the picture has a background 1`] = `
+[
+  "Bilden har en bakgrund. På webben tas den inte bort automatiskt. Använd gärna en PNG utan bakgrund, till exempel från Photoroom.",
+]
+`;
+
+exports[`alerts > warns when the browser storage is full 1`] = `
+[
+  "Kunde inte spara. Webbläsarens lagring är full, prova att använda mindre bilder.",
+]
+`;
+
+exports[`confirm dialogs > asks before deleting a bike, component, shoe and everything 1`] = `
+[
+  "Ta bort Inflite? Cykeln, dess komponenter och turer raderas.",
+  "Ta bort Kedja?",
+  "Ta bort Superblast 3? Skon och alla dess pass raderas.",
+  "Radera alla cyklar, skor, turer och pass i den här webbläsaren?",
+]
+`;
+
+exports[`feedback labels > previews when a shoe is ready again after a run 1`] = `
+{
+  "afterRun": "Superblast 3 beräknas vara redo igen torsdag 15:00.",
+  "initial": "Skummet börjar återhämta sig när passet är slut.",
+  "longAgo": "Superblast 3 har redan återhämtat sig efter det här passet.",
+}
+`;
+
+exports[`feedback labels > reports how many sample items were added 1`] = `
+[
+  "4 tillagda",
+  "3 tillagda",
+  "Finns redan",
+]
+`;
+
+exports[`login messages > rejects an invalid email address 1`] = `"Skriv en giltig mejladress."`;
+
+exports[`login messages > shows an error for the code: expired > button 1`] = `"Logga in"`;
+
+exports[`login messages > shows an error for the code: expired 1`] = `
+[
+  "Koden stämmer inte eller har gått ut. Be om en ny med "Använd en annan adress".",
+]
+`;
+
+exports[`login messages > shows an error for the code: not digits > button 1`] = `"Logga in"`;
+
+exports[`login messages > shows an error for the code: not digits 1`] = `
+[
+  "Skriv siffrorna från mejlet.",
+]
+`;
+
+exports[`login messages > shows an error for the code: other > button 1`] = `"Logga in"`;
+
+exports[`login messages > shows an error for the code: other 1`] = `
+[
+  "Kunde inte logga in: boom",
+]
+`;
+
+exports[`login messages > shows an error when the link cannot be sent: other > button 1`] = `"Skicka inloggningslänk"`;
+
+exports[`login messages > shows an error when the link cannot be sent: other 1`] = `"Kunde inte skicka länken: boom"`;
+
+exports[`login messages > shows an error when the link cannot be sent: rate limit > button 1`] = `"Skicka inloggningslänk"`;
+
+exports[`login messages > shows an error when the link cannot be sent: rate limit 1`] = `"Det har skickats många länkar nyss. Vänta en stund och försök igen."`;
+
+exports[`login messages > shows an error when the link cannot be sent: wait seconds > button 1`] = `"Skicka inloggningslänk"`;
+
+exports[`login messages > shows an error when the link cannot be sent: wait seconds 1`] = `"Det har skickats många länkar nyss. Vänta en stund och försök igen."`;
+
+exports[`static page text > keeps the tab bar label 1`] = `"Flikar"`;
+
+exports[`static page text > keeps the tab bar label 2`] = `"GARAGE"`;

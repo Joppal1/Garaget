@@ -3,76 +3,10 @@
 // Render snapshots: boots the whole app in a fake DOM on the built-in sample data and records the
 // HTML of every screen and form. They protect refactors of the templates: if the output changes,
 // the change must be intended. Time and random ids are fixed so the output is deterministic.
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { $, bootApp, click, closeSheet, removeListeners, seededRandom, sheetHtml } from './helpers/dom.js';
 
-const indexHtml = readFileSync(resolve(process.cwd(), 'index.html'), 'utf8')
-  .replace(/<script[\s\S]*?<\/script>/g, '')
-  .replace(/<link[^>]*>/g, '');
-
-/** A small deterministic random number generator (mulberry32). */
-function seededRandom(seed) {
-  return () => {
-    seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-const click = el => el.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true }));
-const $ = sel => document.querySelector(sel);
-const sheetHtml = () => document.querySelector('#sheet').innerHTML;
-const closeSheet = () => {
-  const sheet = document.querySelector('#sheet');
-  if (sheet.open) sheet.close();
-};
-
-// The app registers listeners on document and window when it loads. Remember them so that each
-// test starts with a clean page instead of piling up handlers from earlier boots.
-const registered = [];
-function trackListeners(target) {
-  const original = target.addEventListener.bind(target);
-  target.addEventListener = (type, fn, options) => {
-    registered.push([target, type, fn, options]);
-    return original(type, fn, options);
-  };
-  return () => {
-    target.addEventListener = original;
-  };
-}
-let untrack = [];
-function removeListeners() {
-  for (const [target, type, fn, options] of registered.splice(0)) target.removeEventListener(type, fn, options);
-  for (const fn of untrack.splice(0)) fn();
-}
-
-async function boot({ wide }) {
-  removeListeners();
-  untrack = [trackListeners(document), trackListeners(window)];
-  globalThis.confirm = () => true;
-  globalThis.alert = () => {};
-  vi.resetModules();
-  localStorage.clear();
-  document.documentElement.innerHTML = indexHtml;
-  window.matchMedia = query => ({
-    matches: query.includes('min-width: 1000px') ? wide : query.includes('reduced-motion'),
-    media: query,
-    addEventListener() {},
-    removeEventListener() {},
-  });
-  globalThis.matchMedia = window.matchMedia;
-  for (const proto of [window.HTMLDialogElement.prototype]) {
-    proto.showModal = function () {
-      this.setAttribute('open', '');
-    };
-    proto.close = function () {
-      this.removeAttribute('open');
-    };
-  }
-  await import('../src/app.js');
-}
+const boot = bootApp;
 
 describe.each([
   ['narrow screen', false],
