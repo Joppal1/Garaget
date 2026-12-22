@@ -92,7 +92,7 @@ function render() {
   const pager = $('#pager');
   const scrolls = Object.fromEntries($$('.page', pager).map(p => [p.dataset.id, $('.page-inner', p).scrollTop]));
   pager.innerHTML = list.length
-    ? list.map(x => `<section class="page" data-id="${x.id}"><div class="page-inner"><div class="page-content">${
+    ? list.map(x => `<section class="page" data-id="${esc(x.id)}"><div class="page-inner"><div class="page-content">${
         bikes ? bikePage(x) : shoePage(x)}</div></div></section>`).join('')
     : `<section class="page"><div class="page-inner">${emptyState()}</div></section>`;
   $$('.page', pager).forEach(p => { const top = scrolls[p.dataset.id]; if (top) $('.page-inner', p).scrollTop = top; });
@@ -133,7 +133,7 @@ function componentRow(bike, c) {
   const w = wear(c);
   const level = wearLevel(w);
   const sub = join([c.brand, c.model], ' ');
-  return `<button class="list-row" data-action="component" data-bike="${bike.id}" data-id="${c.id}">
+  return `<button class="list-row" data-action="component" data-bike="${esc(bike.id)}" data-id="${esc(c.id)}">
     <div class="row-head"><span class="row-title">${esc(c.name)}${sub ? ` <span style="color:var(--faint)">${esc(sub)}</span>` : ''}</span>
       <span class="level" style="color:${level.color}">${level.label}</span></div>
     ${wearBar(w)}
@@ -179,9 +179,9 @@ function bikePage(bike) {
         ${stat('hourglass', 'Byt snart', s.soon, s.soon ? 'var(--peach)' : 'var(--sand)')}
       </div>
       <div class="actions">
-        <button class="pill wide" data-action="toggle-whole" data-id="${bike.id}">${whole ? ICON.back + (wide.matches ? 'Mest slitet' : 'Tillbaka') : ICON.wrench + (wide.matches ? 'Alla komponenter' : 'Komponenter')}</button>
-        <button class="pill" data-action="ride" data-id="${bike.id}">${ICON.plus}Logga km</button>
-        <button class="pill" data-action="edit" data-id="${bike.id}">${ICON.list}Detaljer</button>
+        <button class="pill wide" data-action="toggle-whole" data-id="${esc(bike.id)}">${whole ? ICON.back + (wide.matches ? 'Mest slitet' : 'Tillbaka') : ICON.wrench + (wide.matches ? 'Alla komponenter' : 'Komponenter')}</button>
+        <button class="pill" data-action="ride" data-id="${esc(bike.id)}">${ICON.plus}Logga km</button>
+        <button class="pill" data-action="edit" data-id="${esc(bike.id)}">${ICON.list}Detaljer</button>
       </div>
       ${rides.length ? `<div class="card rides"><p class="eyebrow">Senaste turer</p><div class="list">${rides.map(r => `
         <div class="list-row" style="cursor:default"><div class="row-head">
@@ -252,7 +252,7 @@ function shoePage(shoe) {
       ${shoe.image
         ? `<div class="shoe-hero"><div class="shadow"></div><img src="${esc(shoe.image)}" alt="${esc(join([shoe.brand, shoe.model], ' '))}" class="${shoe.flipped ? 'flipped' : ''}" draggable="false"></div>`
         : `<div class="hero-empty">${ICON.shoe}</div>`}
-      <div class="card recovery-card" data-recovery="${shoe.id}" style="padding:20px">${recoveryHTML(shoe)}</div>
+      <div class="card recovery-card" data-recovery="${esc(shoe.id)}" style="padding:20px">${recoveryHTML(shoe)}</div>
     </div>
     <div class="col-side">
       <div class="header">
@@ -272,8 +272,8 @@ function shoePage(shoe) {
         <span class="row-sub">${kmNumber(s.totalKm)} av ${km(shoe.lifespanKm)}</span>
       </div>
       <div class="actions">
-        <button class="pill" data-action="run" data-id="${shoe.id}">${ICON.plus}Logga pass</button>
-        <button class="pill" data-action="edit" data-id="${shoe.id}">${ICON.list}Detaljer</button>
+        <button class="pill" data-action="run" data-id="${esc(shoe.id)}">${ICON.plus}Logga pass</button>
+        <button class="pill" data-action="edit" data-id="${esc(shoe.id)}">${ICON.list}Detaljer</button>
       </div>
       ${runs.length ? `<div class="card rides"><p class="eyebrow">Senaste pass</p><div class="list">${runs.map(r => `
         <div class="list-row" style="cursor:default"><div class="row-head">
@@ -415,7 +415,7 @@ const field = (label, input, { wide = false, unit = '' } = {}) =>
   `<label class="input${wide ? ' wide' : ''}"><span class="input-label">${label}</span>
     <span class="input-box">${input}${unit ? `<span class="unit">${unit}</span>` : ''}</span></label>`;
 const textInput = (name, value, placeholder = '') => `<input name="${name}" value="${esc(value)}" placeholder="${esc(placeholder)}" autocomplete="off">`;
-const numberInput = (name, value, placeholder = '0', cls = '') => `<input name="${name}" value="${value ?? ''}" placeholder="${placeholder}" inputmode="decimal" autocomplete="off" class="${cls}">`;
+const numberInput = (name, value, placeholder = '0', cls = '') => `<input name="${name}" value="${esc(value)}" placeholder="${esc(placeholder)}" inputmode="decimal" autocomplete="off" class="${cls}">`;
 const select = (name, options, value) => `<select name="${name}">${Object.entries(options).map(([k, v]) =>
   `<option value="${k}" ${k === value ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>`;
 const toggle = (label, name, checked) =>
@@ -626,7 +626,7 @@ function shoeSheet(shoe) {
         isNew ? '' : toggle('Pensionerad', 'retired', s.retired),
       ])
       + (runs.length ? group('Pass', runs.map(r => `<div class="list-item"><span>${esc(dateText(r.date))} · ${km1(r.km)}</span>
-          ${button('Ta bort', `data-delete-run="${r.id}"`, 'small danger')}</div>`), '', 'form-list') : '')
+          ${button('Ta bort', `data-delete-run="${esc(r.id)}"`, 'small danger')}</div>`), '', 'form-list') : '')
       + (isNew ? '' : group('', [button('Ta bort sko', 'data-delete', 'danger')], '', 'form-actions')),
     onMount(form) {
       form.elements.foam.addEventListener('change', () => {
