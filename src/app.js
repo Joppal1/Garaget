@@ -1,9 +1,9 @@
 // Garage on the web: the same views as the iOS app, built with plain HTML and JavaScript.
 import {
-  state, save, insertSamples, exportJSON, importJSON, resetAll, account, cloudEnabled, skippedLogin, currentUser, useAccount, logOut, refreshFromAccount, flush, onSyncChange,
+  state, save, insertSamples, account, cloudEnabled, skippedLogin, currentUser, useAccount, logOut, refreshFromAccount, flush, onSyncChange,
 } from './core/index.js';
 import { CATEGORIES, FOAMS } from './data.js';
-import { km, kmNumber, km1, duration, dateText, weekdayTime, daysAgo, looseNumber, parseNumber } from './i18n/format.js';
+import { km, kmNumber, km1, duration, dateText, weekdayTime, daysAgo, looseNumber } from './i18n/format.js';
 import {
   wear, wearLevel, componentUsage, sortedByWear, bikeStats, compression, timeUntilReady, shoeStats,
 } from './model.js';
@@ -13,14 +13,15 @@ import { applyTheme, onSystemThemeChange } from './ui/theme.js';
 import { runSheet, shoeSheet } from './ui/sheets/shoe.js';
 import { rideSheet, bikeSheet, componentSheet } from './ui/sheets/bike.js';
 import { componentName } from './ui/names.js';
-import { sheet, openSheet, field, numberInput, select, button, group } from './ui/forms.js';
-import { $, $$, join, toDateInput } from './ui/dom.js';
+import { sheet } from './ui/forms.js';
+import { $, $$, join } from './ui/dom.js';
 import { ICON } from './ui/icons.js';
 import { ui, reduceMotion, wide, setRenderer } from './ui/context.js';
-import { t, getLocale, setLocale, resolveLocale, languageNames } from './i18n/index.js';
+import { t, getLocale, setLocale, resolveLocale } from './i18n/index.js';
 import { update, goTo, initPager } from './ui/pager.js';
 import { renderBackground } from './ui/background.js';
 import { items, selectedIndex, find } from './ui/selection.js';
+import { settingsSheet } from './ui/sheets/settings.js';
 
 // MARK: - Appearance
 
@@ -273,94 +274,6 @@ addEventListener('resize', () => {
 setInterval(() => {
   $$('[data-recovery]').forEach(el => { const shoe = find(el.dataset.recovery); if (shoe) el.innerHTML = recoveryHTML(shoe); });
 }, 60000);
-
-// Settings
-function settingsSheet() {
-  const a = state.settings.appearance;
-  openSheet({
-    title: t('nav.settings'),
-    cancelLabel: '',
-    saveLabel: t('common.done'),
-    body: [
-      group('', [field(t('settings.language'), select('language', { system: t('settings.language.system'), ...languageNames() }, state.settings.language), { wide: true })],
-        t('settings.language.hint')),
-      group(t('settings.appearance'), [html`<div class="chips wide" role="group" aria-label="${t('settings.appearance')}">
-        ${['system', 'light', 'dark'].map(k =>
-          html`<button type="button" class="chip" data-appearance="${k}" aria-pressed="${String(k === a)}">${t(`settings.appearance.${k}`)}</button>`)}</div>`],
-      t('settings.appearance.hint')),
-      group(t('settings.running'), [field(t('field.weight'), numberInput('weight', state.settings.weightKg), { unit: 'kg' })],
-        t('settings.running.hint')),
-      group(t('settings.data'), [
-        button(t('empty.bikes.samples'), { 'data-samples': 'bikes' }),
-        button(t('empty.shoes.samples'), { 'data-samples': 'shoes' }),
-        button(t('settings.export'), { 'data-export': true }),
-        html`<label class="btn">${t('settings.import')}<input id="import-file" type="file" accept="application/json" class="visually-hidden"></label>`,
-        button(t('settings.reset'), { 'data-reset': true }, 'danger'),
-      ], t(account.user ? 'settings.data.hintAccount' : 'settings.data.hintLocal'), 'form-actions'),
-      accountGroup(),
-      group(t('settings.sync'), [html`<div class="readonly wide"><span>${t('settings.sync.services')}</span><span class="badge">${t('settings.sync.soon')}</span></div>`],
-        t('settings.sync.hint')),
-    ],
-    onMount(form) {
-      $('[data-login]', form)?.addEventListener('click', () => { sheet.close(); showLogin(); });
-      $('[data-logout]', form)?.addEventListener('click', async () => {
-        await logOut();
-        sheet.close(); applyTheme(); render(); showLogin();
-      });
-      $('select[name="language"]', form).addEventListener('change', e => {
-        applyWeight(form); // keep a weight that was typed but not saved yet
-        state.settings.language = e.target.value;
-        save(); render(); settingsSheet(); // rebuilds this sheet in the new language
-      });
-      $$('[data-appearance]', form).forEach(btn => btn.addEventListener('click', () => {
-        state.settings.appearance = btn.dataset.appearance;
-        $$('[data-appearance]', form).forEach(b => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
-        save(); applyTheme(); renderBackground();
-      }));
-      $$('[data-samples]', form).forEach(btn => btn.addEventListener('click', () => {
-        const added = insertSamples(btn.dataset.samples);
-        btn.textContent = added ? t('settings.samples.added', { count: added }) : t('settings.samples.exists');
-        render();
-      }));
-      $('[data-export]', form).addEventListener('click', () => {
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(exportJSON());
-        a.download = `garage-${toDateInput(new Date())}.json`;
-        a.click();
-        URL.revokeObjectURL(a.href);
-      });
-      $('#import-file', form).addEventListener('change', async e => {
-        const file = e.target.files[0];
-        if (!file) return;
-        try { importJSON(await file.text()); sheet.close(); applyTheme(); render(); }
-        catch (error) { alert(error.message); }
-      });
-      $('[data-reset]', form).addEventListener('click', () => {
-        if (!confirm(t('settings.reset.confirm'))) return;
-        resetAll(); save(); sheet.close(); render();
-      });
-    },
-    onSave: applyWeight,
-  });
-}
-
-/** Stores the weight from the settings form, if it is a sensible number. */
-function applyWeight(form) {
-  const weight = parseNumber(form.elements.weight.value);
-  if (weight && weight >= 30 && weight <= 200) state.settings.weightKg = weight;
-}
-
-function accountGroup() {
-  if (!cloudEnabled()) return '';
-  if (account.user) {
-    return group(t('settings.account'), [
-      html`<div class="readonly wide"><span class="input-label">${t('common.signedInAs')}</span><span class="email">${account.user.email}</span></div>`,
-      button(t('common.signOut'), { 'data-logout': true }, 'danger'),
-    ], t('settings.account.hintSignedIn'), 'form-actions');
-  }
-  return group(t('settings.account'), [button(t('common.signIn'), { 'data-login': true })],
-    t('settings.account.hintSignedOut'), 'form-actions');
-}
 
 // MARK: - Account button
 
