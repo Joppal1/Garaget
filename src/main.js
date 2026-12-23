@@ -1,11 +1,12 @@
 // Garage on the web: the same views as the iOS app, built with plain HTML and JavaScript.
 import {
   state, save, insertSamples, cloudEnabled, skippedLogin, currentUser, useAccount, refreshFromAccount, flush, onSyncChange,
+  finishStravaSignIn, stravaAvailable, syncStrava, takeStravaRedirect,
 } from './core/index.js';
 import { showLogin } from './ui/login.js';
 import { applyTheme, onSystemThemeChange } from './ui/theme.js';
 import { runSheet, shoeSheet } from './ui/sheets/shoe.js';
-import { rideSheet, bikeSheet, componentSheet } from './ui/sheets/bike.js';
+import { rideSheet, editRideSheet, bikeSheet, componentSheet, wheelsetSheet } from './ui/sheets/bike.js';
 import { sheet } from './ui/forms.js';
 import { $ } from './ui/dom.js';
 import { reduceMotion } from './ui/context.js';
@@ -13,10 +14,14 @@ import { goTo, initPager } from './ui/pager.js';
 import { renderBackground } from './ui/background.js';
 import { find } from './ui/selection.js';
 import { settingsSheet } from './ui/sheets/settings.js';
+import { stravaSheet } from './ui/sheets/strava.js';
 import { renderAccountStatus, initAccountMenu } from './ui/account.js';
 import { startRecoveryTimer } from './ui/shoe-page.js';
 import { toggleWhole } from './ui/bike-page.js';
 import { render, initShell } from './ui/shell.js';
+
+// First of all, before the sign-in to Supabase looks at the address.
+const stravaRedirect = stravaAvailable() ? takeStravaRedirect() : null;
 
 onSystemThemeChange(() => { applyTheme(); renderBackground(); });
 
@@ -33,6 +38,7 @@ $('#mode-button').addEventListener('click', () => {
 });
 $('#add-button').addEventListener('click', () => state.mode === 'bikes' ? bikeSheet() : shoeSheet());
 $('#settings-button').addEventListener('click', settingsSheet);
+$('#notice').addEventListener('click', stravaSheet);
 
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-action]');
@@ -43,9 +49,12 @@ document.addEventListener('click', e => {
     case 'add': state.mode === 'bikes' ? bikeSheet() : shoeSheet(); break;
     case 'samples': insertSamples(state.mode); render(); break;
     case 'ride': rideSheet(item); break;
+    case 'edit-ride': editRideSheet(item, item.rides.find(r => r.id === el.dataset.id)); break;
     case 'run': runSheet(item); break;
     case 'edit': state.mode === 'bikes' ? bikeSheet(item) : shoeSheet(item); break;
     case 'component': componentSheet(item, item.components.find(c => c.id === el.dataset.id)); break;
+    case 'wheelset': wheelsetSheet(item, item.wheelsets?.find(w => w.id === el.dataset.id)); break;
+    case 'mount': item.activeWheelset = el.dataset.id; save(); render(); break;
     case 'toggle-whole': toggleWhole(item, el); break;
   }
 });
@@ -63,7 +72,9 @@ onSyncChange(renderAccountStatus);
 // Save immediately when the tab is hidden, and fetch changes from other devices when it is shown again.
 document.addEventListener('visibilitychange', async () => {
   if (document.visibilityState === 'hidden') return flush();
-  try { if (await refreshFromAccount() && !sheet.open) render(); } catch { /* offline: keep the local data */ }
+  if (sheet.open) return; // an open form holds on to a bike or shoe that a refresh would replace
+  try { if (await refreshFromAccount()) render(); } catch { /* offline: keep the local data */ }
+  if (await syncStrava() && !sheet.open) render();
 });
 
 applyTheme();
@@ -76,6 +87,11 @@ if (!cloudEnabled()) {
       await useAccount(user);
       applyTheme();
       render();
+      if (stravaRedirect) {
+        await finishStravaSignIn(stravaRedirect);
+        render();
+        stravaSheet();
+      } else if (await syncStrava() && !sheet.open) render();
     } else {
       render();
       if (!skippedLogin()) showLogin();

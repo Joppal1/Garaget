@@ -64,7 +64,8 @@ exports[`render snapshots on a narrow screen > all components view > comps 1`] =
       <span class="level" style="color:var(--sage)">Bra skick</span></div>
     <div class="wear-bar"><div style="width:0%;background:var(--sage);opacity:1"></div></div>
     <span class="row-sub">0 av 4&nbsp;000 km · 0 dagar</span>
-  </button></div></div><div class="card"><p class="eyebrow">Hjul</p><div class="list"><button class="list-row" data-action="component" data-bike="ln13h9a638g0" data-id="quh4quqv38g0">
+  </button></div></div>
+    <div class="card"><p class="eyebrow">Hjul</p><div class="list"><button class="list-row" data-action="component" data-bike="ln13h9a638g0" data-id="quh4quqv38g0">
     <div class="row-head"><span class="row-title">Däck fram <span style="color:var(--faint)">Continental Grand Prix 5000</span></span>
       <span class="level" style="color:var(--sage)">Bra skick</span></div>
     <div class="wear-bar"><div style="width:0%;background:var(--sage);opacity:1"></div></div>
@@ -99,7 +100,9 @@ exports[`render snapshots on a narrow screen > all components view > comps 1`] =
       <span class="level" style="color:var(--sage)">Bra skick</span></div>
     <div class="wear-bar"><div style="width:0%;background:var(--sage);opacity:1"></div></div>
     <span class="row-sub">0 av 10&nbsp;000 km · 0 av 365 dagar</span>
-  </button></div></div></div>"
+  </button></div></div>
+    
+    <div class="actions"><button class="pill" data-action="wheelset" data-bike="ln13h9a638g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Lägg till hjulset</button></div></div>"
 `;
 
 exports[`render snapshots on a narrow screen > bike forms > edit bike 1`] = `
@@ -736,7 +739,8 @@ exports[`render snapshots on a wide screen > all components view > comps 1`] = `
       <span class="level" style="color:var(--sage)">Bra skick</span></div>
     <div class="wear-bar"><div style="width:0%;background:var(--sage);opacity:1"></div></div>
     <span class="row-sub">0 av 4&nbsp;000 km · 0 dagar</span>
-  </button></div></div><div class="card"><p class="eyebrow">Hjul</p><div class="list"><button class="list-row" data-action="component" data-bike="ln13h9a638g0" data-id="quh4quqv38g0">
+  </button></div></div>
+    <div class="card"><p class="eyebrow">Hjul</p><div class="list"><button class="list-row" data-action="component" data-bike="ln13h9a638g0" data-id="quh4quqv38g0">
     <div class="row-head"><span class="row-title">Däck fram <span style="color:var(--faint)">Continental Grand Prix 5000</span></span>
       <span class="level" style="color:var(--sage)">Bra skick</span></div>
     <div class="wear-bar"><div style="width:0%;background:var(--sage);opacity:1"></div></div>
@@ -771,7 +775,9 @@ exports[`render snapshots on a wide screen > all components view > comps 1`] = `
       <span class="level" style="color:var(--sage)">Bra skick</span></div>
     <div class="wear-bar"><div style="width:0%;background:var(--sage);opacity:1"></div></div>
     <span class="row-sub">0 av 10&nbsp;000 km · 0 av 365 dagar</span>
-  </button></div></div></div>"
+  </button></div></div>
+    
+    <div class="actions"><button class="pill" data-action="wheelset" data-bike="ln13h9a638g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Lägg till hjulset</button></div></div>"
 `;
 
 exports[`render snapshots on a wide screen > bike forms > edit bike 1`] = `
@@ -1432,14 +1438,14 @@ exports[`render with history and edge cases > bike pages with rides, history and
         <button class="pill" data-action="edit" data-id="0f63hnws38g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"></path></svg>Detaljer</button>
       </div>
       <div class="card rides"><p class="eyebrow">Senaste turer</p><div class="list">
-        <div class="list-row" style="cursor:default"><div class="row-head">
+        <button class="list-row" data-action="edit-ride" data-bike="0f63hnws38g0" data-id="r1"><div class="row-head">
           <span><span class="row-title">Sunday loop</span><br>
           <span class="row-sub">8 juni 2025 · Strava</span></span>
-          <span style="font-family:var(--serif);font-size:18px">42,5 km</span></div></div>
-        <div class="list-row" style="cursor:default"><div class="row-head">
+          <span style="font-family:var(--serif);font-size:18px">42,5 km</span></div></button>
+        <button class="list-row" data-action="edit-ride" data-bike="0f63hnws38g0" data-id="r2"><div class="row-head">
           <span><span class="row-title">1 juni 2025</span><br>
           <span class="row-sub"></span></span>
-          <span style="font-family:var(--serif);font-size:18px">12,0 km</span></div></div></div></div>
+          <span style="font-family:var(--serif);font-size:18px">12,0 km</span></div></button></div></div>
     </div></div></div></section><section class="page" data-id="z7f1x9sn38g0"><div class="page-inner" style="opacity: 0;"><div class="page-content"><div class="col-main">
       <div class="hero partial" style="height:320px">
          <img src="img/speed-concept.webp" alt="Trek Speed Concept 7.0" draggable="false"></div>

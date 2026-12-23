@@ -29,6 +29,9 @@ Then open the address Vite prints (usually <http://localhost:5173>).
 | `css/style.css` | Colours, fonts, cards, background, light/dark mode | `Theme.swift` |
 | `src/data.js` | Component categories, foam types, sample bikes and shoes | `ComponentCategory.swift`, `SampleData.swift` |
 | `src/model.js` | Wear, rides, foam recovery, background palettes | `Bike.swift`, `FoamRecovery.swift` |
+| `src/activities.js` | Puts imported activities on the right bike, wheelset or shoe, without duplicates | – |
+| `src/core/strava.js` | The Strava connection: signing in and fetching | – |
+| `supabase/` | The database tables, and the server function for Strava | – |
 | `src/i18n/format.js` | Numbers, dates, distances and durations in the chosen language | – |
 | `src/core/validate.js` | Cleans all data from outside (import, account, localStorage) before the app uses it | – |
 | `src/core/state.js` | The garage the app is showing (one state object) | SwiftData |
@@ -57,10 +60,11 @@ See `REFACTOR-PLAN.md` for where the code structure is heading.
 
 ## Configuration
 
-Sign-in and sync use Supabase and are configured with two environment variables:
+Sign-in and sync use Supabase and are configured with environment variables:
 
 - `VITE_SUPABASE_URL`
 - `VITE_SUPABASE_PUBLISHABLE_KEY`
+- `VITE_STRAVA_CLIENT_ID` (optional, see Strava below)
 
 Locally, copy `.env.example` to `.env.local` and fill it in. Restart `npm run dev` after changing
 it. Leave the file out, or the values empty, to run without an account: everything is then saved in
@@ -122,6 +126,39 @@ so it follows them between devices.
 
 ## Strava and Garmin
 
-Syncing from the web needs a small server (for example a Vercel or Netlify function), because the
-Strava *Client Secret* must not be in code that is sent to the browser. Put it in an environment
-variable in the service, never in the repo.
+Activities come from Strava. Garmin activities are included when Garmin Connect is linked to Strava.
+
+### Setting up
+
+1. In Supabase, open SQL Editor and run `supabase/strava.sql` (after `supabase/schema.sql`).
+2. In Supabase, open Edge Functions → Secrets and add `STRAVA_CLIENT_ID` and `STRAVA_CLIENT_SECRET`.
+3. Publish the server function from the project folder:
+   ```bash
+   npx supabase login
+   npx supabase functions deploy strava --project-ref <the first part of the Supabase address>
+   ```
+4. On Vercel, add `VITE_STRAVA_CLIENT_ID` and redeploy. Without it, Strava is hidden.
+5. On strava.com/settings/api, the callback domain must be the site's domain, without `https://`.
+   `localhost` always works.
+
+The Client Secret must only be in step 2: never in the code, a `VITE_` variable or the repo.
+
+### How it works
+
+- The browser calls `supabase/functions/strava`, which holds the secret and the users' tokens and passes the
+  activities on. It never writes to `garages`: the browser saves the whole garage and would overwrite it.
+- `src/core/strava.js` fetches when the page is opened, at most every ten minutes. `src/activities.js` puts
+  the activities on the right equipment, moves them when their gear changes and removes deleted ones.
+- Gear is linked with `stravaGearIds` on a bike, wheelset or shoe. Strava has no wheelsets, so use one Strava
+  bike per combination.
+- Strava's API policy (6.2) says that its data may be cached for at most seven days. Older activities are
+  therefore summed up into `synced` on the bike or shoe. This happens when the garage is opened.
+- `settings.syncFrom` is the first day that is still fetched. An activity uploaded to Strava more than a week
+  late can be missed, and has to be logged by hand.
+
+### Left to do
+
+- Strava's webhook, so that disconnecting on Strava or deleting an activity shows without opening the garage.
+  The policy sets a time limit for this. Do it before asking Strava for more than ten users.
+- Strava's official "Connect with Strava" button and "Powered by Strava" logo, before such a review.
+- Strava changes the address of its API during 2027 (see its changelog). Set the secret `STRAVA_API_URL` then.

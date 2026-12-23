@@ -27,6 +27,9 @@ export const sendLoginLink = email => backend.sendLoginLink(email);
 export const currentUser = () => backend.currentUser();
 export const verifyCode = (email, code) => backend.verifyCode(email, code);
 
+/** Calls the Strava server function. See Backend in src/api/index.js. */
+export const callStrava = (action, params) => backend.strava(action, params);
+
 const cacheKey = () => cacheKeyFor(account.user);
 
 // MARK: - Saving

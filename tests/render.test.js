@@ -53,7 +53,7 @@ describe.each([
   it('all components view', () => {
     click($('[data-action="toggle-whole"]'));
     expect($('.page .comps').outerHTML).toMatchSnapshot('comps');
-    expect($('.page .actions').outerHTML).toMatchSnapshot('actions');
+    expect($('.page .col-side .actions').outerHTML).toMatchSnapshot('actions');
   });
 
   it('settings', () => {
@@ -174,6 +174,56 @@ describe('render with history and edge cases', () => {
     expect($('#pager').innerHTML).toMatchSnapshot('pages');
     click($('[data-action="edit"]'));
     expect(sheetHtml()).toMatchSnapshot('shoe with runs');
+  });
+});
+
+describe('wheelsets and editing rides', () => {
+  const submit = async () => {
+    $('#sheet form').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }));
+    await vi.waitFor(() => expect($('#sheet').open).toBe(false));
+  };
+  let bike;
+  let bikes;
+  beforeEach(async () => {
+    await boot({ wide: false });
+    ({ bikes } = (await import('../src/core/index.js')).state);
+    bike = bikes[0];
+  });
+  afterEach(removeListeners);
+
+  const logKm = async (km, wheelset) => {
+    click($('[data-action="ride"]'));
+    $('#sheet [name="km"]').value = km;
+    if (wheelset) $('#sheet [name="wheelset"]').value = wheelset;
+    await submit();
+  };
+  const km = (b, category, wheelset) => b.components.find(c => c.category === category && c.wheelset === wheelset).km;
+
+  it('adds a wheelset, mounts it, logs on it, moves the ride and deletes it', async () => {
+    click($('[data-action="toggle-whole"]'));
+    click($('.comps [data-action="wheelset"]'));
+    $('#sheet [name="current"]').value = 'Lapierre';
+    $('#sheet [name="name"]').value = '<b>Vision</b>';
+    await submit();
+    const [lapierre, vision] = bike.wheelsets;
+    expect($('.comps').textContent).toContain('<b>Vision</b>'); // shown as text
+
+    click($('[data-action="mount"]'));
+    expect(bike.activeWheelset).toBe(vision.id);
+    await logKm('40');
+    await logKm('10', lapierre.id);
+    expect([km(bike, 'chain'), km(bike, 'tireRear', vision.id), km(bike, 'tireRear', lapierre.id)]).toEqual([50, 40, 10]);
+
+    const first = bike.rides.find(r => r.km === 40).id;
+    click($(`[data-action="edit-ride"][data-id="${first}"]`));
+    $('#sheet [name="target"]').value = bikes[3].id;
+    await submit();
+    expect([km(bike, 'chain'), km(bike, 'tireRear', vision.id), km(bikes[3], 'chain')]).toEqual([10, 0, 40]);
+
+    click($('[data-action="edit-ride"]'));
+    click($('#sheet [data-delete]'));
+    expect(bike.rides).toHaveLength(0);
+    expect(km(bike, 'chain')).toBe(0);
   });
 });
 

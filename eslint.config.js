@@ -68,6 +68,11 @@ export default [
     languageOptions: { ecmaVersion: 2022, sourceType: 'module', globals: globals.node },
   },
   {
+    // The server function runs in Deno, which has the same globals as a web worker.
+    files: ['supabase/**/*.js'],
+    languageOptions: { ecmaVersion: 2022, sourceType: 'module', globals: globals.worker },
+  },
+  {
     // Tests run in Node, and the render tests also use the fake browser DOM.
     files: ['tests/**/*.js'],
     languageOptions: { ecmaVersion: 2022, sourceType: 'module', globals: { ...globals.node, ...globals.browser } },
