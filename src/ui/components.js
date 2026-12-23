@@ -32,7 +32,7 @@ export function recentCard(item, { entries, title, count, empty, lastText, detai
     const content = html`<div class="row-head">
           <span><span class="row-title">${r.title ?? dateText(r.date)}</span><br>
           <span class="row-sub">${text}${r.older ? html`${text ? ' · ' : ''}${viewOnStrava(r.externalId, 'row-link')}` : ''}</span></span>
-          <span style="font-family:var(--serif);font-size:18px;white-space:nowrap">${km1(r.km)}</span></div>`;
+          <span class="row-value">${km1(r.km)}</span></div>`;
     return action && !r.older
       ? html`<button class="list-row" data-action="${action}" data-bike="${item.id}" data-id="${r.id}">${content}</button>`
       : html`<div class="list-row" style="cursor:default">${content}</div>`;
