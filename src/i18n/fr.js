@@ -3,8 +3,7 @@ export default {
   'meta.languageName': 'Français', // shown in the language list, always in the language itself
   'meta.intlLocale': 'fr-FR', // formats of numbers and dates (BCP 47)
   'app.name': 'Garage',
-  'app.title.bikes': 'GARAGE',
-  'app.title.shoes': 'CHAUSSURES',
+  'app.title': 'GARAGE',
 
   // Top bar and navigation
   'nav.settings': 'Réglages',

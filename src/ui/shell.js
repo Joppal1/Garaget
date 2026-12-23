@@ -30,7 +30,7 @@ export function render() {
   const list = items();
   const bikes = state.mode === 'bikes';
   applyStaticText();
-  $('#title').textContent = t(bikes ? 'app.title.bikes' : 'app.title.shoes');
+  $('#title').textContent = t('app.title');
   $('#mode-button').innerHTML = bikes ? ICON.shoe : ICON.bike;
   $('#mode-button').setAttribute('aria-label', t(bikes ? 'nav.showShoes' : 'nav.showBikes'));
   $('#add-button').innerHTML = ICON.plus;

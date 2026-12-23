@@ -71,7 +71,7 @@ describe.each(availableLocales())('the app in %s', locale => {
     expect(document.title).toBe(getCatalog(locale)['app.name']);
     expect($('#settings-button').getAttribute('aria-label')).toBe(getCatalog(locale)['nav.settings']);
     expect($('#tabs').getAttribute('aria-label')).toBe(getCatalog(locale)['nav.tabs']);
-    expect($('#title').textContent).toBe(getCatalog(locale)['app.title.bikes']);
+    expect($('#title').textContent).toBe(getCatalog(locale)['app.title']);
   });
 
   it('shows the empty state in the language', async () => {
