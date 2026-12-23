@@ -13,8 +13,8 @@ export async function uploadImage(userId, dataUrl) {
 }
 
 /**
- * Removes an uploaded picture when it is replaced. Pictures that ship with the site (img/…), pictures
- * from somewhere else, and anything outside the user's own folder are left alone.
+ * Removes an uploaded picture when it is replaced. Pictures from somewhere
+ * else, and anything outside the user's own folder are left alone.
  */
 export async function removeImage(userId, url) {
   const marker = `/storage/v1/object/public/${BUCKET}/`;

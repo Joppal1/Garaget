@@ -30,12 +30,14 @@ export default {
   'empty.bikes.title': 'Un garaje vacío',
   'empty.bikes.text': 'Añade tus bicicletas y ruedas. La aplicación controla el desgaste para que puedas centrarte en pedalear.',
   'empty.bikes.add': 'Añadir bicicleta',
-  'empty.bikes.samples': 'Añadir las bicicletas de ejemplo',
+  'empty.bikes.samples': 'Añadir una bicicleta de ejemplo',
   'empty.shoes.eyebrow': 'Zapatillas de correr',
   'empty.shoes.title': 'Aún no hay zapatillas',
   'empty.shoes.text': 'Añade tus zapatillas. La aplicación cuenta los kilómetros y muestra cuándo se ha recuperado la espuma tras una carrera.',
   'empty.shoes.add': 'Añadir zapatillas',
-  'empty.shoes.samples': 'Añadir las zapatillas de ejemplo',
+  'empty.shoes.samples': 'Añadir unas zapatillas de ejemplo',
+  'sample.bike': 'Bicicleta de ejemplo',
+  'sample.shoe': 'Zapatillas de ejemplo',
 
   // Statistics
   'stat.kmTotal': 'Km totales',

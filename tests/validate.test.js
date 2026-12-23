@@ -81,8 +81,6 @@ describe('normalize', () => {
 
   describe('image URLs', () => {
     it.each([
-      ['img/inflite.webp'],
-      ['img/some-photo.png'],
       ['data:image/png;base64,iVBORw0KGgo='],
       ['data:image/webp;base64,UklGRg=='],
       [`${SUPABASE}/storage/v1/object/public/images/user-1/abc.webp`],
@@ -95,6 +93,7 @@ describe('normalize', () => {
       ['https://evil.example/pixel.png'],
       ['http://localhost/x.png'],
       ['//evil.example/x.png'],
+      ['img/inflite.webp'], // came with earlier versions
       ['img/../../secret.png'],
       ['img/x.html'],
       ['data:text/html;base64,PHNjcmlwdD4='],
@@ -116,7 +115,6 @@ describe('normalize', () => {
       vi.resetModules();
       ({ normalize } = await import('../src/core/validate.js'));
       expect(bikeOf({ image: `${SUPABASE}/storage/v1/object/public/images/x.png` }).image).toBeNull();
-      expect(bikeOf({ image: 'img/inflite.webp' }).image).toBe('img/inflite.webp');
     });
   });
 

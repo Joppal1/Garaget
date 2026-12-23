@@ -32,12 +32,14 @@ export default {
   'empty.bikes.title': 'An empty garage',
   'empty.bikes.text': 'Add your bikes and wheels. The app then keeps track of the wear, so you can focus on riding.',
   'empty.bikes.add': 'Add bike',
-  'empty.bikes.samples': 'Add the sample bikes',
+  'empty.bikes.samples': 'Add an example bike',
   'empty.shoes.eyebrow': 'Running shoes',
   'empty.shoes.title': 'No shoes yet',
   'empty.shoes.text': 'Add your shoes. The app counts the kilometres and shows when the foam has recovered after a run.',
   'empty.shoes.add': 'Add shoe',
-  'empty.shoes.samples': 'Add the sample shoes',
+  'empty.shoes.samples': 'Add example shoes',
+  'sample.bike': 'Example bike',
+  'sample.shoe': 'Example shoes',
 
   // Statistics
   'stat.kmTotal': 'Total km',

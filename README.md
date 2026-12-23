@@ -27,7 +27,7 @@ Then open the address Vite prints (usually <http://localhost:5173>).
 |---|---|---|
 | `index.html` | The page shell: top bar, tabs, pages, sheets | `GarageView.swift` |
 | `css/style.css` | Colours, fonts, cards, background, light/dark mode | `Theme.swift` |
-| `src/data.js` | Component categories, foam types, sample bikes and shoes | `ComponentCategory.swift`, `SampleData.swift` |
+| `src/data.js` | Component categories, foam types, one sample bike and pair of shoes | `ComponentCategory.swift`, `SampleData.swift` |
 | `src/model.js` | Wear, rides, foam recovery, background palettes | `Bike.swift`, `FoamRecovery.swift` |
 | `src/activities.js` | Puts imported activities on the right bike, wheelset or shoe, without duplicates | – |
 | `src/core/strava.js` | The Strava connection: signing in and fetching | – |
@@ -50,7 +50,7 @@ Then open the address Vite prints (usually <http://localhost:5173>).
 | `src/ui/pager.js`, `background.js`, `theme.js`, `selection.js` | Swiping, the colour background, light/dark mode, which item is selected | – |
 | `src/ui/html.js`, `translate.js` | Escaping html templates, and translated text inside them | – |
 | `src/ui/context.js`, `dom.js`, `icons.js`, `names.js` | Shared view state, small DOM helpers, icons, built-in names | – |
-| `public/img/` | Images without background | `Resources/` |
+| `public/img/` | The site's icon | `Resources/` |
 
 The views talk to `src/core`, and `src/core` talks to the backend only through the interface in
 `src/api/index.js`. Tests replace it with an in-memory fake (`tests/helpers/fakeBackend.js`, or

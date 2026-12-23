@@ -56,8 +56,8 @@ exports[`feedback labels > previews when a shoe is ready again after a run 1`] =
 
 exports[`feedback labels > reports how many sample items were added 1`] = `
 [
-  "4 tillagda",
-  "3 tillagda",
+  "1 tillagda",
+  "1 tillagda",
   "Finns redan",
 ]
 `;

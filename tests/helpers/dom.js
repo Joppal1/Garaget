@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { vi } from 'vitest';
 import { createFakeBackend } from './fakeBackend.js';
+import { demoGarage } from './garage.js';
 
 const indexHtml = readFileSync(resolve(process.cwd(), 'index.html'), 'utf8')
   .replace(/<script[\s\S]*?<\/script>/g, '')
@@ -52,7 +53,8 @@ export function removeListeners() {
  * fake (tests/helpers/fakeBackend.js): pass an object of overrides, even an empty one, to enable the
  * account UI. Without it the app runs local-only.
  * `locale` is the browser language the app detects. It defaults to Swedish because the snapshots were
- * recorded in Swedish; tests of other languages pass their own. `storage` pre-fills localStorage.
+ * recorded in Swedish; tests of other languages pass their own. `storage` pre-fills localStorage,
+ * by default with the garage in tests/helpers/garage.js.
  */
 export async function bootApp({ wide = false, cloud = null, locale = 'sv', storage = {} } = {}) {
   removeListeners();
@@ -63,6 +65,7 @@ export async function bootApp({ wide = false, cloud = null, locale = 'sv', stora
   vi.doUnmock('../../src/api/index.js');
   if (cloud) vi.doMock('../../src/api/index.js', () => ({ backend: createFakeBackend(cloud) }));
   localStorage.clear();
+  if (!('garage.v1' in storage)) localStorage.setItem('garage.v1', JSON.stringify(demoGarage()));
   for (const [key, value] of Object.entries(storage)) localStorage.setItem(key, value);
   document.documentElement.innerHTML = indexHtml;
   window.matchMedia = query => ({

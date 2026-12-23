@@ -91,37 +91,6 @@ export function newShoe(fields) {
   };
 }
 
-// Sample data: the same bikes and shoes as in the app. Hue and saturation are computed from the images
-// in the same way as the app's ColorExtractor.
-export function sampleBikes() {
-  const bikes = [
-    newBike({ name: 'Inflite', brand: 'Canyon', model: 'Inflite CF SL 6', type: 'cyclocross',
-      image: 'img/inflite.webp', hue: 0.632, sat: 0.677 }),
-    newBike({ name: 'Speed Concept', brand: 'Trek', model: 'Speed Concept 7.0', year: 2012, type: 'tt',
-      image: 'img/speed-concept.webp', hue: 0.589, sat: 0.696 }),
-    newBike({ name: 'RR 9.6', brand: 'Superior', model: 'RR 9.6', type: 'road',
-      image: 'img/superior-rr-9-6.webp', background: 'black' }),
-    newBike({ name: 'Addict', brand: 'Scott', model: 'Addict R4', year: 2008, type: 'road', brakes: 'rim',
-      image: 'img/scott-addict.webp', background: 'red' }),
-  ];
-  // Details as in the app's sample data.
-  const set = (bike, cats, brand, model) => bike.components
-    .filter(c => cats.includes(c.category)).forEach(c => { c.brand = brand; c.model = model; });
-  set(bikes[0], ['tireFront', 'tireRear'], 'Continental', 'Grand Prix 5000');
-  set(bikes[1], ['tireFront', 'tireRear'], 'Bontrager', '');
-  set(bikes[2], ['chainrings'], 'Shimano', '105');
-  set(bikes[2], ['tireFront', 'tireRear'], 'Schwalbe', 'Pro One');
-  bikes[3].components = bikes[3].components.filter(c => c.category !== 'sealant');
-  return bikes;
-}
-
-export function sampleShoes() {
-  return [
-    newShoe({ name: 'Superblast 3', brand: 'Asics', model: 'Superblast 3', foam: 'peba',
-      recoveryHours: 48, lifespanKm: 600, image: 'img/superblast-3.webp', background: 'green' }),
-    newShoe({ name: 'Metaspeed Edge Tokyo', brand: 'Asics', model: 'Metaspeed Edge Tokyo', foam: 'peba',
-      recoveryHours: 48, lifespanKm: 350, image: 'img/metaspeed-edge-tokyo.webp', background: 'blue' }),
-    newShoe({ name: 'GT-4000 4', brand: 'Asics', model: 'GT-4000 4', foam: 'eva',
-      recoveryHours: 24, lifespanKm: 700, image: 'img/gt-4000-4.webp', hue: 0.63, sat: 0.472 }),
-  ];
-}
+// Sample data for a first-time visitor: one bike and one pair of shoes, without pictures.
+export const sampleBikes = (name = en['sample.bike']) => [newBike({ name, type: 'road' })];
+export const sampleShoes = (name = en['sample.shoe']) => [newShoe({ name })];

@@ -30,12 +30,14 @@ export default {
   'empty.bikes.title': 'Un garage vide',
   'empty.bikes.text': 'Ajoutez vos vélos et vos roues. L’appli suit ensuite l’usure pour que vous puissiez vous concentrer sur la route.',
   'empty.bikes.add': 'Ajouter un vélo',
-  'empty.bikes.samples': 'Ajouter les vélos d’exemple',
+  'empty.bikes.samples': 'Ajouter un vélo d’exemple',
   'empty.shoes.eyebrow': 'Chaussures de course',
   'empty.shoes.title': 'Pas encore de chaussures',
   'empty.shoes.text': 'Ajoutez vos chaussures. L’appli compte les kilomètres et indique quand la mousse a récupéré après une course.',
   'empty.shoes.add': 'Ajouter une chaussure',
-  'empty.shoes.samples': 'Ajouter les chaussures d’exemple',
+  'empty.shoes.samples': 'Ajouter des chaussures d’exemple',
+  'sample.bike': 'Vélo d’exemple',
+  'sample.shoe': 'Chaussures d’exemple',
 
   // Statistics
   'stat.kmTotal': 'Km au total',

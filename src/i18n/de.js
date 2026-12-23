@@ -30,12 +30,14 @@ export default {
   'empty.bikes.title': 'Eine leere Garage',
   'empty.bikes.text': 'Füge deine Räder und Laufräder hinzu. Die App behält den Verschleiß im Blick, damit du dich aufs Fahren konzentrieren kannst.',
   'empty.bikes.add': 'Rad hinzufügen',
-  'empty.bikes.samples': 'Beispielräder hinzufügen',
+  'empty.bikes.samples': 'Beispielrad hinzufügen',
   'empty.shoes.eyebrow': 'Laufschuhe',
   'empty.shoes.title': 'Noch keine Schuhe',
   'empty.shoes.text': 'Füge deine Schuhe hinzu. Die App zählt die Kilometer und zeigt, wann sich der Schaum nach einem Lauf erholt hat.',
   'empty.shoes.add': 'Schuh hinzufügen',
   'empty.shoes.samples': 'Beispielschuhe hinzufügen',
+  'sample.bike': 'Beispielrad',
+  'sample.shoe': 'Beispielschuhe',
 
   // Statistics
   'stat.kmTotal': 'Km gesamt',
