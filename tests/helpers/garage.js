@@ -1,5 +1,6 @@
 // A garage with several bikes and shoes, with pictures, for tests that need more than the built-in samples.
 import { newBike, newShoe } from '../../src/data.js';
+import { NEWS } from '../../src/news.js';
 
 const PICTURE = 'data:image/png;base64,iVBORw0KGgo=';
 
@@ -36,4 +37,4 @@ export function demoShoes() {
   ];
 }
 
-export const demoGarage = () => ({ version: 1, bikes: demoBikes(), shoes: demoShoes() });
+export const demoGarage = () => ({ version: 1, bikes: demoBikes(), shoes: demoShoes(), settings: { newsSeen: NEWS[0].id } });

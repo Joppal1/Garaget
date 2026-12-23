@@ -30,6 +30,7 @@ Then open the address Vite prints (usually <http://localhost:5173>).
 | `src/data.js` | Component categories, foam types, one sample bike and pair of shoes | `ComponentCategory.swift`, `SampleData.swift` |
 | `src/model.js` | Wear, rides, foam recovery, background palettes | `Bike.swift`, `FoamRecovery.swift` |
 | `src/activities.js` | Puts imported activities on the right bike, wheelset or shoe, without duplicates | – |
+| `src/news.js` | The list behind the bell. Add an entry here when something new is released | – |
 | `src/core/strava.js` | The Strava connection: signing in and fetching | – |
 | `supabase/` | The database tables, and the server function for Strava | – |
 | `src/i18n/format.js` | Numbers, dates, distances and durations in the chosen language | – |

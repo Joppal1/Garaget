@@ -24,6 +24,7 @@ exports[`account UI > signed in: avatar, menu and the account section in setting
       <button type="button" class="icon-button" data-close="" aria-label="Stäng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
     </header>
     <div class="sheet-body"><section class="form-section">
+    <div class="form-actions"><button type="button" class="btn " data-news="">Nyheter</button></div></section><section class="form-section">
     <div class="form-grid"><label class="input wide"><span class="input-label">Språk</span>
     <span class="input-box"><select name="language"><option value="system" selected="">Automatiskt (webbläsarens språk)</option><option value="en">English</option><option value="sv">Svenska</option><option value="fr">Français</option><option value="es">Español</option><option value="de">Deutsch</option></select></span></label></div><p class="hint">Automatiskt använder webbläsarens språk.</p></section><section class="form-section"><h3 class="section-title">Utseende</h3>
     <div class="form-grid"><div class="chips wide" role="group" aria-label="Utseende">

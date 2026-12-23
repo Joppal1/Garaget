@@ -2,13 +2,15 @@
 import { account, cloudEnabled, exportJSON, importJSON, insertSamples, logOut, resetAll, save, state, stravaAvailable } from '../../core/index.js';
 import { parseNumber } from '../../i18n/format.js';
 import { languageNames, t } from '../../i18n/index.js';
-import { render } from '../context.js';
+import { unreadNews } from '../../news.js';
+import { render, wide } from '../context.js';
 import { $, $$, toDateInput } from '../dom.js';
 import { button, field, group, numberInput, openSheet, select, sheet } from '../forms.js';
 import { html } from '../html.js';
 import { showLogin } from '../login.js';
 import { renderBackground } from '../background.js';
 import { applyTheme } from '../theme.js';
+import { newsSheet } from './news.js';
 import { stravaSheet } from './strava.js';
 
 // Settings
@@ -19,6 +21,8 @@ export function settingsSheet() {
     cancelLabel: '',
     saveLabel: t('common.done'),
     body: [
+      // On a wide screen the bell in the top bar opens the news.
+      wide.matches ? '' : group('', [button(html`${t('nav.news')}${unreadNews(state).length ? html` <span class="badge">${t('news.new')}</span>` : ''}`, { 'data-news': true })], '', 'form-actions'),
       group('', [field(t('settings.language'), select('language', { system: t('settings.language.system'), ...languageNames() }, state.settings.language), { wide: true })],
         t('settings.language.hint')),
       group(t('settings.appearance'), [html`<div class="chips wide" role="group" aria-label="${t('settings.appearance')}">
@@ -40,6 +44,7 @@ export function settingsSheet() {
         t('settings.sync.hint')),
     ],
     onMount(form) {
+      $('[data-news]', form)?.addEventListener('click', () => { applyWeight(form); save(); newsSheet(); });
       $('[data-strava]', form)?.addEventListener('click', () => { applyWeight(form); save(); stravaSheet(); });
       $('[data-login]', form)?.addEventListener('click', () => { sheet.close(); showLogin(); });
       $('[data-logout]', form)?.addEventListener('click', async () => {

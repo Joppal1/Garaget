@@ -117,6 +117,20 @@ export default {
   'strava.error.too_many': 'Det är för många pass att hämta på en gång. Koppla från och välj en senare startdag.',
   'strava.error.unavailable': 'Strava kunde inte nås. Försök igen senare.',
 
+  // News (see src/news.js)
+  'nav.news': 'Nyheter',
+  'nav.newsUnread': 'Nyheter, det finns något nytt',
+  'nav.settingsUnread': 'Inställningar, det finns nyheter',
+  'news.new': 'Nytt',
+  'news.recent.title': 'Senaste turer och pass syns alltid',
+  'news.recent.text': 'Listorna finns kvar även om det var länge sedan. Med Strava anslutet visas pass från det senaste året.',
+  'news.strava.title': 'Anslut Strava',
+  'news.strava.text': 'Dina pass hämtas från Strava och hamnar på rätt cykel eller sko. Du hittar det i Inställningar.',
+  'news.rides.title': 'Ändra en tur',
+  'news.rides.text': 'Tryck på en sparad tur för att flytta den till en annan cykel eller ta bort den. Kilometrarna på komponenterna följer med.',
+  'news.wheelsets.title': 'Flera hjulset på samma cykel',
+  'news.wheelsets.text': 'Däck, kassett och bromsskivor räknas för sig på varje hjulset. Lägg till ett under cykelns komponenter.',
+
   // Shoe page
   'shoe.recovery': 'Återhämtning',
   'shoe.ready': 'Redo att springa',
