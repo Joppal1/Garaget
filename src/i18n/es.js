@@ -56,6 +56,8 @@ export default {
   'bike.back': 'Atrás',
   'bike.logKm': 'Registrar km',
   'bike.recentRides': 'Salidas recientes',
+  'bike.noRides': 'Aún no hay salidas',
+  'bike.lastRide': 'La última salida fue el {date}',
   'bike.defaultName': 'Nueva bicicleta',
 
   // Wheelsets, and editing a ride
@@ -101,7 +103,7 @@ export default {
   'strava.syncing': 'Sincronizando …',
   'strava.disconnect': 'Desconectar',
   'strava.confirmDisconnect': '¿Desconectar Strava? Los kilómetros se conservan, pero las actividades de Strava desaparecen de las listas.',
-  'strava.keepHint': 'Las actividades de Strava se muestran durante una semana. Después solo quedan sus kilómetros en el total.',
+  'strava.keepHint': 'Las actividades de Strava se guardan durante una semana. Después sus kilómetros quedan en el total y las listas las muestran directamente desde Strava.',
   'strava.notice': { one: '{count} actividad espera una bicicleta o zapatilla', other: '{count} actividades esperan una bicicleta o zapatilla' },
   'strava.error.cancelled': 'Se canceló la conexión con Strava.',
   'strava.error.connect_failed': 'No se pudo conectar Strava. Inténtalo de nuevo.',
@@ -122,6 +124,8 @@ export default {
   'shoe.wearOf': '{used} de {lifespan}',
   'shoe.logRun': 'Registrar carrera',
   'shoe.recentRuns': 'Carreras recientes',
+  'shoe.noRuns': 'Aún no hay carreras',
+  'shoe.lastRun': 'La última carrera fue el {date}',
   'shoe.size': 'EU {size}',
   'shoe.defaultName': 'Nuevas zapatillas',
 

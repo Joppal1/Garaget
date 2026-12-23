@@ -264,7 +264,7 @@ exports[`render snapshots on a narrow screen > bike pages > pages 1`] = `
         <button class="pill" data-action="ride" data-id="ln13h9a638g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Logga km</button>
         <button class="pill" data-action="edit" data-id="ln13h9a638g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"></path></svg>Detaljer</button>
       </div>
-      
+      <div class="card rides"><p class="eyebrow">Senaste turer</p><p class="row-sub recent-empty">Inga turer än</p></div>
     </div></div></div></section><section class="page" data-id="gy4sunp638g0"><div class="page-inner" style="opacity: 0;"><div class="page-content"><div class="col-main">
       <div class="hero partial" style="height:320px">
          <img src="img/speed-concept.webp" alt="Trek Speed Concept 7.0" draggable="false"></div>
@@ -311,7 +311,7 @@ exports[`render snapshots on a narrow screen > bike pages > pages 1`] = `
         <button class="pill" data-action="ride" data-id="gy4sunp638g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Logga km</button>
         <button class="pill" data-action="edit" data-id="gy4sunp638g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"></path></svg>Detaljer</button>
       </div>
-      
+      <div class="card rides"><p class="eyebrow">Senaste turer</p><p class="row-sub recent-empty">Inga turer än</p></div>
     </div></div></div></section><section class="page" data-id="k1cpw7rv38g0"><div class="page-inner" style="opacity: 0;"><div class="page-content"><div class="col-main">
       <div class="hero partial" style="height:320px">
          <img src="img/superior-rr-9-6.webp" alt="Superior RR 9.6" draggable="false"></div>
@@ -358,7 +358,7 @@ exports[`render snapshots on a narrow screen > bike pages > pages 1`] = `
         <button class="pill" data-action="ride" data-id="k1cpw7rv38g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Logga km</button>
         <button class="pill" data-action="edit" data-id="k1cpw7rv38g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"></path></svg>Detaljer</button>
       </div>
-      
+      <div class="card rides"><p class="eyebrow">Senaste turer</p><p class="row-sub recent-empty">Inga turer än</p></div>
     </div></div></div></section><section class="page" data-id="fir5fs0f38g0"><div class="page-inner" style="opacity: 0;"><div class="page-content"><div class="col-main">
       <div class="hero partial" style="height:320px">
          <img src="img/scott-addict.webp" alt="Scott Addict R4" draggable="false"></div>
@@ -405,7 +405,7 @@ exports[`render snapshots on a narrow screen > bike pages > pages 1`] = `
         <button class="pill" data-action="ride" data-id="fir5fs0f38g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Logga km</button>
         <button class="pill" data-action="edit" data-id="fir5fs0f38g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"></path></svg>Detaljer</button>
       </div>
-      
+      <div class="card rides"><p class="eyebrow">Senaste turer</p><p class="row-sub recent-empty">Inga turer än</p></div>
     </div></div></div></section>"
 `;
 
@@ -589,7 +589,7 @@ exports[`render snapshots on a narrow screen > shoe pages and forms > shoe pages
         <button class="pill" data-action="run" data-id="tl66jp6v38g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Logga pass</button>
         <button class="pill" data-action="edit" data-id="tl66jp6v38g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"></path></svg>Detaljer</button>
       </div>
-      
+      <div class="card rides"><p class="eyebrow">Senaste pass</p><p class="row-sub recent-empty">Inga pass än</p></div>
     </div></div></div></section><section class="page" data-id="4cad7rom38g0"><div class="page-inner" style="opacity: 0;"><div class="page-content"><div class="col-main">
       <div class="shoe-hero"><div class="shadow"></div><img src="img/metaspeed-edge-tokyo.webp" alt="Asics Metaspeed Edge Tokyo" class="" draggable="false"></div>
       <div class="card recovery-card" data-recovery="4cad7rom38g0" style="padding:20px"><div class="recovery">
@@ -629,7 +629,7 @@ exports[`render snapshots on a narrow screen > shoe pages and forms > shoe pages
         <button class="pill" data-action="run" data-id="4cad7rom38g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Logga pass</button>
         <button class="pill" data-action="edit" data-id="4cad7rom38g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"></path></svg>Detaljer</button>
       </div>
-      
+      <div class="card rides"><p class="eyebrow">Senaste pass</p><p class="row-sub recent-empty">Inga pass än</p></div>
     </div></div></div></section><section class="page" data-id="zucikxq738g0"><div class="page-inner" style="opacity: 0;"><div class="page-content"><div class="col-main">
       <div class="shoe-hero"><div class="shadow"></div><img src="img/gt-4000-4.webp" alt="Asics GT-4000 4" class="" draggable="false"></div>
       <div class="card recovery-card" data-recovery="zucikxq738g0" style="padding:20px"><div class="recovery">
@@ -669,7 +669,7 @@ exports[`render snapshots on a narrow screen > shoe pages and forms > shoe pages
         <button class="pill" data-action="run" data-id="zucikxq738g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Logga pass</button>
         <button class="pill" data-action="edit" data-id="zucikxq738g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"></path></svg>Detaljer</button>
       </div>
-      
+      <div class="card rides"><p class="eyebrow">Senaste pass</p><p class="row-sub recent-empty">Inga pass än</p></div>
     </div></div></div></section>"
 `;
 
@@ -949,7 +949,7 @@ exports[`render snapshots on a wide screen > bike pages > pages 1`] = `
         <button class="pill" data-action="ride" data-id="ln13h9a638g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Logga km</button>
         <button class="pill" data-action="edit" data-id="ln13h9a638g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"></path></svg>Detaljer</button>
       </div>
-      
+      <div class="card rides"><p class="eyebrow">Senaste turer</p><p class="row-sub recent-empty">Inga turer än</p></div>
     </div></div></div></section><section class="page" data-id="gy4sunp638g0"><div class="page-inner" style="opacity: 0;"><div class="page-content"><div class="col-main">
       <div class="hero partial" style="height:320px">
          <img src="img/speed-concept.webp" alt="Trek Speed Concept 7.0" draggable="false"></div>
@@ -1006,7 +1006,7 @@ exports[`render snapshots on a wide screen > bike pages > pages 1`] = `
         <button class="pill" data-action="ride" data-id="gy4sunp638g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Logga km</button>
         <button class="pill" data-action="edit" data-id="gy4sunp638g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"></path></svg>Detaljer</button>
       </div>
-      
+      <div class="card rides"><p class="eyebrow">Senaste turer</p><p class="row-sub recent-empty">Inga turer än</p></div>
     </div></div></div></section><section class="page" data-id="k1cpw7rv38g0"><div class="page-inner" style="opacity: 0;"><div class="page-content"><div class="col-main">
       <div class="hero partial" style="height:320px">
          <img src="img/superior-rr-9-6.webp" alt="Superior RR 9.6" draggable="false"></div>
@@ -1063,7 +1063,7 @@ exports[`render snapshots on a wide screen > bike pages > pages 1`] = `
         <button class="pill" data-action="ride" data-id="k1cpw7rv38g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Logga km</button>
         <button class="pill" data-action="edit" data-id="k1cpw7rv38g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"></path></svg>Detaljer</button>
       </div>
-      
+      <div class="card rides"><p class="eyebrow">Senaste turer</p><p class="row-sub recent-empty">Inga turer än</p></div>
     </div></div></div></section><section class="page" data-id="fir5fs0f38g0"><div class="page-inner" style="opacity: 0;"><div class="page-content"><div class="col-main">
       <div class="hero partial" style="height:320px">
          <img src="img/scott-addict.webp" alt="Scott Addict R4" draggable="false"></div>
@@ -1120,7 +1120,7 @@ exports[`render snapshots on a wide screen > bike pages > pages 1`] = `
         <button class="pill" data-action="ride" data-id="fir5fs0f38g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Logga km</button>
         <button class="pill" data-action="edit" data-id="fir5fs0f38g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"></path></svg>Detaljer</button>
       </div>
-      
+      <div class="card rides"><p class="eyebrow">Senaste turer</p><p class="row-sub recent-empty">Inga turer än</p></div>
     </div></div></div></section>"
 `;
 
@@ -1304,7 +1304,7 @@ exports[`render snapshots on a wide screen > shoe pages and forms > shoe pages 1
         <button class="pill" data-action="run" data-id="tl66jp6v38g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Logga pass</button>
         <button class="pill" data-action="edit" data-id="tl66jp6v38g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"></path></svg>Detaljer</button>
       </div>
-      
+      <div class="card rides"><p class="eyebrow">Senaste pass</p><p class="row-sub recent-empty">Inga pass än</p></div>
     </div></div></div></section><section class="page" data-id="4cad7rom38g0"><div class="page-inner" style="opacity: 0;"><div class="page-content"><div class="col-main">
       <div class="shoe-hero"><div class="shadow"></div><img src="img/metaspeed-edge-tokyo.webp" alt="Asics Metaspeed Edge Tokyo" class="" draggable="false"></div>
       <div class="card recovery-card" data-recovery="4cad7rom38g0" style="padding:20px"><div class="recovery">
@@ -1344,7 +1344,7 @@ exports[`render snapshots on a wide screen > shoe pages and forms > shoe pages 1
         <button class="pill" data-action="run" data-id="4cad7rom38g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Logga pass</button>
         <button class="pill" data-action="edit" data-id="4cad7rom38g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"></path></svg>Detaljer</button>
       </div>
-      
+      <div class="card rides"><p class="eyebrow">Senaste pass</p><p class="row-sub recent-empty">Inga pass än</p></div>
     </div></div></div></section><section class="page" data-id="zucikxq738g0"><div class="page-inner" style="opacity: 0;"><div class="page-content"><div class="col-main">
       <div class="shoe-hero"><div class="shadow"></div><img src="img/gt-4000-4.webp" alt="Asics GT-4000 4" class="" draggable="false"></div>
       <div class="card recovery-card" data-recovery="zucikxq738g0" style="padding:20px"><div class="recovery">
@@ -1384,7 +1384,7 @@ exports[`render snapshots on a wide screen > shoe pages and forms > shoe pages 1
         <button class="pill" data-action="run" data-id="zucikxq738g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Logga pass</button>
         <button class="pill" data-action="edit" data-id="zucikxq738g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"></path></svg>Detaljer</button>
       </div>
-      
+      <div class="card rides"><p class="eyebrow">Senaste pass</p><p class="row-sub recent-empty">Inga pass än</p></div>
     </div></div></div></section>"
 `;
 
@@ -1437,15 +1437,13 @@ exports[`render with history and edge cases > bike pages with rides, history and
         <button class="pill" data-action="ride" data-id="0f63hnws38g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Logga km</button>
         <button class="pill" data-action="edit" data-id="0f63hnws38g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"></path></svg>Detaljer</button>
       </div>
-      <div class="card rides"><p class="eyebrow">Senaste turer</p><div class="list">
-        <button class="list-row" data-action="edit-ride" data-bike="0f63hnws38g0" data-id="r1"><div class="row-head">
+      <div class="card rides"><p class="eyebrow">Senaste turer</p><div class="list"><button class="list-row" data-action="edit-ride" data-bike="0f63hnws38g0" data-id="r1"><div class="row-head">
           <span><span class="row-title">Sunday loop</span><br>
           <span class="row-sub">8 juni 2025 · Strava</span></span>
-          <span style="font-family:var(--serif);font-size:18px">42,5 km</span></div></button>
-        <button class="list-row" data-action="edit-ride" data-bike="0f63hnws38g0" data-id="r2"><div class="row-head">
+          <span style="font-family:var(--serif);font-size:18px;white-space:nowrap">42,5 km</span></div></button><button class="list-row" data-action="edit-ride" data-bike="0f63hnws38g0" data-id="r2"><div class="row-head">
           <span><span class="row-title">1 juni 2025</span><br>
           <span class="row-sub"></span></span>
-          <span style="font-family:var(--serif);font-size:18px">12,0 km</span></div></button></div></div>
+          <span style="font-family:var(--serif);font-size:18px;white-space:nowrap">12,0 km</span></div></button></div></div>
     </div></div></div></section><section class="page" data-id="z7f1x9sn38g0"><div class="page-inner" style="opacity: 0;"><div class="page-content"><div class="col-main">
       <div class="hero partial" style="height:320px">
          <img src="img/speed-concept.webp" alt="Trek Speed Concept 7.0" draggable="false"></div>
@@ -1492,7 +1490,7 @@ exports[`render with history and edge cases > bike pages with rides, history and
         <button class="pill" data-action="ride" data-id="z7f1x9sn38g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Logga km</button>
         <button class="pill" data-action="edit" data-id="z7f1x9sn38g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"></path></svg>Detaljer</button>
       </div>
-      
+      <div class="card rides"><p class="eyebrow">Senaste turer</p><p class="row-sub recent-empty">Inga turer än</p></div>
     </div></div></div></section><section class="page" data-id="6aq2mdax38g0"><div class="page-inner" style="opacity: 0;"><div class="page-content"><div class="col-main">
       <div class="hero partial" style="height:320px">
          <img src="img/superior-rr-9-6.webp" alt="Superior RR 9.6" draggable="false"></div>
@@ -1539,7 +1537,7 @@ exports[`render with history and edge cases > bike pages with rides, history and
         <button class="pill" data-action="ride" data-id="6aq2mdax38g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Logga km</button>
         <button class="pill" data-action="edit" data-id="6aq2mdax38g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"></path></svg>Detaljer</button>
       </div>
-      
+      <div class="card rides"><p class="eyebrow">Senaste turer</p><p class="row-sub recent-empty">Inga turer än</p></div>
     </div></div></div></section><section class="page" data-id="mrcbxecf38g0"><div class="page-inner" style="opacity: 0;"><div class="page-content"><div class="col-main">
       <div class="hero partial" style="height:320px">
          <img src="img/scott-addict.webp" alt="Scott Addict R4" draggable="false"></div>
@@ -1586,7 +1584,7 @@ exports[`render with history and edge cases > bike pages with rides, history and
         <button class="pill" data-action="ride" data-id="mrcbxecf38g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Logga km</button>
         <button class="pill" data-action="edit" data-id="mrcbxecf38g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"></path></svg>Detaljer</button>
       </div>
-      
+      <div class="card rides"><p class="eyebrow">Senaste turer</p><p class="row-sub recent-empty">Inga turer än</p></div>
     </div></div></div></section><section class="page" data-id="tgsrwu7j38g0"><div class="page-inner" style="opacity: 0;"><div class="page-content"><div class="col-main">
       <div class="hero-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="16" r="3.5"></circle><circle cx="18.5" cy="16" r="3.5"></circle><path d="M5.5 16 9 9h7l2.5 7M12 16 9 9M16 9l-1.5-3H13"></path></svg></div>
       <div class="comps"><div class="card"><p class="eyebrow">Mest slitet</p><div class="list"><button class="list-row" data-action="component" data-bike="tgsrwu7j38g0" data-id="07dxpoth38g0">
@@ -1632,7 +1630,7 @@ exports[`render with history and edge cases > bike pages with rides, history and
         <button class="pill" data-action="ride" data-id="tgsrwu7j38g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Logga km</button>
         <button class="pill" data-action="edit" data-id="tgsrwu7j38g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"></path></svg>Detaljer</button>
       </div>
-      
+      <div class="card rides"><p class="eyebrow">Senaste turer</p><p class="row-sub recent-empty">Inga turer än</p></div>
     </div></div></div></section>"
 `;
 
@@ -1729,15 +1727,13 @@ exports[`render with history and edge cases > shoe pages and forms with runs, fl
         <button class="pill" data-action="run" data-id="yp6ct15a38g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Logga pass</button>
         <button class="pill" data-action="edit" data-id="yp6ct15a38g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"></path></svg>Detaljer</button>
       </div>
-      <div class="card rides"><p class="eyebrow">Senaste pass</p><div class="list">
-        <div class="list-row" style="cursor:default"><div class="row-head">
+      <div class="card rides"><p class="eyebrow">Senaste pass</p><div class="list"><div class="list-row" style="cursor:default"><div class="row-head">
           <span><span class="row-title">Intervals</span><br>
           <span class="row-sub">9 juni 2025 · 55 min · Garmin</span></span>
-          <span style="font-family:var(--serif);font-size:18px">10,0 km</span></div></div>
-        <div class="list-row" style="cursor:default"><div class="row-head">
+          <span style="font-family:var(--serif);font-size:18px;white-space:nowrap">10,0 km</span></div></div><div class="list-row" style="cursor:default"><div class="row-head">
           <span><span class="row-title">2 juni 2025</span><br>
           <span class="row-sub"></span></span>
-          <span style="font-family:var(--serif);font-size:18px">21,1 km</span></div></div></div></div>
+          <span style="font-family:var(--serif);font-size:18px;white-space:nowrap">21,1 km</span></div></div></div></div>
     </div></div></div></section><section class="page" data-id="ytvz3oxq38g0"><div class="page-inner" style="opacity: 0;"><div class="page-content"><div class="col-main">
       <div class="shoe-hero"><div class="shadow"></div><img src="img/metaspeed-edge-tokyo.webp" alt="Asics Metaspeed Edge Tokyo" class="" draggable="false"></div>
       <div class="card recovery-card" data-recovery="ytvz3oxq38g0" style="padding:20px"><div class="recovery">
@@ -1777,7 +1773,7 @@ exports[`render with history and edge cases > shoe pages and forms with runs, fl
         <button class="pill" data-action="run" data-id="ytvz3oxq38g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Logga pass</button>
         <button class="pill" data-action="edit" data-id="ytvz3oxq38g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"></path></svg>Detaljer</button>
       </div>
-      
+      <div class="card rides"><p class="eyebrow">Senaste pass</p><p class="row-sub recent-empty">Inga pass än</p></div>
     </div></div></div></section><section class="page" data-id="0c2lbfye38g0"><div class="page-inner" style="opacity: 0;"><div class="page-content"><div class="col-main">
       <div class="hero-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16.5V10c0-1 .8-1.6 1.7-1.3l3 1c1.3.4 2.5-.3 3-1.5l.6-1.4 2 1.2c.5.3.8.8 1 1.3l.4 1.2c.3.8 1 1.4 1.8 1.6l2.4.6c1.2.3 2.1 1.4 2.1 2.6v1.2H3z"></path><path d="M3 18.5h18"></path></svg></div>
       <div class="card recovery-card" data-recovery="0c2lbfye38g0" style="padding:20px"><div class="recovery">
@@ -1817,7 +1813,7 @@ exports[`render with history and edge cases > shoe pages and forms with runs, fl
         <button class="pill" data-action="run" data-id="0c2lbfye38g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Logga pass</button>
         <button class="pill" data-action="edit" data-id="0c2lbfye38g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"></path></svg>Detaljer</button>
       </div>
-      
+      <div class="card rides"><p class="eyebrow">Senaste pass</p><p class="row-sub recent-empty">Inga pass än</p></div>
     </div></div></div></section><section class="page" data-id="jqy01fix38g0"><div class="page-inner" style="opacity: 0;"><div class="page-content"><div class="col-main">
       <div class="shoe-hero"><div class="shadow"></div><img src="img/gt-4000-4.webp" alt="Asics GT-4000 4" class="" draggable="false"></div>
       <div class="card recovery-card" data-recovery="jqy01fix38g0" style="padding:20px"><div class="recovery">
@@ -1857,7 +1853,7 @@ exports[`render with history and edge cases > shoe pages and forms with runs, fl
         <button class="pill" data-action="run" data-id="jqy01fix38g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Logga pass</button>
         <button class="pill" data-action="edit" data-id="jqy01fix38g0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"></path></svg>Detaljer</button>
       </div>
-      
+      <div class="card rides"><p class="eyebrow">Senaste pass</p><p class="row-sub recent-empty">Inga pass än</p></div>
     </div></div></div></section>"
 `;
 

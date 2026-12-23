@@ -1,11 +1,11 @@
 // The page of one bike: picture, most worn components, figures, actions and recent rides.
 import { CATEGORIES } from '../data.js';
-import { dateText, km1, kmNumber } from '../i18n/format.js';
+import { kmNumber } from '../i18n/format.js';
 import { t } from '../i18n/index.js';
 import { bikeStats, componentUsage, sortedByWear, wear, wearLevel } from '../model.js';
 import { reduceMotion, ui, wide } from './context.js';
 import { $, join } from './dom.js';
-import { stat, wearBar } from './components.js';
+import { recentCard, stat, wearBar } from './components.js';
 import { html } from './html.js';
 import { ICON } from './icons.js';
 import { componentName, wheelsetName } from './names.js';
@@ -65,7 +65,6 @@ export function bikePage(bike) {
     : html`<div class="card"><p class="eyebrow">${t('bike.mostWorn')}</p><div class="list">${
         sortedByWear(bike.components).slice(0, wide.matches ? 6 : 4).map(c => componentRow(bike, c, true))}</div></div>`;
 
-  const rides = [...bike.rides].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
   // Two columns on wide screens: image and components on the left, name and figures on the right.
   // On mobile everything is one column in the same order as in the app (see .page-content in the CSS).
   return html`<div class="col-main">
@@ -91,11 +90,10 @@ export function bikePage(bike) {
         <button class="pill" data-action="ride" data-id="${bike.id}">${ICON.plus}${t('bike.logKm')}</button>
         <button class="pill" data-action="edit" data-id="${bike.id}">${ICON.list}${t('common.details')}</button>
       </div>
-      ${rides.length ? html`<div class="card rides"><p class="eyebrow">${t('bike.recentRides')}</p><div class="list">${rides.map(r => html`
-        <button class="list-row" data-action="edit-ride" data-bike="${bike.id}" data-id="${r.id}"><div class="row-head">
-          <span><span class="row-title">${r.title ?? dateText(r.date)}</span><br>
-          <span class="row-sub">${join([r.title ? dateText(r.date) : null, rideWheels(bike, r), r.source])}</span></span>
-          <span style="font-family:var(--serif);font-size:18px">${km1(r.km)}</span></div></button>`)}</div></div>` : ''}
+      ${recentCard(bike, {
+        entries: bike.rides, title: t('bike.recentRides'), count: 5, action: 'edit-ride', empty: t('bike.noRides'),
+        lastText: date => t('bike.lastRide', { date }), details: r => [rideWheels(bike, r), r.older ? null : r.source],
+      })}
     </div>`;
 }
 

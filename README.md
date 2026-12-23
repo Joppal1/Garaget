@@ -153,6 +153,8 @@ The Client Secret must only be in step 2: never in the code, a `VITE_` variable 
   bike per combination.
 - Strava's API policy (6.2) says that its data may be cached for at most seven days. Older activities are
   therefore summed up into `synced` on the bike or shoe. This happens when the garage is opened.
+- The lists of recent rides and runs also show older activities, up to a year back. They are fetched when the
+  page is opened and are only kept in memory (`olderActivities`).
 - `settings.syncFrom` is the first day that is still fetched. An activity uploaded to Strava more than a week
   late can be missed, and has to be logged by hand.
 
