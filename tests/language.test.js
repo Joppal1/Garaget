@@ -34,7 +34,7 @@ describe('language from the browser', () => {
     await bootApp({ locale: browser });
     expect(document.documentElement.lang).toBe(shown);
     expect($('#settings-button').getAttribute('aria-label')).toBe(getCatalog(shown)['nav.settings']);
-    expect($('#title').textContent).toBe(getCatalog(shown)['app.title.bikes']);
+    expect($('#title').textContent).toBe(getCatalog(shown)['app.title']);
   });
 });
 

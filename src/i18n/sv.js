@@ -5,8 +5,7 @@ export default {
   'meta.languageName': 'Svenska', // shown in the language list, always in the language itself
   'meta.intlLocale': 'sv-SE', // formats of numbers and dates (BCP 47)
   'app.name': 'Garage',
-  'app.title.bikes': 'GARAGE',
-  'app.title.shoes': 'SKOR',
+  'app.title': 'GARAGE',
 
   // Top bar and navigation
   'nav.settings': 'Inställningar',

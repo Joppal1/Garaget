@@ -64,7 +64,7 @@ describe.each([
   it('shoe pages and forms', () => {
     click($('#mode-button'));
     vi.runAllTimers();
-    expect($('#title').textContent).toBe('SKOR');
+    expect($('#title').textContent).toBe('GARAGE');
     expect($('#tabs').outerHTML).toMatchSnapshot('shoe tabs');
     expect($('#pager').innerHTML).toMatchSnapshot('shoe pages');
 
