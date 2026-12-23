@@ -5,16 +5,13 @@ import {
 } from '../../core/index.js';
 import { dateText, km1 } from '../../i18n/format.js';
 import { t } from '../../i18n/index.js';
+import { viewOnStrava } from '../components.js';
 import { render } from '../context.js';
 import { $, $$, join, toDateInput } from '../dom.js';
 import { button, field, group, openSheet, select, sheet } from '../forms.js';
 import { html } from '../html.js';
 import { showLogin } from '../login.js';
 import { targetFrom, targetOptions, targetValue } from '../targets.js';
-
-// The wording is decided by Strava's brand guidelines, so it is not translated.
-export const viewOnStrava = id =>
-  html`<a class="strava-link wide" href="https://www.strava.com/activities/${id}" target="_blank" rel="noopener">View on Strava</a>`;
 
 const ERRORS = ['cancelled', 'connect_failed', 'missing_scope', 'not_connected', 'rate_limited', 'refused', 'too_many'];
 const IGNORE = 'ignore';

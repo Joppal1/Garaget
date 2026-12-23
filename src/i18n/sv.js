@@ -58,6 +58,8 @@ export default {
   'bike.back': 'Tillbaka',
   'bike.logKm': 'Logga km',
   'bike.recentRides': 'Senaste turer',
+  'bike.noRides': 'Inga turer än',
+  'bike.lastRide': 'Senaste turen var {date}',
   'bike.defaultName': 'Ny cykel',
 
   // Wheelsets, and editing a ride
@@ -103,7 +105,7 @@ export default {
   'strava.syncing': 'Hämtar …',
   'strava.disconnect': 'Koppla från',
   'strava.confirmDisconnect': 'Koppla från Strava? Kilometrarna finns kvar, men passen från Strava försvinner ur listorna.',
-  'strava.keepHint': 'Pass från Strava visas i en vecka. Sedan finns bara kilometrarna kvar i totalen.',
+  'strava.keepHint': 'Pass från Strava sparas i en vecka. Sedan finns kilometrarna kvar i totalen, och listorna visar passen direkt från Strava.',
   'strava.notice': { one: '{count} pass väntar på cykel eller sko', other: '{count} pass väntar på cykel eller sko' },
   'strava.error.cancelled': 'Anslutningen till Strava avbröts.',
   'strava.error.connect_failed': 'Det gick inte att ansluta Strava. Försök igen.',
@@ -124,6 +126,8 @@ export default {
   'shoe.wearOf': '{used} av {lifespan}',
   'shoe.logRun': 'Logga pass',
   'shoe.recentRuns': 'Senaste pass',
+  'shoe.noRuns': 'Inga pass än',
+  'shoe.lastRun': 'Senaste passet var {date}',
   'shoe.size': 'EU {size}',
   'shoe.defaultName': 'Ny sko',
 

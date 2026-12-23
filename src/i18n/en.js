@@ -58,6 +58,8 @@ export default {
   'bike.back': 'Back',
   'bike.logKm': 'Log km',
   'bike.recentRides': 'Recent rides',
+  'bike.noRides': 'No rides yet',
+  'bike.lastRide': 'The last ride was {date}',
   'bike.defaultName': 'New bike',
 
   // Wheelsets, and editing a ride
@@ -103,7 +105,7 @@ export default {
   'strava.syncing': 'Syncing …',
   'strava.disconnect': 'Disconnect',
   'strava.confirmDisconnect': 'Disconnect Strava? The kilometres stay, but the activities from Strava disappear from the lists.',
-  'strava.keepHint': 'Activities from Strava are listed for a week. After that only their kilometres are kept in the totals.',
+  'strava.keepHint': 'Activities from Strava are saved for a week. After that their kilometres stay in the totals, and the lists show them straight from Strava.',
   'strava.notice': { one: '{count} activity is waiting for a bike or shoe', other: '{count} activities are waiting for a bike or shoe' },
   'strava.error.cancelled': 'The connection to Strava was cancelled.',
   'strava.error.connect_failed': 'Strava could not be connected. Try again.',
@@ -124,6 +126,8 @@ export default {
   'shoe.wearOf': '{used} of {lifespan}',
   'shoe.logRun': 'Log run',
   'shoe.recentRuns': 'Recent runs',
+  'shoe.noRuns': 'No runs yet',
+  'shoe.lastRun': 'The last run was {date}',
   'shoe.size': 'EU {size}',
   'shoe.defaultName': 'New shoe',
 

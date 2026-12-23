@@ -158,6 +158,37 @@ describe('the app', () => {
     expect(bikeStats(first).totalKm).toBe(10);
   });
 
+  it('lists older activities from Strava without counting or saving them', async () => {
+    answer.activities.push(ride(9, 1, { date: recent(60), title: 'Old ride' }), ride(8, 1, { date: recent(90), gearId: 'b7', title: 'Other gear' }));
+    const core = await boot();
+    const [bike] = core.state.bikes;
+    core.state.settings.syncFrom = recent(3);
+    bike.stravaGearIds = ['b1'];
+    expect($('.rides').textContent).toContain('Inga turer');
+    await core.syncStrava({ force: true });
+    click($('#mode-button')); click($('#mode-button')); // draws the pages again
+
+    expect($('.rides').textContent).toContain('Old ride');
+    expect($('.rides').textContent).not.toContain('Other gear');
+    expect($('.rides .row-link').href).toBe('https://www.strava.com/activities/9');
+    expect(bikeStats(bike)).toMatchObject({ totalKm: 10, rides: 1 });
+    expect(JSON.stringify(core.state)).not.toContain('Old ride');
+
+    // The next sync only asks for recent ones, and keeps showing the older ones.
+    answer.activities = answer.activities.slice(0, 2);
+    await core.syncStrava({ force: true });
+    expect(new Date(calls[0][1].from) < new Date(recent(360))).toBe(true);
+    expect(calls[1][1].from).toBe(core.state.settings.syncFrom);
+    expect(core.olderActivities(bike).map(a => a.externalId)).toEqual(['9']);
+  });
+
+  it('says when the last ride was if there is nothing to list', async () => {
+    const core = await boot();
+    core.state.bikes[0].synced = { km: 10, count: 1, last: '2026-03-02T08:00:00.000Z' };
+    click($('#mode-button')); click($('#mode-button'));
+    expect($('.rides').textContent).toMatch(/Senaste turen var 2 mars 2026/);
+  });
+
   it('can leave an activity out', async () => {
     const core = await boot();
     core.state.settings.syncFrom = recent(3);

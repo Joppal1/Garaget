@@ -1,6 +1,6 @@
 // The Strava connection: signing in to Strava, and fetching activities into the garage.
 // The garage is connected when settings.syncFrom is set. Tokens are only on the server.
-import { applyActivity, changeGear, forgetSource, syncActivities } from '../activities.js';
+import { applyActivity, changeGear, forgetSource, syncActivities, targetForGear } from '../activities.js';
 import { STRAVA_CLIENT_ID } from '../api/config.js';
 import { account, callStrava, save } from './account.js';
 import { state } from './state.js';
@@ -9,9 +9,14 @@ const SOURCE = 'Strava';
 const SCOPE = 'read,activity:read_all,profile:read_all';
 const REDIRECT_KEY = 'garage.stravaRedirect';
 const MIN_INTERVAL = 10 * 60000;
+/** How far back the lists of recent rides and runs go. */
+const HISTORY_DAYS = 365;
 
-/** What was fetched last. Only in memory: `gear` and `pending` are Strava's data and are never saved. */
-const strava = { owner: null, gear: [], activities: [], pending: [], busy: false, error: null };
+/**
+ * What was fetched last. Only in memory: this is Strava's data and is never saved.
+ * `activities` are the ones that are still synced, `history` also has the older ones, just to show them.
+ */
+const strava = { owner: null, gear: [], activities: [], history: [], pending: [], busy: false, error: null };
 let fetchedAt = 0;
 
 /** The above for the signed-in user. Nothing is left over from someone who was signed in before. */
@@ -28,7 +33,7 @@ export const stravaAvailable = () => Boolean(STRAVA_CLIENT_ID);
 export const stravaConnected = () => Boolean(account.user && state.settings.syncFrom);
 
 function clear() {
-  Object.assign(strava, { gear: [], activities: [], pending: [], error: null });
+  Object.assign(strava, { gear: [], activities: [], history: [], pending: [], error: null });
   fetchedAt = 0;
 }
 
@@ -101,11 +106,16 @@ export async function syncStrava({ force = false } = {}) {
   const user = account.user, from = state.settings.syncFrom;
   strava.busy = true;
   try {
-    const { activities, gear } = await callStrava('sync', { from });
+    // The first time also get the older ones, to show in the lists. After that only what may have changed.
+    const historyStart = new Date(Date.now() - HISTORY_DAYS * 86400000).toISOString();
+    const start = strava.history.length || historyStart > from ? from : historyStart;
+    const { activities: fetched, gear } = await callStrava('sync', { from: start });
     // Signed out, or the garage was replaced meanwhile: the answer no longer fits.
     if (account.user !== user || state.settings.syncFrom !== from) return false;
     fetchedAt = Date.now();
-    Object.assign(strava, { gear, activities, error: null });
+    const history = [...fetched, ...strava.history.filter(a => a.date < start)];
+    // Only these may change the garage: the older ones are already part of its totals.
+    Object.assign(strava, { gear, history, activities: fetched.filter(a => a.date >= from), error: null });
     applyFetched({ complete: true });
     return true;
   } catch (error) {
@@ -147,4 +157,20 @@ export function chooseActivity(externalId, target) {
   else state.settings.ignoredActivities = [...(state.settings.ignoredActivities ?? []), externalId];
   applyFetched();
   save();
+}
+
+// MARK: - Older activities
+
+/**
+ * Activities from Strava to show in the list of a bike or shoe, besides the ones that are saved there. They
+ * have already been summed up, or are from before the sync started, so they are shown but not counted.
+ */
+export function olderActivities(item) {
+  if (!stravaConnected()) return [];
+  const saved = new Set([...state.bikes.flatMap(b => b.rides), ...state.shoes.flatMap(s => s.runs)].map(e => e.externalId));
+  return stravaState().history.filter(a => a.date < state.settings.syncFrom && !saved.has(a.externalId)).flatMap(a => {
+    const target = targetForGear(state, a.gearId);
+    if (!target || (target.bike ?? target.shoe) !== item || Boolean(target.bike) !== (a.kind === 'ride')) return [];
+    return [{ ...a, wheelset: target.wheelset, older: true }];
+  });
 }

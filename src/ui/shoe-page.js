@@ -1,12 +1,12 @@
 // The page of one shoe: foam recovery, figures, actions and recent runs.
 import { FOAMS } from '../data.js';
-import { state } from '../core/index.js';
-import { dateText, daysAgo, duration, km, km1, kmNumber, looseNumber, weekdayTime } from '../i18n/format.js';
+import { olderActivities, state } from '../core/index.js';
+import { daysAgo, duration, km, kmNumber, looseNumber, weekdayTime } from '../i18n/format.js';
 import { t } from '../i18n/index.js';
 import { compression, shoeStats, timeUntilReady, wearLevel } from '../model.js';
 import { $$, join } from './dom.js';
 import { find } from './selection.js';
-import { stat, wearBar } from './components.js';
+import { recentCard, stat, wearBar } from './components.js';
 import { html } from './html.js';
 import { ICON } from './icons.js';
 
@@ -37,7 +37,7 @@ export function recoveryHTML(shoe, now = new Date()) {
 export function shoePage(shoe) {
   const s = shoeStats(shoe);
   const level = wearLevel(s.wear);
-  const runs = [...shoe.runs].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
+  const lastRun = [s.last, ...olderActivities(shoe)].reduce((last, r) => (r && (!last || r.date > last) ? r.date : last), null);
   return html`<div class="col-main">
       ${shoe.image
         ? html`<div class="shoe-hero"><div class="shadow"></div><img src="${shoe.image}" alt="${join([shoe.brand, shoe.model], ' ')}" class="${shoe.flipped ? 'flipped' : ''}" draggable="false"></div>`
@@ -54,7 +54,7 @@ export function shoePage(shoe) {
         ${stat('run', t('stat.kmTotal'), kmNumber(s.totalKm))}
         ${stat('hash', t('stat.runs'), s.runs)}
         ${stat('hourglass', t('stat.kmLeft'), kmNumber(s.kmLeft), level.color)}
-        ${stat('clock', t('stat.lastRun'), daysAgo(s.last?.date))}
+        ${stat('clock', t('stat.lastRun'), daysAgo(lastRun))}
       </div>
       <div class="card wear-card" style="display:flex;flex-direction:column;gap:10px">
         <div class="row-head"><p class="eyebrow">${t('shoe.wear')}</p><span class="level" style="color:${level.color}">${level.label}</span></div>
@@ -65,11 +65,10 @@ export function shoePage(shoe) {
         <button class="pill" data-action="run" data-id="${shoe.id}">${ICON.plus}${t('shoe.logRun')}</button>
         <button class="pill" data-action="edit" data-id="${shoe.id}">${ICON.list}${t('common.details')}</button>
       </div>
-      ${runs.length ? html`<div class="card rides"><p class="eyebrow">${t('shoe.recentRuns')}</p><div class="list">${runs.map(r => html`
-        <div class="list-row" style="cursor:default"><div class="row-head">
-          <span><span class="row-title">${r.title ?? dateText(r.date)}</span><br>
-          <span class="row-sub">${join([r.title ? dateText(r.date) : null, r.minutes ? duration(r.minutes * 60000) : null, r.source])}</span></span>
-          <span style="font-family:var(--serif);font-size:18px">${km1(r.km)}</span></div></div>`)}</div></div>` : ''}
+      ${recentCard(shoe, {
+        entries: shoe.runs, title: t('shoe.recentRuns'), count: 6, empty: t('shoe.noRuns'),
+        lastText: date => t('shoe.lastRun', { date }), details: r => [r.minutes ? duration(r.minutes * 60000) : null, r.older ? null : r.source],
+      })}
     </div>`;
 }
 

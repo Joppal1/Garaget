@@ -119,7 +119,7 @@ button { font: inherit; color: inherit; }
 .pager::-webkit-scrollbar { display: none; }
 .page { flex: none; width: 100%; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; }
 .page-inner { height: 100%; overflow-y: auto; overscroll-behavior: contain; will-change: transform, opacity; }
-.page-content { max-width: var(--page-width); margin: 0 auto; padding-bottom: calc(40px + env(safe-area-inset-bottom));
+.page-content { max-width: var(--page-width); margin: 0 auto; padding-bottom: calc(90px + env(safe-area-inset-bottom));
   display: flex; flex-direction: column; gap: 26px; }
 
 /* MARK: Image */
@@ -479,5 +479,8 @@ button { font: inherit; color: inherit; }
   background: var(--sand); color: var(--bg); font: inherit; font-size: 14px; font-weight: 600; box-shadow: 0 8px 30px rgb(0 0 0 / 0.25); }
 .notice[hidden] { display: none; }
 .strava-link { grid-column: 1 / -1; font-size: 14px; font-weight: 600; text-decoration: underline; color: inherit; }
+
+.row-link { color: inherit; font-weight: 600; text-decoration: underline; }
+.recent-empty { margin: 12px 0 0; font-size: 14px; }
 .strava-error { color: var(--coral); }
 .strava-error:empty { display: none; }

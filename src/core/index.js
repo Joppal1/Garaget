@@ -7,7 +7,7 @@ export {
 } from './account.js';
 export { targetForGear } from '../activities.js';
 export {
-  chooseActivity, chooseGear, disconnectStrava, finishStravaSignIn, stravaState, stravaAvailable, stravaConnected, stravaSignInUrl,
+  chooseActivity, chooseGear, disconnectStrava, finishStravaSignIn, olderActivities, stravaState, stravaAvailable, stravaConnected, stravaSignInUrl,
   syncStrava, takeStravaRedirect,
 } from './strava.js';
 export { exportJSON, importJSON, insertSamples } from './transfer.js';

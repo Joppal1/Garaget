@@ -4,13 +4,13 @@ import { forgetImage, save, state } from '../../core/index.js';
 import { dateText, km1, parseNumber } from '../../i18n/format.js';
 import { labels, t } from '../../i18n/index.js';
 import { addWheelset, logRide, moveRide, removeRide, removeWheelset, replaceComponent, setBrakes } from '../../model.js';
+import { viewOnStrava } from '../components.js';
 import { render } from '../context.js';
 import { $, toDateInput } from '../dom.js';
 import { applyImage, bgOptions, button, field, filePicker, group, numberInput, openSheet, select, sheet, textInput } from '../forms.js';
 import { html } from '../html.js';
 import { componentName, wheelsetName } from '../names.js';
 import { targetFrom, targetOptions, targetValue } from '../targets.js';
-import { viewOnStrava } from './strava.js';
 
 // Log km
 export function rideSheet(bike) {
