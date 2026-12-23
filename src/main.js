@@ -14,6 +14,7 @@ import { goTo, initPager } from './ui/pager.js';
 import { renderBackground } from './ui/background.js';
 import { find } from './ui/selection.js';
 import { settingsSheet } from './ui/sheets/settings.js';
+import { newsSheet } from './ui/sheets/news.js';
 import { stravaSheet } from './ui/sheets/strava.js';
 import { renderAccountStatus, initAccountMenu } from './ui/account.js';
 import { startRecoveryTimer } from './ui/shoe-page.js';
@@ -38,6 +39,7 @@ $('#mode-button').addEventListener('click', () => {
 });
 $('#add-button').addEventListener('click', () => state.mode === 'bikes' ? bikeSheet() : shoeSheet());
 $('#settings-button').addEventListener('click', settingsSheet);
+$('#news-button').addEventListener('click', newsSheet);
 $('#notice').addEventListener('click', stravaSheet);
 
 document.addEventListener('click', e => {

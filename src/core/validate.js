@@ -127,6 +127,7 @@ export function normalize(data) {
         syncFrom: typeof settings.syncFrom === 'string' && !isNaN(new Date(settings.syncFrom)) ? iso(settings.syncFrom) : null,
         syncEnded: typeof settings.syncEnded === 'string' && !isNaN(new Date(settings.syncEnded)) ? iso(settings.syncEnded) : null,
         ignoredActivities: activityIds(settings.ignoredActivities),
+        newsSeen: typeof settings.newsSeen === 'string' && ID_RE.test(settings.newsSeen) ? settings.newsSeen : null,
       }),
     },
     selected: {

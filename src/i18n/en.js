@@ -117,6 +117,20 @@ export default {
   'strava.error.too_many': 'There are too many activities to fetch at once. Disconnect and choose a later start day.',
   'strava.error.unavailable': 'Strava could not be reached. Try again later.',
 
+  // News (see src/news.js)
+  'nav.news': 'News',
+  'nav.newsUnread': 'News, there is something new',
+  'nav.settingsUnread': 'Settings, there is news',
+  'news.new': 'New',
+  'news.recent.title': 'Recent rides and runs are always there',
+  'news.recent.text': 'The lists stay even if it was a long time ago. With Strava connected they show the past year.',
+  'news.strava.title': 'Connect Strava',
+  'news.strava.text': 'Your activities are fetched from Strava and end up on the right bike or shoe. You find it in Settings.',
+  'news.rides.title': 'Edit a ride',
+  'news.rides.text': 'Tap a saved ride to move it to another bike or delete it. The kilometres on the components follow along.',
+  'news.wheelsets.title': 'Several wheelsets on one bike',
+  'news.wheelsets.text': 'Tyres, cassette and discs are counted separately for each wheelset. Add one under the components of the bike.',
+
   // Shoe page
   'shoe.recovery': 'Recovery',
   'shoe.ready': 'Ready to run',

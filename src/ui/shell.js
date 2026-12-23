@@ -1,5 +1,6 @@
 // The page shell: drawing the whole page (top bar, tabs, pages, background) from the garage state.
 import { state, stravaConnected, stravaState } from '../core/index.js';
+import { unreadNews } from '../news.js';
 import { getLocale, resolveLocale, setLocale, t } from '../i18n/index.js';
 import { setRenderer, ui, wide } from './context.js';
 import { $, $$ } from './dom.js';
@@ -22,7 +23,6 @@ function applyStaticText() {
   applyLanguage();
   document.documentElement.lang = getLocale();
   document.title = t('app.name');
-  $('#settings-button').setAttribute('aria-label', t('nav.settings'));
   $('#tabs').setAttribute('aria-label', t('nav.tabs'));
 }
 
@@ -35,7 +35,13 @@ export function render() {
   $('#mode-button').setAttribute('aria-label', t(bikes ? 'nav.showShoes' : 'nav.showBikes'));
   $('#add-button').innerHTML = ICON.plus;
   $('#add-button').setAttribute('aria-label', t(bikes ? 'nav.newBike' : 'nav.newShoe'));
-  $('#settings-button').innerHTML = ICON.gear;
+  // News: a dot on the bell, or on the gear on a small screen (style.css shows one of them).
+  const unread = unreadNews(state).length > 0;
+  const dot = unread ? html`<span class="news-dot" aria-hidden="true"></span>` : '';
+  $('#settings-button').innerHTML = html`${ICON.gear}${dot}`;
+  $('#settings-button').setAttribute('aria-label', t(unread && !wide.matches ? 'nav.settingsUnread' : 'nav.settings'));
+  $('#news-button').innerHTML = html`${ICON.bell}${dot}`;
+  $('#news-button').setAttribute('aria-label', t(unread ? 'nav.newsUnread' : 'nav.news'));
   renderAccount();
   const waiting = stravaConnected() ? stravaState().pending.length : 0;
   $('#notice').hidden = !waiting;

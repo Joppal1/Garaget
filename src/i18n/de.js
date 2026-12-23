@@ -115,6 +115,20 @@ export default {
   'strava.error.too_many': 'Es sind zu viele Aktivitäten auf einmal. Trenne die Verbindung und wähle einen späteren Starttag.',
   'strava.error.unavailable': 'Strava ist nicht erreichbar. Versuche es später erneut.',
 
+  // News (see src/news.js)
+  'nav.news': 'Neuigkeiten',
+  'nav.newsUnread': 'Neuigkeiten, es gibt etwas Neues',
+  'nav.settingsUnread': 'Einstellungen, es gibt Neuigkeiten',
+  'news.new': 'Neu',
+  'news.recent.title': 'Letzte Fahrten und Läufe sind immer da',
+  'news.recent.text': 'Die Listen bleiben, auch wenn es lange her ist. Mit verbundenem Strava zeigen sie das letzte Jahr.',
+  'news.strava.title': 'Strava verbinden',
+  'news.strava.text': 'Deine Aktivitäten werden von Strava geholt und landen beim richtigen Rad oder Schuh. Du findest es in den Einstellungen.',
+  'news.rides.title': 'Eine Fahrt ändern',
+  'news.rides.text': 'Tippe auf eine gespeicherte Fahrt, um sie zu einem anderen Rad zu verschieben oder zu löschen. Die Kilometer der Teile wandern mit.',
+  'news.wheelsets.title': 'Mehrere Laufradsätze an einem Rad',
+  'news.wheelsets.text': 'Reifen, Kassette und Bremsscheiben werden für jeden Laufradsatz einzeln gezählt. Füge einen bei den Komponenten des Rads hinzu.',
+
   // Shoe page
   'shoe.recovery': 'Erholung',
   'shoe.ready': 'Bereit zum Laufen',

@@ -422,6 +422,8 @@ exports[`render snapshots on a narrow screen > bike pages > top bar 1`] = `
     </div>
     <h1 class="title" id="title">GARAGE</h1>
     <div class="topbar-side topbar-right">
+      <!-- News. Hidden on small screens, where the list is in Settings instead -->
+      <button class="icon-button" id="news-button" aria-label="Nyheter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.5a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4s2-1.5 2-6.5"></path><path d="M10 19.5a2.2 2.2 0 0 0 4 0"></path></svg></button>
       <button class="icon-button" id="mode-button" aria-label="Visa löparskor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16.5V10c0-1 .8-1.6 1.7-1.3l3 1c1.3.4 2.5-.3 3-1.5l.6-1.4 2 1.2c.5.3.8.8 1 1.3l.4 1.2c.3.8 1 1.4 1.8 1.6l2.4.6c1.2.3 2.1 1.4 2.1 2.6v1.2H3z"></path><path d="M3 18.5h18"></path></svg></button>
       <button class="icon-button" id="add-button" aria-label="Ny cykel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
     </div>
@@ -457,6 +459,7 @@ exports[`render snapshots on a narrow screen > settings > settings 1`] = `
       <button type="button" class="icon-button" data-close="" aria-label="Stäng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
     </header>
     <div class="sheet-body"><section class="form-section">
+    <div class="form-actions"><button type="button" class="btn " data-news="">Nyheter</button></div></section><section class="form-section">
     <div class="form-grid"><label class="input wide"><span class="input-label">Språk</span>
     <span class="input-box"><select name="language"><option value="system" selected="">Automatiskt (webbläsarens språk)</option><option value="en">English</option><option value="sv">Svenska</option><option value="fr">Français</option><option value="es">Español</option><option value="de">Deutsch</option></select></span></label></div><p class="hint">Automatiskt använder webbläsarens språk.</p></section><section class="form-section"><h3 class="section-title">Utseende</h3>
     <div class="form-grid"><div class="chips wide" role="group" aria-label="Utseende">
@@ -1137,6 +1140,8 @@ exports[`render snapshots on a wide screen > bike pages > top bar 1`] = `
     </div>
     <h1 class="title" id="title">GARAGE</h1>
     <div class="topbar-side topbar-right">
+      <!-- News. Hidden on small screens, where the list is in Settings instead -->
+      <button class="icon-button" id="news-button" aria-label="Nyheter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.5a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4s2-1.5 2-6.5"></path><path d="M10 19.5a2.2 2.2 0 0 0 4 0"></path></svg></button>
       <button class="icon-button" id="mode-button" aria-label="Visa löparskor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16.5V10c0-1 .8-1.6 1.7-1.3l3 1c1.3.4 2.5-.3 3-1.5l.6-1.4 2 1.2c.5.3.8.8 1 1.3l.4 1.2c.3.8 1 1.4 1.8 1.6l2.4.6c1.2.3 2.1 1.4 2.1 2.6v1.2H3z"></path><path d="M3 18.5h18"></path></svg></button>
       <button class="icon-button" id="add-button" aria-label="Ny cykel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
     </div>

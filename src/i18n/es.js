@@ -115,6 +115,20 @@ export default {
   'strava.error.too_many': 'Hay demasiadas actividades para obtenerlas de una vez. Desconecta y elige un día de inicio posterior.',
   'strava.error.unavailable': 'No se pudo acceder a Strava. Inténtalo más tarde.',
 
+  // News (see src/news.js)
+  'nav.news': 'Novedades',
+  'nav.newsUnread': 'Novedades, hay algo nuevo',
+  'nav.settingsUnread': 'Ajustes, hay novedades',
+  'news.new': 'Nuevo',
+  'news.recent.title': 'Las últimas salidas y carreras siempre están',
+  'news.recent.text': 'Las listas siguen ahí aunque haya pasado mucho tiempo. Con Strava conectado muestran el último año.',
+  'news.strava.title': 'Conectar Strava',
+  'news.strava.text': 'Tus actividades se obtienen de Strava y llegan a la bicicleta o zapatilla correcta. Lo encuentras en Ajustes.',
+  'news.rides.title': 'Editar una salida',
+  'news.rides.text': 'Toca una salida guardada para moverla a otra bicicleta o eliminarla. Los kilómetros de los componentes la siguen.',
+  'news.wheelsets.title': 'Varios juegos de ruedas en una bicicleta',
+  'news.wheelsets.text': 'Los neumáticos, el casete y los discos se cuentan por separado en cada juego. Añade uno en los componentes de la bicicleta.',
+
   // Shoe page
   'shoe.recovery': 'Recuperación',
   'shoe.ready': 'Listas para correr',

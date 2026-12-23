@@ -115,6 +115,20 @@ export default {
   'strava.error.too_many': 'Il y a trop d’activités à récupérer en une fois. Déconnectez et choisissez un jour de départ plus tardif.',
   'strava.error.unavailable': 'Strava est injoignable. Réessayez plus tard.',
 
+  // News (see src/news.js)
+  'nav.news': 'Nouveautés',
+  'nav.newsUnread': 'Nouveautés, il y a du nouveau',
+  'nav.settingsUnread': 'Réglages, il y a des nouveautés',
+  'news.new': 'Nouveau',
+  'news.recent.title': 'Les dernières sorties et courses sont toujours là',
+  'news.recent.text': 'Les listes restent même si cela fait longtemps. Avec Strava connecté, elles montrent la dernière année.',
+  'news.strava.title': 'Connecter Strava',
+  'news.strava.text': 'Vos activités sont récupérées depuis Strava et vont au bon vélo ou à la bonne chaussure. À retrouver dans les réglages.',
+  'news.rides.title': 'Modifier une sortie',
+  'news.rides.text': 'Touchez une sortie enregistrée pour la déplacer vers un autre vélo ou la supprimer. Les kilomètres des composants suivent.',
+  'news.wheelsets.title': 'Plusieurs paires de roues sur un vélo',
+  'news.wheelsets.text': 'Pneus, cassette et disques sont comptés séparément pour chaque paire. Ajoutez-en une dans les composants du vélo.',
+
   // Shoe page
   'shoe.recovery': 'Récupération',
   'shoe.ready': 'Prête à courir',
