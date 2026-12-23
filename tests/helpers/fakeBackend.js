@@ -37,6 +37,10 @@ export function createFakeBackend(overrides = {}) {
       calls.push(['removeImage', userId, url]);
       images.delete(url);
     },
+    strava: async (action, params) => {
+      calls.push(['strava', action, params]);
+      return action === 'sync' ? { activities: [], gear: [] } : {};
+    },
     ...overrides,
   };
   return fake;

@@ -5,4 +5,9 @@ export {
   account, cloudEnabled, currentUser, flush, forgetImage, logOut, onSyncChange, refreshFromAccount, save,
   sendLoginLink, setBackend, skipLogin, skippedLogin, storeImage, useAccount, verifyCode,
 } from './account.js';
+export { targetForGear } from '../activities.js';
+export {
+  chooseActivity, chooseGear, disconnectStrava, finishStravaSignIn, stravaState, stravaAvailable, stravaConnected, stravaSignInUrl,
+  syncStrava, takeStravaRedirect,
+} from './strava.js';
 export { exportJSON, importJSON, insertSamples } from './transfer.js';

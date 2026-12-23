@@ -8,7 +8,7 @@ export default defineConfig({
   test: {
     environment: 'node',
     // Tests never talk to a real Supabase project, whatever is in .env.local.
-    env: { VITE_SUPABASE_URL: 'https://dptsswlvvwazgpyxwxwy.supabase.co', VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_DxGOKT9jQLPDxJA-Ce2QSw_edPhUdno' },
+    env: { VITE_SUPABASE_URL: '', VITE_SUPABASE_PUBLISHABLE_KEY: '', VITE_STRAVA_CLIENT_ID: '' },
     include: ['tests/**/*.test.js'],
   },
 });

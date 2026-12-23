@@ -1,5 +1,5 @@
 // The page shell: drawing the whole page (top bar, tabs, pages, background) from the garage state.
-import { state } from '../core/index.js';
+import { state, stravaConnected, stravaState } from '../core/index.js';
 import { getLocale, resolveLocale, setLocale, t } from '../i18n/index.js';
 import { setRenderer, ui, wide } from './context.js';
 import { $, $$ } from './dom.js';
@@ -37,6 +37,9 @@ export function render() {
   $('#add-button').setAttribute('aria-label', t(bikes ? 'nav.newBike' : 'nav.newShoe'));
   $('#settings-button').innerHTML = ICON.gear;
   renderAccount();
+  const waiting = stravaConnected() ? stravaState().pending.length : 0;
+  $('#notice').hidden = !waiting;
+  $('#notice').textContent = waiting ? t('strava.notice', { count: waiting }) : '';
 
   if (!list.some(x => x.id === state.selected[state.mode])) state.selected[state.mode] = list[0]?.id ?? null;
 

@@ -5,6 +5,7 @@ import { enabled } from './supabase.js';
 import { currentUser, sendLoginLink, signOut, verifyCode } from './auth.js';
 import { loadGarage, saveGarage } from './garage.js';
 import { removeImage, uploadImage } from './images.js';
+import { strava } from './strava.js';
 
 /**
  * @typedef {object} Backend
@@ -17,6 +18,8 @@ import { removeImage, uploadImage } from './images.js';
  * @property {(userId: string, garage: object) => Promise<void>} saveGarage
  * @property {(userId: string, dataUrl: string) => Promise<string>} uploadImage  Resolves to the picture's URL.
  * @property {(userId: string, url: string) => Promise<void>} removeImage
+ * @property {(action: 'connect' | 'sync' | 'disconnect', params?: object) => Promise<object>} strava
+ *   Calls the server function. Throws an Error whose `code` is one of strava.error.* in src/i18n.
  */
 
 /** @type {Backend} */
@@ -30,4 +33,5 @@ export const backend = {
   saveGarage,
   uploadImage,
   removeImage,
+  strava,
 };

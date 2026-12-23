@@ -30,8 +30,23 @@ const image = v => {
   return STORAGE_PREFIX && v.startsWith(STORAGE_PREFIX) && /^[\w./%-]+$/.test(v.slice(STORAGE_PREFIX.length)) ? v : null;
 };
 
+// Strava's ids of gear: b123 is a bike and g123 is a pair of shoes.
+const GEAR_RE = /^[bg]\d{1,30}$/;
+const gearId = v => (typeof v === 'string' && GEAR_RE.test(v) ? v : null);
+const gearIds = v => (Array.isArray(v) ? [...new Set(v.slice(0, 50).filter(gearId))] : []);
+// Fields that most items lack are only stored when they have a value.
+const optional = fields => Object.fromEntries(
+  Object.entries(fields).filter(([, v]) => v != null && !(Array.isArray(v) && !v.length)));
+
+// What synced activities older than a week add up to (see foldActivities in src/activities.js).
+const cleanSynced = v => {
+  const s = obj(v);
+  return finite(s.count) > 0 ? { km: Math.max(0, finite(s.km)), count: s.count, last: s.last ? iso(s.last) : null } : null;
+};
+const activityIds = v => (Array.isArray(v) ? v.slice(0, MAX_ITEMS).filter(x => typeof x === 'string' && /^\d{1,30}$/.test(x)) : []);
+
 const cleanHistory = h => list(h).map(x => ({ date: iso(x.date), km: finite(x.km), brand: text(x.brand), model: text(x.model) }));
-const cleanComponent = c => ({
+const cleanComponent = (c, wheelsets) => ({
   id: id(c.id),
   category: oneOf(c.category, CATEGORIES, 'chain'),
   name: text(c.name, en['component.defaultName']),
@@ -40,28 +55,42 @@ const cleanComponent = c => ({
   km: finite(c.km),
   lifespanKm: finiteOrNull(c.lifespanKm), lifespanDays: finiteOrNull(c.lifespanDays),
   ...(c.history ? { history: cleanHistory(c.history) } : {}),
+  ...optional({ wheelset: wheelsets.some(w => w.id === c.wheelset) ? c.wheelset : null }),
 });
 const cleanRide = r => ({
   id: id(r.id), date: iso(r.date), km: finite(r.km),
   title: textOrNull(r.title), source: textOrNull(r.source), externalId: textOrNull(r.externalId),
+  // The wheelset may have been removed since, so the id is kept even if the bike no longer has it.
+  ...optional({ gearId: gearId(r.gearId), wheelset: typeof r.wheelset === 'string' && ID_RE.test(r.wheelset) ? r.wheelset : null }),
 });
 const cleanRun = r => ({
   id: id(r.id), date: iso(r.date), km: finite(r.km), minutes: finiteOrNull(r.minutes),
-  title: textOrNull(r.title), source: textOrNull(r.source),
+  title: textOrNull(r.title), source: textOrNull(r.source), externalId: textOrNull(r.externalId),
+  ...optional({ gearId: gearId(r.gearId) }),
 });
-const cleanBike = b => ({
-  id: id(b.id),
-  name: text(b.name, en['bike.defaultName']), brand: text(b.brand), model: text(b.model),
-  year: finiteOrNull(b.year),
-  type: oneOf(b.type, BIKE_TYPES, 'road'),
-  brakes: b.brakes === 'rim' ? 'rim' : 'disc',
-  image: image(b.image), hue: finiteOrNull(b.hue), sat: finiteOrNull(b.sat),
-  background: oneOf(b.background, BACKGROUNDS, 'automatic'),
-  startKm: finite(b.startKm),
-  createdAt: iso(b.createdAt),
-  rides: list(b.rides).map(cleanRide),
-  components: list(b.components).map(cleanComponent),
-});
+const cleanWheelset = w => ({ id: id(w.id), name: text(w.name), ...optional({ stravaGearIds: gearIds(w.stravaGearIds) }) });
+const cleanBike = b => {
+  const wheelsets = list(b.wheelsets).map(cleanWheelset);
+  return {
+    id: id(b.id),
+    name: text(b.name, en['bike.defaultName']), brand: text(b.brand), model: text(b.model),
+    year: finiteOrNull(b.year),
+    type: oneOf(b.type, BIKE_TYPES, 'road'),
+    brakes: b.brakes === 'rim' ? 'rim' : 'disc',
+    image: image(b.image), hue: finiteOrNull(b.hue), sat: finiteOrNull(b.sat),
+    background: oneOf(b.background, BACKGROUNDS, 'automatic'),
+    startKm: finite(b.startKm),
+    createdAt: iso(b.createdAt),
+    rides: list(b.rides).map(cleanRide),
+    components: list(b.components).map(c => cleanComponent(c, wheelsets)),
+    ...optional({
+      wheelsets,
+      activeWheelset: (wheelsets.find(w => w.id === b.activeWheelset) ?? wheelsets[0])?.id,
+      stravaGearIds: gearIds(b.stravaGearIds),
+      synced: cleanSynced(b.synced),
+    }),
+  };
+};
 const cleanShoe = s => {
   const foam = oneOf(s.foam, FOAMS, 'eva');
   return {
@@ -76,6 +105,7 @@ const cleanShoe = s => {
     retired: s.retired === true, flipped: s.flipped === true,
     createdAt: iso(s.createdAt),
     runs: list(s.runs).map(cleanRun),
+    ...optional({ stravaGearIds: gearIds(s.stravaGearIds), synced: cleanSynced(s.synced) }),
   };
 };
 
@@ -92,6 +122,12 @@ export function normalize(data) {
       weightKg: weight >= 30 && weight <= 200 ? weight : 70,
       // 'system' follows the browser. A language this version does not have also falls back to 'system'.
       language: settings.language !== 'system' && availableLocales().includes(settings.language) ? settings.language : 'system',
+      // Activities before this day are not imported, since they are already part of the start km.
+      ...optional({
+        syncFrom: typeof settings.syncFrom === 'string' && !isNaN(new Date(settings.syncFrom)) ? iso(settings.syncFrom) : null,
+        syncEnded: typeof settings.syncEnded === 'string' && !isNaN(new Date(settings.syncEnded)) ? iso(settings.syncEnded) : null,
+        ignoredActivities: activityIds(settings.ignoredActivities),
+      }),
     },
     selected: {
       bikes: typeof selected.bikes === 'string' && ID_RE.test(selected.bikes) ? selected.bikes : null,

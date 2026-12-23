@@ -219,7 +219,7 @@ describe('normalize', () => {
     it('keeps valid runs', () => {
       const shoe = shoeOf({ runs: [{ id: 'r1', date: '2025-06-10T08:00:00.000Z', km: 12.5, minutes: 70, title: 'Long' }] });
       expect(shoe.runs[0]).toEqual({
-        id: 'r1', date: '2025-06-10T08:00:00.000Z', km: 12.5, minutes: 70, title: 'Long', source: null,
+        id: 'r1', date: '2025-06-10T08:00:00.000Z', km: 12.5, minutes: 70, title: 'Long', source: null, externalId: null,
       });
     });
   });

@@ -1,0 +1,3 @@
+# Only signed-in users can call the function: Supabase checks the user's token before it runs.
+[functions.strava]
+verify_jwt = true

@@ -1,5 +1,5 @@
 // The settings form, including the account section.
-import { account, cloudEnabled, exportJSON, importJSON, insertSamples, logOut, resetAll, save, state } from '../../core/index.js';
+import { account, cloudEnabled, exportJSON, importJSON, insertSamples, logOut, resetAll, save, state, stravaAvailable } from '../../core/index.js';
 import { parseNumber } from '../../i18n/format.js';
 import { languageNames, t } from '../../i18n/index.js';
 import { render } from '../context.js';
@@ -9,6 +9,7 @@ import { html } from '../html.js';
 import { showLogin } from '../login.js';
 import { renderBackground } from '../background.js';
 import { applyTheme } from '../theme.js';
+import { stravaSheet } from './strava.js';
 
 // Settings
 export function settingsSheet() {
@@ -34,10 +35,12 @@ export function settingsSheet() {
         button(t('settings.reset'), { 'data-reset': true }, 'danger'),
       ], t(account.user ? 'settings.data.hintAccount' : 'settings.data.hintLocal'), 'form-actions'),
       accountGroup(),
-      group(t('settings.sync'), [html`<div class="readonly wide"><span>${t('settings.sync.services')}</span><span class="badge">${t('settings.sync.soon')}</span></div>`],
+      stravaAvailable() ? group(t('settings.sync'), [button(t('strava.open'), { 'data-strava': true })], t('strava.intro'), 'form-actions')
+        : group(t('settings.sync'), [html`<div class="readonly wide"><span>${t('settings.sync.services')}</span><span class="badge">${t('settings.sync.soon')}</span></div>`],
         t('settings.sync.hint')),
     ],
     onMount(form) {
+      $('[data-strava]', form)?.addEventListener('click', () => { applyWeight(form); save(); stravaSheet(); });
       $('[data-login]', form)?.addEventListener('click', () => { sheet.close(); showLogin(); });
       $('[data-logout]', form)?.addEventListener('click', async () => {
         await logOut();

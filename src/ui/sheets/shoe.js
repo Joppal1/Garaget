@@ -71,7 +71,7 @@ export function shoeSheet(shoe) {
         isNew ? '' : toggle(t('sheet.shoe.retired'), 'retired', s.retired),
       ]),
       runs.length ? group(t('sheet.shoe.runs'), runs.map(r => html`<div class="list-item"><span>${dateText(r.date)} · ${km1(r.km)}</span>
-          ${button(t('common.remove'), { 'data-delete-run': r.id }, 'small danger')}</div>`), '', 'form-list') : '',
+          ${r.externalId ? html`<span class="row-sub">${r.source}</span>` : button(t('common.remove'), { 'data-delete-run': r.id }, 'small danger')}</div>`), '', 'form-list') : '',
       isNew ? '' : group('', [button(t('sheet.shoe.delete'), { 'data-delete': true }, 'danger')], '', 'form-actions')],
     onMount(form) {
       form.elements.foam.addEventListener('change', () => {

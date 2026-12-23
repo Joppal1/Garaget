@@ -8,18 +8,46 @@ import { $, join } from './dom.js';
 import { stat, wearBar } from './components.js';
 import { html } from './html.js';
 import { ICON } from './icons.js';
-import { componentName } from './names.js';
+import { componentName, wheelsetName } from './names.js';
 
-function componentRow(bike, c) {
+function componentRow(bike, c, showSet = false) {
   const w = wear(c);
   const level = wearLevel(w);
   const sub = join([c.brand, c.model], ' ');
+  // In the list of the most worn parts, say which wheels a part is on.
+  const set = showSet && bike.wheelsets?.find(w => w.id === c.wheelset);
   return html`<button class="list-row" data-action="component" data-bike="${bike.id}" data-id="${c.id}">
     <div class="row-head"><span class="row-title">${componentName(c)}${sub ? html` <span style="color:var(--faint)">${sub}</span>` : ''}</span>
       <span class="level" style="color:${level.color}">${level.label}</span></div>
     ${wearBar(w)}
-    <span class="row-sub">${componentUsage(c)}</span>
+    <span class="row-sub">${set ? `${wheelsetName(set)} · ` : ''}${componentUsage(c)}</span>
   </button>`;
+}
+
+/** All components: the frame, then one card for each wheelset (or one for the wheels, without wheelsets). */
+function componentCards(bike) {
+  const inPlace = place => bike.components.filter(c => (CATEGORIES[c.category]?.place ?? 'frame') === place);
+  const rows = list => html`<div class="list">${sortedByWear(list).map(c => componentRow(bike, c))}</div>`;
+  const card = (title, list) => (list.length ? html`<div class="card"><p class="eyebrow">${title}</p>${rows(list)}</div>` : '');
+  const wheels = inPlace('wheels');
+  const setCard = set => {
+    const mounted = set.id === bike.activeWheelset;
+    return html`<div class="card"><p class="eyebrow">${wheelsetName(set)}</p>
+      <div class="set-head"><span class="row-sub">${t(mounted ? 'wheelset.mounted' : 'wheelset.notMounted')}</span>
+        <span class="set-actions">${mounted ? '' : html`<button class="btn small" data-action="mount" data-bike="${bike.id}" data-id="${set.id}">${t('wheelset.mount')}</button>`}
+        <button class="btn small" data-action="wheelset" data-bike="${bike.id}" data-id="${set.id}">${t('wheelset.edit')}</button></span></div>
+      ${rows(wheels.filter(c => c.wheelset === set.id))}</div>`;
+  };
+  return html`${card(t('bike.group.frame'), inPlace('frame'))}
+    ${card(t('bike.group.wheels'), wheels.filter(c => !c.wheelset))}
+    ${(bike.wheelsets ?? []).map(setCard)}
+    <div class="actions"><button class="pill" data-action="wheelset" data-bike="${bike.id}">${ICON.plus}${t('wheelset.add')}</button></div>`;
+}
+
+/** The name of the wheels a ride was on, or null when the bike has no wheelsets or they have been removed. */
+function rideWheels(bike, ride) {
+  const set = bike.wheelsets?.find(w => w.id === ride.wheelset);
+  return set ? wheelsetName(set) : null;
 }
 
 // MARK: Bike page
@@ -33,12 +61,9 @@ export function bikePage(bike) {
     : html`<div class="hero-empty">${ICON.bike}</div>`;
 
   const comps = whole
-    ? [['frame', t('bike.group.frame')], ['wheels', t('bike.group.wheels')]].map(([place, title]) => {
-        const list = sortedByWear(bike.components.filter(c => (CATEGORIES[c.category]?.place ?? 'frame') === place));
-        return list.length ? html`<div class="card"><p class="eyebrow">${title}</p><div class="list">${list.map(c => componentRow(bike, c))}</div></div>` : '';
-      })
+    ? componentCards(bike)
     : html`<div class="card"><p class="eyebrow">${t('bike.mostWorn')}</p><div class="list">${
-        sortedByWear(bike.components).slice(0, wide.matches ? 6 : 4).map(c => componentRow(bike, c))}</div></div>`;
+        sortedByWear(bike.components).slice(0, wide.matches ? 6 : 4).map(c => componentRow(bike, c, true))}</div></div>`;
 
   const rides = [...bike.rides].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
   // Two columns on wide screens: image and components on the left, name and figures on the right.
@@ -67,10 +92,10 @@ export function bikePage(bike) {
         <button class="pill" data-action="edit" data-id="${bike.id}">${ICON.list}${t('common.details')}</button>
       </div>
       ${rides.length ? html`<div class="card rides"><p class="eyebrow">${t('bike.recentRides')}</p><div class="list">${rides.map(r => html`
-        <div class="list-row" style="cursor:default"><div class="row-head">
+        <button class="list-row" data-action="edit-ride" data-bike="${bike.id}" data-id="${r.id}"><div class="row-head">
           <span><span class="row-title">${r.title ?? dateText(r.date)}</span><br>
-          <span class="row-sub">${join([r.title ? dateText(r.date) : null, r.source])}</span></span>
-          <span style="font-family:var(--serif);font-size:18px">${km1(r.km)}</span></div></div>`)}</div></div>` : ''}
+          <span class="row-sub">${join([r.title ? dateText(r.date) : null, rideWheels(bike, r), r.source])}</span></span>
+          <span style="font-family:var(--serif);font-size:18px">${km1(r.km)}</span></div></button>`)}</div></div>` : ''}
     </div>`;
 }
 
@@ -119,6 +144,6 @@ export function toggleWhole(bike, button) {
   const temp = document.createElement('div');
   temp.innerHTML = bikePage(bike);
   $('.comps', page).replaceWith($('.comps', temp));
-  $('.actions', page).replaceWith($('.actions', temp));
+  $('.col-side .actions', page).replaceWith($('.col-side .actions', temp));
   if (whole && !wide.matches) $('.page-inner', page).scrollTo({ top: 0, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
 }
