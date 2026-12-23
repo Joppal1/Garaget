@@ -1,6 +1,4 @@
 // The garage the app is showing: one object that the views read and the actions change.
-import { sampleBikes, sampleShoes } from '../data.js';
-import { getCatalog, resolveLocale } from '../i18n/index.js';
 import { LOCAL_KEY, migrateStorageKeys, readGarage } from './storage.js';
 import { normalize } from './validate.js';
 
@@ -13,14 +11,8 @@ const empty = () => ({
   selected: { bikes: null, shoes: null },
 });
 
-/** The built-in sample bikes and shoes, which a first-time visitor starts with. */
-export function sampleGarage() {
-  const names = getCatalog(resolveLocale('system')); // runs before the page has set the language
-  return { ...empty(), bikes: sampleBikes(names['sample.bike']), shoes: sampleShoes(names['sample.shoe']) };
-}
-
-/** The garage saved in this browser without an account, or the samples. */
-export const localGarage = () => readGarage(LOCAL_KEY) ?? sampleGarage();
+/** The garage saved in this browser without an account, or an empty one for a first-time visitor. */
+export const localGarage = () => readGarage(LOCAL_KEY) ?? empty();
 
 migrateStorageKeys(); // before anything is read
 export const state = localGarage();

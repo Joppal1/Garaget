@@ -91,6 +91,6 @@ export function newShoe(fields) {
   };
 }
 
-// Sample data for a first-time visitor: one bike and one pair of shoes, without pictures.
-export const sampleBikes = (name = en['sample.bike']) => [newBike({ name, type: 'road' })];
-export const sampleShoes = (name = en['sample.shoe']) => [newShoe({ name })];
+// Sample data that can be added in Settings: one bike and one pair of shoes, without pictures.
+export const sampleBikes = (name) => [newBike({ name, type: 'road' })];
+export const sampleShoes = (name) => [newShoe({ name })];

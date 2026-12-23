@@ -14,7 +14,7 @@ let storage;
 let backend;
 let core;
 
-async function start({ stored = {}, user = USER, ...backendOverrides } = {}) {
+async function start({ stored = { 'garage.v1': garage('Saved here') }, user = USER, ...backendOverrides } = {}) {
   storage = createStorage(stored);
   backend = createFakeBackend({ user, ...backendOverrides });
   core = await loadStore(storage);
