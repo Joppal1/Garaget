@@ -9,7 +9,6 @@ import { availableLocales } from '../i18n/index.js';
 const MAX_TEXT = 200, MAX_ITEMS = 5000;
 const ID_RE = /^[\w-]{1,64}$/;
 const DATA_IMAGE_RE = /^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/;
-const BUNDLED_IMAGE_RE = /^img\/[\w.-]+\.(?:webp|png|jpe?g|svg)$/;
 const STORAGE_PREFIX = SUPABASE_URL ? `${SUPABASE_URL.replace(/\/+$/, '')}/storage/v1/object/public/images/` : null;
 
 const obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
@@ -26,7 +25,8 @@ const id = v => (typeof v === 'string' && ID_RE.test(v) ? v : uid());
 const iso = v => { const d = new Date(typeof v === 'string' ? v : NaN); return isNaN(d) ? new Date().toISOString() : d.toISOString(); };
 const image = v => {
   if (typeof v !== 'string') return null;
-  if (BUNDLED_IMAGE_RE.test(v) || DATA_IMAGE_RE.test(v)) return v;
+  // Earlier versions came with pictures in img/. They are gone, so those bikes and shoes show an icon instead.
+  if (DATA_IMAGE_RE.test(v)) return v;
   return STORAGE_PREFIX && v.startsWith(STORAGE_PREFIX) && /^[\w./%-]+$/.test(v.slice(STORAGE_PREFIX.length)) ? v : null;
 };
 

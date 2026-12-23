@@ -32,12 +32,14 @@ export default {
   'empty.bikes.title': 'Ett tomt garage',
   'empty.bikes.text': 'Lägg till dina cyklar och hjul. Sedan håller appen koll på slitaget, så att du kan fokusera på cyklingen.',
   'empty.bikes.add': 'Lägg till cykel',
-  'empty.bikes.samples': 'Lägg in exempelcyklarna',
+  'empty.bikes.samples': 'Lägg in en exempelcykel',
   'empty.shoes.eyebrow': 'Löparskor',
   'empty.shoes.title': 'Inga skor än',
   'empty.shoes.text': 'Lägg till dina skor. Appen räknar kilometrarna och visar när skummet har återhämtat sig efter ett pass.',
   'empty.shoes.add': 'Lägg till sko',
-  'empty.shoes.samples': 'Lägg in exempelskorna',
+  'empty.shoes.samples': 'Lägg in exempelskor',
+  'sample.bike': 'Exempelcykel',
+  'sample.shoe': 'Exempelskor',
 
   // Statistics
   'stat.kmTotal': 'Km totalt',

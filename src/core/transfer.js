@@ -1,13 +1,15 @@
 // Sample data, and moving the garage in and out of a file.
 import { sampleBikes, sampleShoes } from '../data.js';
-import { t } from '../i18n/index.js';
+import { builtInName, t } from '../i18n/index.js';
 import { save } from './account.js';
 import { replaceState, state } from './state.js';
 
-/** Adds the built-in sample bikes or shoes that are not there yet. Returns how many were added. */
+/** Adds the built-in sample bike or shoes if they are not there yet, under a name in any language. Returns how many were added. */
 export function insertSamples(kind) {
-  const names = new Set(state[kind].map(x => x.name));
-  const fresh = (kind === 'bikes' ? sampleBikes() : sampleShoes()).filter(x => !names.has(x.name));
+  const key = kind === 'bikes' ? 'sample.bike' : 'sample.shoe';
+  const name = t(key);
+  const exists = state[kind].some(x => x.name && builtInName(key, x.name) === name);
+  const fresh = exists ? [] : kind === 'bikes' ? sampleBikes(name) : sampleShoes(name);
   state[kind].push(...fresh);
   save();
   return fresh.length;
