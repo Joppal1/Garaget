@@ -52,6 +52,6 @@ describe('storage key migration', () => {
     const { state } = await loadStore(storage);
 
     expect(storage.keys()).toEqual([]);
-    expect(state.bikes.length).toBeGreaterThan(0); // sample data
+    expect(state.bikes).toEqual([]);
   });
 });

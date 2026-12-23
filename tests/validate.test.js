@@ -231,9 +231,9 @@ describe('normalize', () => {
       expect(normalize(JSON.parse(JSON.stringify(once)))).toEqual(once);
     });
 
-    it('keeps the sample garage the app ships with', () => {
-      const bikes = sampleBikes();
-      const shoes = sampleShoes();
+    it('keeps the samples from Settings', () => {
+      const bikes = sampleBikes('Example bike');
+      const shoes = sampleShoes('Example shoes');
       const state = garage({ bikes, shoes });
       expect(state.bikes.map(b => [b.id, b.name, b.image, b.components.length])).toEqual(
         bikes.map(b => [b.id, b.name, b.image, b.components.length]),

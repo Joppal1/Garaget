@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it } from 'vitest';
-import { $, $$, bootApp, removeListeners } from './helpers/dom.js';
+import { $, $$, bootApp, click, removeListeners } from './helpers/dom.js';
 import { demoGarage } from './helpers/garage.js';
 
 const boot = async options => {
@@ -11,23 +11,29 @@ const boot = async options => {
 describe('sample data', () => {
   afterEach(removeListeners);
 
-  it('gives a first-time visitor one bike and one pair of shoes without pictures, in their language', async () => {
-    for (const [locale, bike, shoe] of [['sv', 'Exempelcykel', 'Exempelskor'], ['en', 'Example bike', 'Example shoes']]) {
-      const { state } = await boot({ locale, storage: { 'garage.v1': '' } });
-      expect(state.bikes.map(b => [b.name, b.image])).toEqual([[bike, null]]);
-      expect(state.shoes.map(s => [s.name, s.image])).toEqual([[shoe, null]]);
-      expect($$('.tab').map(el => el.textContent)).toEqual([bike]);
-      expect($('.hero-empty')).not.toBeNull();
-    }
+  it('gives a first-time visitor an empty garage with only a button to add a bike', async () => {
+    const { state } = await boot({ locale: 'sv', storage: { 'garage.v1': '' } });
+    expect([state.bikes, state.shoes]).toEqual([[], []]);
+    expect($('.empty h2').textContent).toBe('Ett tomt garage');
+    expect($$('.empty button').map(el => el.dataset.action)).toEqual(['add']);
   });
 
-  it('does not add a second one, also after changing language', async () => {
+  it('gives a new account an empty garage too', async () => {
+    const { state } = await boot({ cloud: { user: { id: 'u1', email: 'a@b.se' } }, storage: { 'garage.v1': '' } });
+    expect([state.bikes, state.shoes]).toEqual([[], []]);
+    expect($('.empty')).not.toBeNull();
+  });
+
+  it('adds one example from Settings, without a picture and in the chosen language, and never a second one', async () => {
     const { state, insertSamples } = await boot({ locale: 'sv', storage: { 'garage.v1': '' } });
     const { setLocale } = await import('../src/i18n/index.js');
+    click($('#settings-button'));
+    click($('[data-samples="bikes"]'));
+    click($('[data-samples="shoes"]'));
+    expect(state.bikes.map(b => [b.name, b.image])).toEqual([['Exempelcykel', null]]);
+    expect(state.shoes.map(s => [s.name, s.image])).toEqual([['Exempelskor', null]]);
     setLocale('de');
     expect(insertSamples('bikes')).toBe(0);
-    state.shoes = [];
-    expect(insertSamples('shoes')).toBe(1);
   });
 
   it('leaves a saved garage alone', async () => {
