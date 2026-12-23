@@ -124,12 +124,13 @@ button { font: inherit; color: inherit; }
 
 /* MARK: Image */
 
-.hero { position: relative; overflow: hidden; transition: height 0.7s cubic-bezier(.3,.7,.2,1); }
+/* The shadow is on the box and not on the image: the image has a mask, which would cut the shadow off along a sharp line. */
+.hero { position: relative; overflow: hidden; transition: height 0.7s cubic-bezier(.3,.7,.2,1);
+  filter: drop-shadow(0 14px 20px rgb(0 0 0 / 0.3)); }
 .hero img {
   position: absolute; top: 0; right: 24px; display: block;
   transform-origin: top right; opacity: 0;
   transition: opacity 0.4s ease, transform 0.7s cubic-bezier(.3,.7,.2,1), right 0.7s cubic-bezier(.3,.7,.2,1);
-  filter: drop-shadow(0 14px 20px rgb(0 0 0 / 0.3));
 }
 .hero.partial img {
   -webkit-mask-image: linear-gradient(to right, transparent var(--fade-start, 0px), #000 var(--fade-end, 0px));
